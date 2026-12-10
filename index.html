@@ -26,12 +26,8 @@ nav::-webkit-scrollbar{display:none}
 #redDot.off .pt{animation:latido 1.6s ease-in-out infinite}
 @keyframes latido{0%,100%{opacity:1}50%{opacity:.35}}
 @media(max-width:900px){#redDot .tx{display:none}}
-#topRank{align-self:center;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:5px 12px 5px 10px;margin:0 8px;border-radius:20px;background:#000;color:#fff;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.15s}
-#topRank:hover{background:#333}
-#topRank .tr-t{color:#FACC15;letter-spacing:.5px}
-#topRank .tr-j{display:inline-flex;align-items:center;gap:4px}
-#topRank .avatar{width:26px;height:26px;font-size:12px}
-@media(max-width:1250px){#topRank .tr-nm{display:none}#topRank{gap:6px}}
+#topRank{flex:none;min-width:0;transition:none;align-self:center;flex-shrink:0;padding:6px 12px;margin:0 8px;border:2px solid #000;border-radius:6px;background:#fff;color:#000;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+#topRank:hover{background:#f5f5f5}
 .rk-wrap{overflow:auto;max-height:100%}
 .rk-table{font-size:12px;border-collapse:separate;border-spacing:0;width:100%}
 .rk-table th{background:#000;color:#fff;padding:7px 6px;text-align:center;white-space:nowrap;position:sticky;top:0;z-index:3;font-size:11px}
@@ -284,7 +280,7 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
   <button onclick="switchTab(2)" id="tab2">🏓 Individuales</button>
   <button onclick="switchTab(3)" id="tab3" disabled>🤝 Parejas</button>
   <button onclick="switchTab(4)" id="tab4">📊 Tabla</button>
-  <div id="topRank" onclick="abrirRanking()" title="Ranking integral: toca para ver la tabla completa con todas las estadísticas" style="display:none"></div>
+  <button id="topRank" onclick="abrirRanking()" title="Ranking: la tabla completa con todas las estadísticas">🏆 Ranking</button>
   <div id="userPill" style="display:none;margin-left:auto;align-self:center;padding-right:8px"></div>
   <div id="redDot" onclick="clickRedDot()" title="Estado de la conexión"></div>
 </nav>
@@ -600,7 +596,7 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
       <h3 style="margin:0 0 8px;font-size:15px">🏆 7 · Ranking integral</h3>
       <ul style="margin:0 0 10px;padding-left:20px;color:#333">
         <li>El mejor jugador no es solo el que más gana: el <strong>Índice (0 a 100)</strong> junta <strong>nivel de juego, asistencia, constancia, avance y rivales vencidos</strong>.</li>
-        <li>Los 3 primeros salen <strong>arriba, en la barra</strong>; un toque abre la tabla completa con todas las estadísticas.</li>
+        <li>Arriba, en la barra, el botón <strong>🏆 Ranking</strong> abre la tabla completa con todas las estadísticas.</li>
         <li>Se puede descargar como imagen para el grupo.</li>
       </ul>
       <div style="background:#f5f5f5;border-radius:8px;padding:10px 14px;margin-bottom:6px;font-size:13px">
@@ -1146,16 +1142,8 @@ function _signo(n) { return n > 0 ? '+' + n : String(n); }
 function _colorAvance(n) { return n > 5 ? '#16A34A' : n < -5 ? '#DC2626' : '#888'; }
 function _flechaAvance(n) { return n > 5 ? '▲' : n < -5 ? '▼' : '•'; }
 
-// ── Arriba, siempre a la vista: los 3 mejores. Un toque abre el ranking. ──
-function renderTopRank() {
-  const el = document.getElementById('topRank');
-  if (!el) return;
-  const top = filasRanking().filter(f => !f.provisional).slice(0, 3);
-  if (!top.length) { el.style.display = 'none'; return; }
-  el.style.display = '';
-  el.innerHTML = `<span class="tr-t">🏆<span class="tr-nm"> RANKING</span></span>` + top.map((f, i) =>
-    `<span class="tr-j">${['🥇', '🥈', '🥉'][i]}${avatarEl(f.nombre, null)}<span class="tr-nm">${f.nombre}</span></span>`).join('');
-}
+// Botón «🏆 Ranking» de la barra de arriba: es fijo, no hay nada que pintar.
+function renderTopRank() {}
 
 // ── Panel lateral (junto a Tabla en vivo y Cuadro): versión corta ──
 function renderRankingPanel(containerId) {
