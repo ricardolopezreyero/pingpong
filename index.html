@@ -3576,8 +3576,11 @@ function _renombrarEnTodo(viejo, nuevo) {
     // Solo cambiar el nombre: el archivado sigue archivado. Juntar con alguien
     // que ya existe: manda cómo estaba ese otro.
     if (ligaData.archivados[viejo].si && !eraFusion) _marcarArchivo(nuevo, true);
-    ligaData.archivados[viejo] = { si: false, ts: ahora };
   }
+  // El nombre viejo queda archivado: si una compu con la app vieja lo revive,
+  // no reaparece en el formulario ni en las listas.
+  ligaData.archivados = ligaData.archivados || {};
+  ligaData.archivados[viejo] = { si: true, ts: ahora };
   ligaData.renombres = ligaData.renombres || {};
   delete ligaData.renombres[nuevo];
   ligaData.renombres[viejo] = { a: nuevo, ts: ahora };
@@ -3595,7 +3598,12 @@ function _aplicarRenombres() {
   Object.entries(mapa).filter(([v, r]) => r && r.a && r.a !== v && r.ts).sort((x, y) => x[1].ts - y[1].ts).forEach(([viejo, r]) => {
     const j = ligaData.jugadores[viejo];
     if (j && Math.max(j.lastUsed || 0, j.fotoTs || 0, j.perfilTs || 0, j.cumpleTs || 0) < r.ts) {
-      if (ligaData.jugadores[r.a]) _fundirFicha(ligaData.jugadores[r.a], j); else ligaData.jugadores[r.a] = j;
+      // La compu que renombró ya sumó los partidos en la ficha nueva (y esa ficha
+      // llega en la misma bajada): aquí solo se rescata foto/cumple/ficha, sin
+      // volver a sumar PJ/PG.
+      const dest = ligaData.jugadores[r.a];
+      if (dest) { const pj = dest.pj, pg = dest.pg; _fundirFicha(dest, j); dest.pj = pj; dest.pg = pg; }
+      else ligaData.jugadores[r.a] = j;
       delete ligaData.jugadores[viejo];
       cambioBase = true;
     }
