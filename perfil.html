@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<!-- &#82;&#76;&#82; -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="author" content="&#82;&#105;&#99;&#97;&#114;&#100;&#111;&#32;&#76;&#243;&#112;&#101;&#122;&#32;&#82;&#101;&#121;&#101;&#114;&#111;">
+<title>Tu ficha de jugador · Ping Pong XTMO</title>
+<meta name="description" content="Un minuto: tu foto, tu nombre, tu cumpleaños y a qué te dedicas, para el directorio del grupo de ping pong.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ping Pong XTMO">
+<meta property="og:title" content="🏓 Llena tu ficha de jugador · Ping Pong XTMO">
+<meta property="og:description" content="Un minuto: tu foto, tu nombre, tu cumpleaños y a qué te dedicas, para el directorio del grupo.">
+<meta property="og:image" content="https://ricardolopezreyero.github.io/pingpong/og/perfil.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏓</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#fff;color:#000;-webkit-font-smoothing:antialiased}
+.top{position:fixed;top:0;left:0;right:0;background:#000;color:#fff;z-index:10;padding:12px 16px 10px}
+.top .marca{font-size:14px;font-weight:800;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center;white-space:nowrap;gap:10px}
+.top .cuenta{font-size:12px;font-weight:600;color:#FACC15}
+.barra{height:6px;background:#333;border-radius:4px;margin-top:10px;overflow:hidden}
+.barra i{display:block;height:100%;background:#FACC15;width:0;transition:width .35s ease}
+main{min-height:100%;padding:96px 20px 120px;max-width:620px;margin:0 auto;display:flex;flex-direction:column;justify-content:center}
+.paso{display:none;animation:entra .3s ease}
+.paso.on{display:block}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.num{font-size:13px;font-weight:800;color:#B45309;letter-spacing:1px;margin-bottom:8px}
+h1{font-size:30px;line-height:1.15;margin-bottom:8px}
+.ayuda{font-size:16px;color:#555;margin-bottom:22px;line-height:1.45}
+input[type=text],input[type=email],input[type=tel],input[type=url],textarea,select{width:100%;font-size:22px;padding:14px 14px;border:none;border-bottom:3px solid #000;background:#fafafa;border-radius:8px 8px 0 0;outline:none;font-family:inherit;color:#000}
+input:focus,textarea:focus,select:focus{background:#FEF9C3}
+textarea{resize:none;height:110px;line-height:1.35;font-size:20px}
+.contador{font-size:12px;color:#999;text-align:right;margin-top:4px}
+.error{color:#B91C1C;font-size:15px;margin-top:10px;min-height:20px;font-weight:600}
+.pie{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eee;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:10}
+.pie .in{max-width:620px;width:100%;display:flex;gap:10px}
+.btn{font-size:18px;font-weight:800;padding:15px 20px;border-radius:12px;border:2px solid #000;background:#fff;color:#000;cursor:pointer;font-family:inherit}
+.btn.pri{background:#000;color:#fff;flex:1}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.chico{font-size:15px;padding:10px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.jug{border:2px solid #e5e5e5;border-radius:14px;padding:12px 8px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;font-size:15px;font-weight:800;color:#000;text-align:center}
+.jug:hover,.jug:focus{border-color:#000;outline:none}
+.jug.sel{border-color:#000;background:#FEF9C3}
+.av{width:64px;height:64px;border-radius:50%;background:#444;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;overflow:hidden;flex-shrink:0}
+.av img{width:100%;height:100%;object-fit:cover}
+.jug .ok{font-size:11px;color:#15803D;font-weight:700}
+.fila{display:flex;gap:10px}
+.fila>*{flex:1}
+.fotoBox{display:flex;flex-direction:column;align-items:center;gap:14px}
+.recorte{width:260px;height:260px;border-radius:50%;overflow:hidden;background:#eee;position:relative;touch-action:none;cursor:grab;border:5px solid #FACC15}
+.recorte canvas{width:100%;height:100%;display:block}
+.zoom{width:240px}
+.resumen{border:1px solid #eee;border-radius:14px;overflow:hidden}
+.resumen .r{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid #f2f2f2;align-items:flex-start}
+.resumen .r:last-child{border-bottom:none}
+.resumen .k{font-size:13px;color:#777;width:118px;flex-shrink:0;padding-top:2px}
+.resumen .v{font-size:16px;flex:1;word-break:break-word}
+.resumen .e{font-size:13px;color:#B45309;font-weight:700;background:none;border:none;cursor:pointer;font-family:inherit}
+.fin{text-align:center}
+.fin .grande{font-size:64px;margin-bottom:10px}
+.cargando{color:#777;font-size:16px}
+@media(max-width:420px){h1{font-size:26px}.grid{grid-template-columns:repeat(3,1fr)}.av{width:54px;height:54px;font-size:22px}.jug{font-size:13px;padding:10px 4px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="marca"><span>🏓 PING PONG XTMO</span><span class="cuenta" id="cuenta"></span></div>
+  <div class="barra"><i id="avance"></i></div>
+</div>
+
+<main>
+  <!-- 1 · Jugador -->
+  <section class="paso" data-p="jugador">
+    <div class="num">PREGUNTA 1</div>
+    <h1>¿Qué jugador eres?</h1>
+    <p class="ayuda">Toca tu nombre, tal como sale en los torneos.</p>
+    <div id="listaJug" class="grid"><span class="cargando">Cargando jugadores…</span></div>
+    <p class="ayuda" style="margin-top:18px;font-size:13px">¿No apareces? Pídele al organizador que te agregue a la liga.</p>
+  </section>
+
+  <!-- 2 · Nombre completo -->
+  <section class="paso" data-p="nombre">
+    <div class="num">PREGUNTA 2</div>
+    <h1>Tu nombre completo</h1>
+    <p class="ayuda">Nombre y apellidos, para el directorio del grupo.</p>
+    <label for="fNombre" style="display:none">Nombre completo</label>
+    <input type="text" id="fNombre" autocomplete="name" placeholder="Ej. Eduardo Martínez Ríos" maxlength="100">
+  </section>
+
+  <!-- 3 · Foto -->
+  <section class="paso" data-p="foto">
+    <div class="num">PREGUNTA 3</div>
+    <h1>Tu foto</h1>
+    <p class="ayuda" id="fotoAyuda">Que se vea tu cara. Arrástrala para acomodarla y usa la barra para acercar.</p>
+    <div class="fotoBox">
+      <div class="recorte" id="recorte"><canvas id="lienzo" width="512" height="512"></canvas></div>
+      <input type="range" class="zoom" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="Acercar foto">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <label class="btn chico" for="archivo" style="display:inline-block">📷 <span id="txtSubir">Subir foto</span></label>
+      </div>
+      <input type="file" id="archivo" accept="image/*" style="display:none">
+    </div>
+  </section>
+
+  <!-- 4 · Correo -->
+  <section class="paso" data-p="correo">
+    <div class="num">PREGUNTA 4</div>
+    <h1>Tu correo</h1>
+    <p class="ayuda">Ahí te llega la confirmación con tus datos.</p>
+    <label for="fCorreo" style="display:none">Correo</label>
+    <input type="email" id="fCorreo" autocomplete="email" inputmode="email" placeholder="tucorreo@ejemplo.com" maxlength="120">
+  </section>
+
+  <!-- 5 · Celular -->
+  <section class="paso" data-p="celular">
+    <div class="num">PREGUNTA 5</div>
+    <h1>Tu celular</h1>
+    <p class="ayuda">10 dígitos, con el que usas WhatsApp.</p>
+    <label for="fCel" style="display:none">Celular</label>
+    <input type="tel" id="fCel" autocomplete="tel-national" inputmode="numeric" placeholder="871 123 4567" maxlength="16">
+  </section>
+
+  <!-- 6 · Página web -->
+  <section class="paso" data-p="web">
+    <div class="num">PREGUNTA 6 · OPCIONAL</div>
+    <h1>¿Tienes página de internet?</h1>
+    <p class="ayuda">De tu negocio o tu trabajo. Si no tienes, déjalo vacío y sigue.</p>
+    <label for="fWeb" style="display:none">Página de internet</label>
+    <input type="url" id="fWeb" inputmode="url" autocomplete="url" placeholder="www.tunegocio.com" maxlength="200">
+  </section>
+
+  <!-- 7 · Cumpleaños -->
+  <section class="paso" data-p="cumple">
+    <div class="num">PREGUNTA 7</div>
+    <h1>¿Cuándo es tu cumpleaños?</h1>
+    <p class="ayuda">Para festejarte en el grupo. El año es opcional.</p>
+    <div class="fila">
+      <select id="fDia" aria-label="Día"></select>
+      <select id="fMes" aria-label="Mes"></select>
+    </div>
+    <div style="margin-top:10px"><select id="fAnio" aria-label="Año (opcional)"></select></div>
+  </section>
+
+  <!-- 8 · A qué se dedica -->
+  <section class="paso" data-p="dedica">
+    <div class="num">PREGUNTA 8</div>
+    <h1>¿A qué te dedicas?</h1>
+    <p class="ayuda">En dos líneas, para que todos entiendan un poquito qué haces.</p>
+    <label for="fDedica" style="display:none">A qué te dedicas</label>
+    <textarea id="fDedica" maxlength="240" placeholder="Ej. Tengo una distribuidora de material eléctrico en Torreón; vendemos a constructoras y contratistas."></textarea>
+    <div class="contador" id="contDedica"></div>
+  </section>
+
+  <!-- 9 · Revisar -->
+  <section class="paso" data-p="revisar">
+    <div class="num">ÚLTIMO PASO</div>
+    <h1>Revisa tu ficha</h1>
+    <p class="ayuda">Si algo está mal, toca «Cambiar».</p>
+    <div id="resumen" class="resumen"></div>
+  </section>
+
+  <!-- Listo -->
+  <section class="paso fin" data-p="listo">
+    <div class="grande">🏓✅</div>
+    <h1 id="finTitulo">¡Listo!</h1>
+    <p class="ayuda" id="finTexto"></p>
+    <button class="btn" onclick="irA(0)">Llenar otra ficha</button>
+  </section>
+
+  <div class="error" id="error"></div>
+</main>
+
+<div class="pie" id="pie"><div class="in">
+  <button class="btn" id="btnAtras" onclick="atras()" aria-label="Pregunta anterior">←</button>
+  <button class="btn pri" id="btnSig" onclick="siguiente()">Siguiente →</button>
+</div></div>
+
+<script>
+const API = 'https://pingpong-worker.noisy-shape-4fc9.workers.dev/api/perfil/';
+const TOKEN = new URLSearchParams(location.search).get('l') || '';
+const PASOS = ['jugador', 'nombre', 'foto', 'correo', 'celular', 'web', 'cumple', 'dedica', 'revisar', 'listo'];
+const PREGUNTAS = PASOS.length - 1; // "listo" no es pregunta
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const $ = id => document.getElementById(id);
+let paso = 0;
+let jugadores = [];
+const ficha = { jugador: '', fotoActual: null, fotoNueva: null };
+
+// ---------- navegación ----------
+function irA(i) {
+  paso = Math.max(0, Math.min(PASOS.length - 1, i));
+  document.querySelectorAll('.paso').forEach(s => s.classList.toggle('on', s.dataset.p === PASOS[paso]));
+  $('error').textContent = '';
+  const p = PASOS[paso];
+  const hechas = p === 'listo' ? PREGUNTAS : paso;
+  $('avance').style.width = Math.round(hechas / PREGUNTAS * 100) + '%';
+  $('cuenta').textContent = p === 'listo' ? '¡Terminado!' : `Pregunta ${paso + 1} de ${PREGUNTAS}`;
+  $('pie').style.display = p === 'listo' ? 'none' : '';
+  $('btnAtras').style.visibility = paso === 0 ? 'hidden' : '';
+  $('btnSig').style.display = p === 'jugador' ? 'none' : '';
+  $('btnSig').textContent = p === 'revisar' ? '✓ Finalizar y guardar' : (p === 'web' && !$('fWeb').value.trim() ? 'No tengo, seguir →' : (p === 'foto' && !ficha.fotoActual && !ficha.fotoNueva ? 'Después, seguir →' : 'Siguiente →'));
+  if (p === 'revisar') pintarResumen();
+  if (p === 'foto') pintarFoto();
+  const foco = { nombre: 'fNombre', correo: 'fCorreo', celular: 'fCel', web: 'fWeb', dedica: 'fDedica' }[p];
+  if (foco) setTimeout(() => $(foco).focus(), 320);
+  window.scrollTo(0, 0);
+}
+function atras() { irA(paso - 1); }
+function error(msg) { $('error').textContent = msg; }
+
+function siguiente() {
+  const p = PASOS[paso];
+  if (p === 'nombre' && $('fNombre').value.trim().length < 3) return error('Escribe tu nombre completo.');
+  if (p === 'correo' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('fCorreo').value.trim())) return error('Revisa tu correo: algo como nombre@gmail.com');
+  if (p === 'celular' && $('fCel').value.replace(/\D/g, '').slice(-10).length !== 10) return error('Tu celular debe tener 10 dígitos.');
+  if (p === 'cumple' && (!$('fDia').value || !$('fMes').value)) return error('Elige el día y el mes.');
+  if (p === 'dedica' && $('fDedica').value.trim().length < 5) return error('Cuéntanos en una o dos líneas a qué te dedicas.');
+  if (p === 'revisar') return guardar();
+  irA(paso + 1);
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.shiftKey) return;
+  if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+  if (PASOS[paso] === 'jugador' || PASOS[paso] === 'listo') return;
+  e.preventDefault(); siguiente();
+});
+$('fWeb').addEventListener('input', () => { if (PASOS[paso] === 'web') $('btnSig').textContent = $('fWeb').value.trim() ? 'Siguiente →' : 'No tengo, seguir →'; });
+$('fDedica').addEventListener('input', () => { $('contDedica').textContent = `${$('fDedica').value.length} / 240`; });
+
+// ---------- 1 · jugadores ----------
+function avatar(j, url) {
+  return `<span class="av">${url ? `<img src="${url}" alt="" loading="lazy">` : (j.nombre[0] || '?')}</span>`;
+}
+const fotoUrl = (n, ts) => API + TOKEN + '/foto/' + encodeURIComponent(n) + '.jpg?v=' + (ts || 0);
+async function cargarJugadores() {
+  if (!TOKEN) { $('listaJug').innerHTML = '<span class="error">Este link está incompleto. Pide el link correcto en el grupo.</span>'; return; }
+  try {
+    const r = await fetch(API + TOKEN + '/jugadores');
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Error');
+    jugadores = d.jugadores;
+    $('listaJug').innerHTML = jugadores.map((j, i) => `<button class="jug" onclick="elegir(${i})">
+      ${avatar(j, j.foto ? fotoUrl(j.nombre, j.fotoTs) : null)}
+      <span>${j.nombre}</span>${j.listo ? '<span class="ok">✓ ficha lista</span>' : ''}</button>`).join('');
+  } catch (e) {
+    $('listaJug').innerHTML = '<span class="error">No se pudo cargar la lista. Revisa tu internet y vuelve a abrir el link.</span>';
+  }
+}
+async function elegir(i) {
+  const j = jugadores[i];
+  document.querySelectorAll('.jug').forEach((b, k) => b.classList.toggle('sel', k === i));
+  ficha.jugador = j.nombre; ficha.fotoActual = null; ficha.fotoNueva = null;
+  ['fNombre', 'fCorreo', 'fCel', 'fWeb', 'fDedica'].forEach(id => $(id).value = '');
+  $('fDia').value = ''; $('fMes').value = ''; $('fAnio').value = '';
+  try {
+    const r = await fetch(API + TOKEN + '/jugador/' + encodeURIComponent(j.nombre));
+    const d = await r.json();
+    if (r.ok) {
+      const p = d.perfil || {};
+      $('fNombre').value = p.nombreCompleto || '';
+      $('fCorreo').value = p.correo || '';
+      $('fCel').value = p.celular || '';
+      $('fWeb').value = p.web || '';
+      $('fDedica').value = p.dedica || '';
+      if (d.cumple) { const [m, dd] = d.cumple.split('-'); $('fMes').value = String(+m); $('fDia').value = String(+dd); }
+      if (p.nacimiento && p.nacimiento.length > 5) $('fAnio').value = p.nacimiento.slice(0, 4);
+      ficha.fotoActual = d.foto || null;
+    }
+  } catch {}
+  $('contDedica').textContent = `${$('fDedica').value.length} / 240`;
+  _img = null;
+  irA(1);
+}
+
+// ---------- 3 · foto (recorte circular: arrastrar + acercar) ----------
+let _img = null, _z = 1, _x = 0, _y = 0, _arr = null;
+function pintarFoto() {
+  const hay = ficha.fotoNueva || ficha.fotoActual;
+  $('txtSubir').textContent = hay ? 'Cambiar foto' : 'Subir foto';
+  $('fotoAyuda').textContent = ficha.fotoNueva ? 'Arrástrala para acomodar tu cara y usa la barra para acercar.'
+    : ficha.fotoActual ? 'Esta es la foto que tenemos. Si te gusta, sigue; si no, cámbiala.' : 'Que se vea tu cara. Tómala o elígela de tu galería.';
+  $('zoom').style.display = _img ? '' : 'none';
+  if (!_img) {
+    const c = $('lienzo').getContext('2d');
+    c.fillStyle = '#eee'; c.fillRect(0, 0, 512, 512);
+    if (ficha.fotoActual) { const im = new Image(); im.onload = () => c.drawImage(im, 0, 0, 512, 512); im.src = ficha.fotoActual; }
+    else { c.fillStyle = '#999'; c.font = 'bold 200px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ficha.jugador[0] || '?', 256, 270); }
+  } else dibujar();
+  $('btnSig').textContent = hay ? 'Siguiente →' : 'Después, seguir →';
+}
+$('archivo').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const im = new Image();
+  im.onload = () => {
+    _img = im; _z = 1; $('zoom').value = 1;
+    const s = 512 / Math.min(im.width, im.height);
+    _x = (512 - im.width * s) / 2; _y = (512 - im.height * s) / 2; // centrada
+    dibujar(); pintarFoto();
+  };
+  im.onerror = () => error('No se pudo abrir esa imagen. Prueba con otra.');
+  im.src = URL.createObjectURL(f);
+  e.target.value = '';
+});
+function dibujar() {
+  if (!_img) return;
+  const c = $('lienzo').getContext('2d');
+  const base = 512 / Math.min(_img.width, _img.height);
+  const s = base * _z, w = _img.width * s, h = _img.height * s;
+  // límites: la foto siempre cubre el círculo
+  _x = Math.min(0, Math.max(512 - w, _x));
+  _y = Math.min(0, Math.max(512 - h, _y));
+  c.fillStyle = '#fff'; c.fillRect(0, 0, 512, 512);
+  c.drawImage(_img, _x, _y, w, h);
+  // salida: 256×256 JPEG (igual que la app)
+  const o = document.createElement('canvas'); o.width = o.height = 256;
+  o.getContext('2d').drawImage($('lienzo'), 0, 0, 256, 256);
+  ficha.fotoNueva = o.toDataURL('image/jpeg', 0.85);
+}
+$('zoom').addEventListener('input', e => {
+  if (!_img) return;
+  const nz = +e.target.value, k = nz / _z;
+  _x = 256 - (256 - _x) * k; _y = 256 - (256 - _y) * k; _z = nz; dibujar();
+});
+const rec = $('recorte');
+rec.addEventListener('pointerdown', e => { if (!_img) return; _arr = { x: e.clientX, y: e.clientY, x0: _x, y0: _y }; rec.setPointerCapture(e.pointerId); });
+rec.addEventListener('pointermove', e => {
+  if (!_arr) return;
+  const k = 512 / rec.clientWidth;
+  _x = _arr.x0 + (e.clientX - _arr.x) * k; _y = _arr.y0 + (e.clientY - _arr.y) * k; dibujar();
+});
+['pointerup', 'pointercancel'].forEach(t => rec.addEventListener(t, () => { _arr = null; }));
+rec.addEventListener('click', () => { if (!_img && !ficha.fotoActual) $('archivo').click(); });
+
+// ---------- 7 · cumpleaños ----------
+(function llenarFechas() {
+  $('fDia').innerHTML = '<option value="">Día</option>' + Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+  $('fMes').innerHTML = '<option value="">Mes</option>' + MESES.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+  const hoy = new Date().getFullYear();
+  let a = '<option value="">Año (opcional)</option>';
+  for (let y = hoy - 12; y >= 1930; y--) a += `<option value="${y}">${y}</option>`;
+  $('fAnio').innerHTML = a;
+})();
+
+// ---------- 9 · revisar y guardar ----------
+function pintarResumen() {
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const foto = ficha.fotoNueva || ficha.fotoActual;
+  const cumple = $('fDia').value && $('fMes').value ? `${$('fDia').value} de ${MESES[$('fMes').value - 1]}${$('fAnio').value ? ' de ' + $('fAnio').value : ''}` : '—';
+  const fila = (k, v, i) => `<div class="r"><span class="k">${k}</span><span class="v">${v}</span><button class="e" onclick="irA(${i})">Cambiar</button></div>`;
+  $('resumen').innerHTML =
+    `<div class="r" style="align-items:center"><span class="av" style="width:72px;height:72px">${foto ? `<img src="${foto}" alt="">` : esc(ficha.jugador[0])}</span>
+      <span class="v"><strong style="font-size:20px">${esc(ficha.jugador)}</strong></span><button class="e" onclick="irA(2)">Cambiar foto</button></div>` +
+    fila('Nombre completo', esc($('fNombre').value), 1) +
+    fila('Correo', esc($('fCorreo').value), 3) +
+    fila('Celular', esc($('fCel').value), 4) +
+    fila('Página web', esc($('fWeb').value) || '—', 5) +
+    fila('Cumpleaños', cumple, 6) +
+    fila('A qué me dedico', esc($('fDedica').value), 7);
+}
+async function guardar() {
+  const b = $('btnSig');
+  b.disabled = true; b.textContent = 'Guardando…';
+  try {
+    const r = await fetch(API + TOKEN, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jugador: ficha.jugador,
+        nombreCompleto: $('fNombre').value.trim(),
+        correo: $('fCorreo').value.trim(),
+        celular: $('fCel').value,
+        web: $('fWeb').value.trim(),
+        dia: $('fDia').value, mes: $('fMes').value, anio: $('fAnio').value,
+        dedica: $('fDedica').value.trim(),
+        foto: ficha.fotoNueva || undefined
+      })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'No se pudo guardar');
+    $('finTitulo').textContent = `¡Listo, ${ficha.jugador}!`;
+    $('finTexto').innerHTML = `Tu ficha quedó guardada y ya aparece en el directorio del grupo.<br><br>` +
+      (d.correoEnviado ? `Te mandamos un correo a <strong>${$('fCorreo').value.trim()}</strong> con todos tus datos.` : 'Quedó guardada; el correo de confirmación no salió esta vez, pero tus datos sí están.') +
+      `<br><br>Si algo cambia, vuelve a abrir este mismo link y actualízala.`;
+    irA(PASOS.length - 1);
+  } catch (e) {
+    error('No se pudo guardar: ' + e.message + '. Revisa tu internet e inténtalo otra vez.');
+  } finally {
+    b.disabled = false; if (PASOS[paso] === 'revisar') b.textContent = '✓ Finalizar y guardar';
+  }
+}
+
+cargarJugadores();
+irA(0);
+</script>
+</body>
+</html>

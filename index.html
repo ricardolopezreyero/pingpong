@@ -356,6 +356,7 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
   <button class="btn btn-sm" id="btnPdfParejas" onclick="exportarPDF('parejas')" title="Imprimir / PDF de parejas" disabled>🖨 PDF</button>
   <button class="btn btn-sm btn-danger" id="btnNuevaLiga" onclick="confirmarNuevaLiga()" title="Crear una nueva liga">🗑 Nueva Liga</button>
   <button class="btn btn-sm" onclick="abrirCumplesModal()" title="Cumpleaños del grupo: próximos, festejados y calendario de 365 días">🎂</button>
+  <button class="btn btn-sm" onclick="abrirDirectorio()" title="Directorio del grupo: foto, nombre, celular, correo, a qué se dedica · PDF y link para llenar la ficha">📇</button>
   <button class="btn btn-sm" id="btnFullscreen" onclick="togglePantallaCompleta()"
     title="Pantalla completa (oculta la barra del navegador). Mismo botón o Esc para salir.">⛶</button>
 </footer>
@@ -678,6 +679,27 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
     <div id="corrShowPodio"></div>
     <div id="corrShowGanador" style="margin:8px 0 14px"></div>
     <button class="btn btn-primary" onclick="closeModal('modalCorrShow')" style="width:100%">Listo</button>
+  </div>
+</div>
+
+<!-- Directorio del grupo: fichas que cada jugador llena con su link -->
+<div id="modalDirectorio" class="modal">
+  <div class="modal-box" style="max-width:900px;width:94%;max-height:90vh;display:flex;flex-direction:column;padding:0;overflow:hidden">
+    <div style="padding:18px 24px 12px;border-bottom:1px solid #eee;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 style="margin:0">📇 Directorio del grupo</h2>
+        <span id="dirCuenta" style="font-size:13px;color:#666"></span>
+        <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="copiarLinkFicha()" title="Copia el link para mandarlo al grupo de WhatsApp: cada quien elige su nombre y llena su ficha">🔗 Copiar link para el grupo</button>
+          <button class="btn btn-sm btn-primary" onclick="descargarDirectorioPDF()">📥 Descargar PDF</button>
+        </span>
+      </div>
+      <div id="dirLink" style="font-size:12px;color:#666;margin-top:8px"></div>
+    </div>
+    <div id="dirLista" style="overflow-y:auto;padding:14px 24px;flex:1"></div>
+    <div style="padding:12px 24px 16px;border-top:1px solid #eee;flex-shrink:0">
+      <button class="btn" onclick="closeModal('modalDirectorio')">Cerrar</button>
+    </div>
   </div>
 </div>
 
@@ -6467,6 +6489,132 @@ function init() {
   }
 }
 
+// ===================== DIRECTORIO DEL GRUPO (fichas) =====================
+// Cada jugador llena su ficha desde un link público (perfil.html?l=TOKEN):
+// nombre completo, foto, correo, celular, página, cumpleaños y a qué se dedica.
+// Se guarda en ligaData.jugadores[nombre].perfil (+ perfilTs) en la nube y
+// llega a la app con la sincronización normal.
+const PERFIL_BASE = 'https://ricardolopezreyero.github.io/pingpong/perfil.html?l=';
+const PERFIL_LINK_KEY = 'pptorneo_perfilLink';
+function _escDir(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function jugadoresDirectorio() {
+  return Object.entries(ligaData.jugadores || {})
+    .filter(([n, j]) => !n.includes('/') && ((j.pj || 0) > 0 || j.perfil))
+    .map(([n, j]) => ({ nombre: n, ...j }))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+}
+function _celFmt(c) { const d = String(c || '').replace(/\D/g, ''); return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : d; }
+function _cumpleTxt(j) {
+  if (!j.cumple) return '';
+  const [m, d] = j.cumple.split('-').map(Number);
+  return `${d} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m - 1]}`;
+}
+async function obtenerLinkFicha() {
+  let link = null;
+  try { link = localStorage.getItem(PERFIL_LINK_KEY); } catch {}
+  if (_tokenVigente()) {
+    try {
+      const r = await fetch(WORKER_URL + '/api/perfil/link', { method: 'POST', headers: { 'Authorization': 'Bearer ' + _currentCredential } });
+      if (r.ok) { const d = await r.json(); link = PERFIL_BASE + d.token; try { localStorage.setItem(PERFIL_LINK_KEY, link); } catch {} }
+    } catch {}
+  }
+  return link;
+}
+async function abrirDirectorio() {
+  renderDirectorio();
+  document.getElementById('modalDirectorio').classList.add('open');
+  // Traer las fichas recién llenadas por el link
+  if (_tokenVigente()) { await sincronizarConNube(); renderDirectorio(); }
+  const link = await obtenerLinkFicha();
+  document.getElementById('dirLink').innerHTML = link
+    ? `Link para que cada quien llene o actualice su ficha: <a href="${link}" target="_blank" rel="noopener" style="color:#000;font-weight:700">${link}</a>`
+    : 'Para generar el link del formulario, inicia sesión con la cuenta de la liga (☁ Iniciar sesión).';
+}
+async function copiarLinkFicha() {
+  const link = await obtenerLinkFicha();
+  if (!link) { alert('Para generar el link, inicia sesión con la cuenta de la liga.'); return; }
+  try { await navigator.clipboard.writeText(link); aviso('🔗 Link copiado: pégalo en el grupo de WhatsApp'); }
+  catch { prompt('Copia este link y pégalo en el grupo:', link); }
+}
+function renderDirectorio() {
+  const lista = jugadoresDirectorio();
+  const listos = lista.filter(j => j.perfil && j.perfil.correo).length;
+  document.getElementById('dirCuenta').textContent = `${listos} de ${lista.length} fichas llenas`;
+  document.getElementById('dirLista').innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">` +
+    lista.map(j => {
+      const p = j.perfil || {};
+      const cel = String(p.celular || '').replace(/\D/g, '');
+      return `<div style="border:1px solid ${p.correo ? '#ddd' : '#eee'};border-radius:12px;padding:12px;display:flex;gap:12px;align-items:flex-start;${p.correo ? '' : 'opacity:.6'}">
+        ${avatarEl(j.nombre, null, 'lg')}
+        <div style="min-width:0;flex:1;font-size:13px;line-height:1.45">
+          <div style="font-weight:900;font-size:15px">${_escDir(j.nombre)}</div>
+          ${p.nombreCompleto ? `<div style="color:#444">${_escDir(p.nombreCompleto)}</div>` : ''}
+          ${p.dedica ? `<div style="color:#555;margin:4px 0;font-style:italic">${_escDir(p.dedica)}</div>` : ''}
+          ${cel ? `<div>📱 <a href="https://wa.me/521${cel.slice(-10)}" target="_blank" rel="noopener" style="color:#15803D;font-weight:700">${_celFmt(cel)}</a></div>` : ''}
+          ${p.correo ? `<div style="overflow:hidden;text-overflow:ellipsis">✉️ <a href="mailto:${_escDir(p.correo)}" style="color:#000">${_escDir(p.correo)}</a></div>` : ''}
+          ${p.web ? `<div style="overflow:hidden;text-overflow:ellipsis">🌐 <a href="${_escDir(p.web)}" target="_blank" rel="noopener" style="color:#000">${_escDir(p.web.replace(/^https?:\/\//, ''))}</a></div>` : ''}
+          ${j.cumple ? `<div>🎂 ${_cumpleTxt(j)}</div>` : ''}
+          ${p.correo ? '' : '<div style="color:#B45309;font-weight:700;margin-top:2px">Falta llenar su ficha</div>'}
+        </div>
+      </div>`;
+    }).join('') + '</div>';
+}
+// PDF: hoja lista para imprimir / "Guardar como PDF" (funciona sin internet)
+function descargarDirectorioPDF() {
+  const lista = jugadoresDirectorio();
+  const hoy = new Date();
+  const fechaTxt = hoy.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+  const iso = hoy.toISOString().slice(0, 10).replace(/-/g, '_');
+  const tarjeta = j => {
+    const p = j.perfil || {};
+    const cel = String(p.celular || '').replace(/\D/g, '');
+    const ini = _escDir(j.nombre[0] || '?');
+    return `<div class="t">
+      <div class="f">${j.foto ? `<img src="${j.foto}">` : `<span>${ini}</span>`}</div>
+      <div class="d">
+        <div class="ap">${_escDir(j.nombre)}</div>
+        <div class="nc">${_escDir(p.nombreCompleto || '')}</div>
+        ${p.dedica ? `<div class="de">${_escDir(p.dedica)}</div>` : ''}
+        <table>
+          ${cel ? `<tr><td>Celular</td><td><a href="https://wa.me/521${cel.slice(-10)}">${_celFmt(cel)}</a></td></tr>` : ''}
+          ${p.correo ? `<tr><td>Correo</td><td>${_escDir(p.correo)}</td></tr>` : ''}
+          ${p.web ? `<tr><td>Página</td><td><a href="${_escDir(p.web)}">${_escDir(p.web.replace(/^https?:\/\//, ''))}</a></td></tr>` : ''}
+          ${j.cumple ? `<tr><td>Cumpleaños</td><td>${_cumpleTxt(j)}</td></tr>` : ''}
+        </table>
+        ${p.correo ? '' : '<div class="falta">Ficha pendiente</div>'}
+      </div></div>`;
+  };
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Directorio_PingPong_XTMO_${iso}</title>
+  <style>
+    @page{size:letter;margin:12mm}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,'Segoe UI',Arial,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    header{background:#000;color:#fff;border-radius:10px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    header b{font-size:20px;letter-spacing:1px} header span{font-size:12px;color:#FACC15}
+    .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .t{border:1px solid #ddd;border-radius:10px;padding:10px;display:flex;gap:10px;break-inside:avoid}
+    .f{width:84px;height:84px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#444;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;border:3px solid #FACC15}
+    .f img{width:100%;height:100%;object-fit:cover}
+    .d{flex:1;min-width:0}
+    .ap{font-size:16px;font-weight:900}
+    .nc{font-size:12px;color:#444;margin-bottom:3px}
+    .de{font-size:11px;color:#555;font-style:italic;margin-bottom:4px;line-height:1.35}
+    table{font-size:11px;border-collapse:collapse;width:100%}
+    td{padding:1px 0;vertical-align:top;word-break:break-word} td:first-child{color:#888;width:78px}
+    a{color:#000;text-decoration:none}
+    .falta{font-size:11px;color:#B45309;font-weight:700}
+    footer{margin-top:10px;font-size:10px;color:#999;text-align:center}
+  </style></head><body>
+  <header><b>🏓 PING PONG XTMO · DIRECTORIO</b><span>${fechaTxt} · ${lista.filter(j => j.perfil && j.perfil.correo).length} de ${lista.length} fichas</span></header>
+  <div class="g">${lista.map(tarjeta).join('')}</div>
+  <footer>Para actualizar tu ficha, abre el link del grupo. · Ping Pong XTMO</footer>
+  <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
+  </body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) { alert('Permite las ventanas emergentes para descargar el PDF.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+}
+
 // ===================== GOOGLE LOGIN + CLOUD SYNC =====================
 const WORKER_URL = 'https://pingpong-worker.noisy-shape-4fc9.workers.dev';
 const USER_CACHE_KEY = 'pptorneo_user_v1';
@@ -6612,6 +6760,11 @@ function mergeLigaData(cloudData) {
       if (cumpleSrc.cumple) fusion.cumple = cumpleSrc.cumple; else delete fusion.cumple;
       const maxCts = Math.max(ctsL, ctsC);
       if (maxCts > 1) fusion.cumpleTs = maxCts;
+      // Ficha del directorio (llenada por el link): gana la más reciente
+      const ptsL = local.perfilTs || 0, ptsC = cloudJ.perfilTs || 0;
+      const perfilSrc = ptsC > ptsL ? cloudJ : local;
+      if (perfilSrc.perfil) fusion.perfil = perfilSrc.perfil; else delete fusion.perfil;
+      if (Math.max(ptsL, ptsC) > 0) fusion.perfilTs = Math.max(ptsL, ptsC);
       ligaData.jugadores[nombre] = fusion;
     });
   }
