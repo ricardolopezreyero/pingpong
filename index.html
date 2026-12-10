@@ -26,6 +26,28 @@ nav::-webkit-scrollbar{display:none}
 #redDot.off .pt{animation:latido 1.6s ease-in-out infinite}
 @keyframes latido{0%,100%{opacity:1}50%{opacity:.35}}
 @media(max-width:900px){#redDot .tx{display:none}}
+#topRank{align-self:center;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:5px 12px 5px 10px;margin:0 8px;border-radius:20px;background:#000;color:#fff;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.15s}
+#topRank:hover{background:#333}
+#topRank .tr-t{color:#FACC15;letter-spacing:.5px}
+#topRank .tr-j{display:inline-flex;align-items:center;gap:4px}
+#topRank .avatar{width:26px;height:26px;font-size:12px}
+@media(max-width:1250px){#topRank .tr-nm{display:none}#topRank{gap:6px}}
+.rk-wrap{overflow:auto;max-height:100%}
+.rk-table{font-size:12px;border-collapse:separate;border-spacing:0;width:100%}
+.rk-table th{background:#000;color:#fff;padding:7px 6px;text-align:center;white-space:nowrap;position:sticky;top:0;z-index:3;font-size:11px}
+.rk-table thead tr:nth-child(2) th{top:27px}
+.rk-table td{padding:6px 6px;text-align:center;border-bottom:1px solid #eee;white-space:nowrap}
+.rk-table .rk-fija{position:sticky;z-index:2}
+.rk-table th.rk-fija{z-index:5}
+.rk-table .rk-pos{left:0;width:38px;min-width:38px;font-weight:800;color:#666}
+.rk-table .rk-jug{left:38px;text-align:left;box-shadow:3px 0 4px -2px rgba(0,0,0,.15)}
+.rk-table tbody tr:hover td{filter:brightness(.97)}
+.rk-pod{flex:1;min-width:190px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;cursor:pointer;border:1px solid #eee}
+.rk-pod1{background:#fffbeb;border-color:#FACC15}.rk-pod2{background:#f6f6f8}.rk-pod3{background:#fdf4ec}
+.rk-pod-n{display:block;font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-pod-s{display:block;font-size:20px;font-weight:900;line-height:1.1}
+.rk-pod-s small{font-size:11px;font-weight:600;color:#777}
+@media(max-width:700px){#rkPodio{display:none}}
 nav button{flex:1;min-width:100px;padding:16px 10px;border:none;background:transparent;cursor:pointer;font-size:16px;font-weight:700;white-space:nowrap;border-bottom:4px solid transparent;transition:.2s}
 nav button.active{border-bottom:4px solid #000;background:#f5f5f5}
 nav button:disabled{color:#aaa;cursor:not-allowed}
@@ -262,6 +284,7 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
   <button onclick="switchTab(2)" id="tab2">🏓 Individuales</button>
   <button onclick="switchTab(3)" id="tab3" disabled>🤝 Parejas</button>
   <button onclick="switchTab(4)" id="tab4">📊 Tabla</button>
+  <div id="topRank" onclick="abrirRanking()" title="Ranking integral: toca para ver la tabla completa con todas las estadísticas" style="display:none"></div>
   <div id="userPill" style="display:none;margin-left:auto;align-self:center;padding-right:8px"></div>
   <div id="redDot" onclick="clickRedDot()" title="Estado de la conexión"></div>
 </nav>
@@ -362,19 +385,30 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
 </footer>
 
 <!-- MODALS -->
-<div id="modalElo" class="modal">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
-      <h2 style="margin-bottom:0">⭐ Ranking ELO Histórico</h2>
-      <button onclick="resetearEloConClave()" title="Reiniciar ranking ELO"
-        style="background:none;border:none;cursor:pointer;font-size:22px;color:#ddd;transition:color .2s;line-height:1;padding:0 4px"
-        onmouseover="this.style.color='#EF4444'" onmouseout="this.style.color='#ddd'">🗑</button>
+<!-- Ranking integral: tabla completa con todas las estadísticas -->
+<div id="modalRanking" class="modal">
+  <div class="modal-box" style="max-width:1500px;width:97%;height:92vh;max-height:92vh;display:flex;flex-direction:column;padding:0;overflow:hidden">
+    <div style="padding:16px 22px 12px;border-bottom:1px solid #eee;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 style="margin:0">🏆 Ranking integral</h2>
+        <span id="rkResumen" style="font-size:12px;color:#777"></span>
+        <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-sm" onclick="openRankingInfoModal()">ℹ️ ¿Cómo se forma?</button>
+          <button class="btn btn-sm btn-primary" onclick="descargarRanking()" title="Imagen del ranking para el grupo de WhatsApp">📥 Descargar imagen</button>
+          <button onclick="resetearEloConClave()" title="Reiniciar el ranking (pide contraseña)"
+            style="background:none;border:none;cursor:pointer;font-size:20px;color:#ddd;transition:color .2s;line-height:1;padding:0 4px"
+            onmouseover="this.style.color='#EF4444'" onmouseout="this.style.color='#ddd'">🗑</button>
+        </span>
+      </div>
+      <div id="rkPodio" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
+      <div style="font-size:11px;color:#999;margin-top:8px">Toca a un jugador para ver cómo se forma su índice · toca el título de una columna para ordenar por ella.</div>
     </div>
-    <p style="font-size:13px;color:#666;margin-bottom:12px;background:#f5f5f5;padding:10px;border-radius:6px">
-      <strong>¿Qué es el ELO?</strong> Es un número que refleja tu nivel histórico como jugador. Empiezas en 1000. Si le ganas a alguien con mayor ELO que tú, subes más puntos. Si pierdes con alguien menor, bajas más. Se acumula entre sesiones — con el tiempo refleja quién ha sido el mejor jugador de la liga.
-    </p>
-    <div id="eloModalContent"></div>
-    <button class="btn" onclick="closeModal('modalElo')" style="margin-top:16px">Cerrar</button>
+    <div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:0 0 0 0">
+      <div id="eloModalContent" style="flex:1;min-height:0;overflow:hidden"></div>
+    </div>
+    <div style="padding:10px 22px 14px;border-top:1px solid #eee;flex-shrink:0">
+      <button class="btn" onclick="closeModal('modalRanking')">Cerrar</button>
+    </div>
   </div>
 </div>
 
@@ -555,19 +589,19 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
         <li>Round-robin entre parejas con la <strong>misma puntuación y desempates</strong> que individuales.</li>
       </ul>
 
-      <h3 style="margin:0 0 8px;font-size:15px">⭐ 6 · ELO (ranking histórico)</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">⭐ 6 · ELO (nivel de juego)</h3>
       <ul style="margin:0 0 6px;padding-left:20px;color:#333">
-        <li>Todos empiezan en <strong>1000</strong>. Se acumula <strong>entre sesiones y entre ligas</strong> — con el tiempo refleja quién ha sido mejor.</li>
+        <li>Todos empiezan en <strong>1000</strong>. Se acumula <strong>entre martes y entre ligas</strong>.</li>
         <li>Ganar a alguien con <strong>más ELO que tú</strong> te da más puntos; perder contra alguien con menos, te quita más.</li>
-        <li>Impacto por partido: <strong>individual K=32</strong> · <strong>W.O. K=16</strong> (la mitad) · <strong>parejas: ±12 fijos</strong> por jugador.</li>
-        <li>El ELO sirve para sembrar grupos y para el ranking histórico; <strong>el campeón de la sesión lo define la tabla</strong>, no el ELO.</li>
+        <li><strong>Todo cuenta:</strong> individuales (K=32), dobles (K=16 por jugador, contra el promedio de la pareja rival) y W.O. (la mitad). Ganar por mucha diferencia vale un poco más.</li>
+        <li>El ELO sirve para sembrar grupos y es la base del ranking; <strong>el campeón de la sesión lo define la tabla</strong>, no el ELO.</li>
       </ul>
 
-      <h3 style="margin:0 0 8px;font-size:15px">📅 7 · Asistencias y ranking histórico</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">🏆 7 · Ranking integral</h3>
       <ul style="margin:0 0 10px;padding-left:20px;color:#333">
-        <li>Cada martes cuenta: <strong>asistir suma</strong> al ranking histórico y <strong>apuntarse y no llegar, resta</strong>.</li>
-        <li>El ranking ordena por <strong>Puntos de Ranking = ELO + 5 por asistencia − 5 por falta</strong>, con todas las estadísticas a la vista (récord, puntos anotados, tiempo jugado).</li>
-        <li>Está en la pestaña de partidos, junto a la Tabla en vivo y el Cuadro, con su imagen descargable para el grupo.</li>
+        <li>El mejor jugador no es solo el que más gana: el <strong>Índice (0 a 100)</strong> junta <strong>nivel de juego, asistencia, constancia, avance y rivales vencidos</strong>.</li>
+        <li>Los 3 primeros salen <strong>arriba, en la barra</strong>; un toque abre la tabla completa con todas las estadísticas.</li>
+        <li>Se puede descargar como imagen para el grupo.</li>
       </ul>
       <div style="background:#f5f5f5;border-radius:8px;padding:10px 14px;margin-bottom:6px;font-size:13px">
         El detalle completo está en <strong>🏆 ¿Cómo se forma el ranking?</strong> — botón aquí abajo.
@@ -591,46 +625,61 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
     </div>
     <div style="overflow-y:auto;padding:18px 24px;flex:1;font-size:14px;line-height:1.55">
 
-      <h3 style="margin:0 0 8px;font-size:15px">🧮 1 · El orden: Puntos de Ranking</h3>
-      <div style="background:#f5f5f5;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:13px;text-align:center">
-        <strong>Rank &nbsp;=&nbsp; ELO &nbsp;+&nbsp; 5 × asistencias &nbsp;−&nbsp; 5 × faltas</strong>
+      <h3 style="margin:0 0 8px;font-size:15px">🧮 1 · El Índice: quién es el jugador más completo</h3>
+      <div style="background:#f5f5f5;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:13px;text-align:center;line-height:1.7">
+        <strong>Índice (0 a 100)</strong> &nbsp;=&nbsp; Nivel de juego <strong>40 %</strong> &nbsp;+&nbsp; Asistencia <strong>20 %</strong><br>
+        +&nbsp; Constancia <strong>15 %</strong> &nbsp;+&nbsp; Avance <strong>15 %</strong> &nbsp;+&nbsp; Rivales vencidos <strong>10 %</strong>
       </div>
       <ul style="margin:0 0 16px;padding-left:20px;color:#333">
-        <li>El ranking ordena a todos <strong>del mejor al peor por Rank</strong>. La base es lo ganado en la mesa (ELO); la constancia <strong>suma un poco</strong>, sin opacar el juego.</li>
-        <li>Empate en Rank: desempata quien tenga <strong>más partidos ganados</strong> históricos.</li>
+        <li>Cada parte se califica de <strong>0 a 100</strong> y se suma con su peso. Ganar sigue siendo lo que más pesa, pero <strong>venir, mantenerse y mejorar</strong> también cuentan.</li>
+        <li>En la tabla, <strong>toca a cualquier jugador</strong> y verás de dónde sale su número, parte por parte.</li>
+        <li>Se calcula con <strong>todos los partidos guardados</strong>, uno por uno y en orden. Si se corrige un marcador, el ranking se corrige solo.</li>
       </ul>
 
-      <h3 style="margin:0 0 8px;font-size:15px">⭐ 2 · ELO — lo ganado en la mesa</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">🏓 2 · Nivel de juego (ELO) — 40 %</h3>
       <ul style="margin:0 0 16px;padding-left:20px;color:#333">
-        <li>Todos empiezan en <strong>1000</strong> y se acumula <strong>entre sesiones y entre ligas</strong>.</li>
-        <li>Ganar a alguien con <strong>más ELO que tú</strong> da más puntos; perder contra alguien con menos, quita más.</li>
-        <li>Impacto por partido: <strong>individual K=32</strong> · <strong>W.O. K=16</strong> (la mitad) · <strong>parejas: ±12 fijos</strong> por jugador.</li>
+        <li>Todos empiezan en <strong>1000</strong>. Ganarle a alguien con <strong>más ELO</strong> da más; perder contra alguien con menos, quita más.</li>
+        <li><strong>Individuales:</strong> hasta 32 puntos por partido. <strong>Dobles:</strong> hasta 16 por jugador, y se compara el <strong>promedio de tu pareja</strong> contra el de la pareja rival: ganar con un compañero de menor nivel vale más.</li>
+        <li><strong>Margen:</strong> ganar 11-2 da un poco más que ganar 11-9 (entre 0.8 y 1.3 veces).</li>
+        <li><strong>W.O.:</strong> cuenta la mitad.</li>
+        <li>ELO 1250 o más = 100 · ELO 1000 = 50 · ELO 750 o menos = 0. Con menos de 20 partidos cuenta a medias, para que nadie se dispare con una buena noche.</li>
       </ul>
 
-      <h3 style="margin:0 0 8px;font-size:15px">📅 3 · Asistencias y faltas — la constancia</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">📅 3 · Asistencia — 20 %</h3>
       <ul style="margin:0 0 16px;padding-left:20px;color:#333">
-        <li><strong>Asistencia (+5):</strong> jugaste <strong>al menos un partido</strong> en una liga. Presentarse cuenta.</li>
-        <li><strong>Falta (−5):</strong> estabas <strong>en la lista</strong> de una liga y <strong>no jugaste ninguno</strong>. Apuntarse y no llegar, resta.</li>
-        <li>Quien <strong>no estaba en la lista</strong> ese martes no gana ni pierde nada.</li>
-        <li>Las ligas <strong>sin partidos terminados no cuentan</strong> (una liga recién creada no reparte faltas).</li>
+        <li>A cuántos de los <strong>últimos 12 martes</strong> viniste. 12 de 12 = 100; 6 de 12 = 50.</li>
+        <li><strong>Venir</strong> es haber jugado al menos un partido ese día. Estar en la lista y no jugar es <strong>falta</strong>.</li>
+        <li>Como son los últimos 12, quien deja de venir va bajando y quien regresa va subiendo.</li>
       </ul>
 
-      <h3 style="margin:0 0 8px;font-size:15px">🏓 4 · Récord histórico</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">🎯 4 · Constancia — 15 %</h3>
       <ul style="margin:0 0 16px;padding-left:20px;color:#333">
-        <li><strong>PJ / PG / PP</strong> — partidos jugados, ganados y perdidos <strong>de toda la historia</strong> (individuales y parejas, W.O. incluidos).</li>
+        <li>De los martes que viniste, en cuántos tuviste un <strong>martes bueno</strong>: ganaste la mitad o más de tus partidos.</li>
+        <li>Premia al que rinde <strong>siempre</strong>, no al que tiene una noche buena y tres malas.</li>
       </ul>
 
-      <h3 style="margin:0 0 8px;font-size:15px">🎯 5 · Totales acumulados</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">📈 5 · Avance — 15 %</h3>
       <ul style="margin:0 0 16px;padding-left:20px;color:#333">
-        <li><strong>Pts</strong> — todos los puntos que has anotado, punto por punto, en las ligas guardadas.</li>
-        <li><strong>⏱ Tiempo</strong> — tiempo total que has pasado jugando en la mesa (suma la duración de tus partidos).</li>
-        <li>Asistencias, puntos y tiempo se calculan sobre las <strong>ligas guardadas</strong> en la app (las más recientes); ELO y récord sí son de toda la historia.</li>
+        <li>Cuánto ELO <strong>ganaste o perdiste en los últimos 6 martes</strong>. Subir 150 = 100 · quedarte igual = 50 · bajar 150 = 0.</li>
+        <li>Así, quien viene mejorando fuerte sube en el ranking aunque todavía no tenga el ELO más alto.</li>
       </ul>
 
-      <h3 style="margin:0 0 8px;font-size:15px">📥 6 · Compartirlo</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">⚔️ 6 · Rivales vencidos — 10 %</h3>
+      <ul style="margin:0 0 16px;padding-left:20px;color:#333">
+        <li>A cuántos rivales <strong>distintos</strong> les has ganado al menos una vez en individuales, de todos los que has enfrentado.</li>
+        <li>Premia al que le gana <strong>a todos</strong>, no solo a los mismos de siempre.</li>
+      </ul>
+
+      <h3 style="margin:0 0 8px;font-size:15px">🆕 7 · Provisionales</h3>
+      <ul style="margin:0 0 16px;padding-left:20px;color:#333">
+        <li>Con menos de <strong>3 martes</strong> o de <strong>15 partidos</strong> todavía no hay datos suficientes: sales al final, como provisional, hasta juntarlos.</li>
+      </ul>
+
+      <h3 style="margin:0 0 8px;font-size:15px">📊 8 · Lo demás que se ve en la tabla</h3>
       <ul style="margin:0 0 6px;padding-left:20px;color:#333">
-        <li>El botón <strong>📥 Descargar</strong> genera la imagen del ranking con fotos y medallas, lista para el <strong>grupo de WhatsApp</strong>.</li>
-        <li>Todo se <strong>sincroniza en la nube</strong>: el ranking es el mismo en cualquier computadora.</li>
+        <li><strong>Asistencias, faltas y títulos</strong> · <strong>partidos</strong> jugados, ganados, perdidos y porcentaje, separados en individual y dobles · <strong>mejor racha</strong>.</li>
+        <li><strong>Puntos</strong> a favor, en contra, diferencia y promedio por partido · <strong>tiempo</strong> total en la mesa y promedio por partido.</li>
+        <li>Estos datos informan; el orden lo decide solo el Índice. Todo se <strong>sincroniza en la nube</strong>.</li>
       </ul>
 
     </div>
@@ -863,124 +912,456 @@ function _formatDuracion(seg) {
   return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m} min`;
 }
 
-// Filas del ranking histórico: base de jugadores (ELO/PJ/PG de siempre) +
-// puntos y tiempo acumulados de las ligas guardadas, del mejor al peor.
-// Puntos de Ranking = ELO + 5 por asistencia − 5 por falta: la constancia
-// suma "un poco" sin opacar lo ganado en la mesa.
-const RANK_BONO_ASIST = 5, RANK_CASTIGO_FALTA = 5;
+// ===================== RANKING INTEGRAL XTMO =====================
+// Se recalcula SIEMPRE desde los partidos guardados (todas las ligas, en
+// orden), así nunca se descuadra con el sync ni con correcciones de marcador.
+//
+// Capa 1 · Nivel (ELO real): se repite partido por partido toda la historia.
+//   Individual K=32 · margen: ganar 11-2 vale más que 11-9 (×0.8 a ×1.3)
+//   Dobles K=16 por jugador, contra el promedio de la pareja rival
+//   W.O. vale la mitad y sin margen.
+// Capa 2 · Cinco componentes de 0 a 100:
+//   Nivel (40) · Asistencia (20) · Constancia (15) · Avance (15) · Rivales vencidos (10)
+// Capa 3 · Confianza: con pocos partidos el Nivel se acerca a 50 (no se
+//   dispara con 3 partidos de suerte) y el jugador sale como "provisional".
+const RI = {
+  ELO0: 1000, K_IND: 32, K_DOB: 16,
+  PESOS: { nivel: 40, asist: 20, const: 15, avance: 15, rivales: 10 },
+  VENTANA: 12,        // martes que cuentan para asistencia y constancia
+  VENTANA_AVANCE: 6,  // martes para medir el avance
+  PJ_CONFIANZA: 20,   // partidos para que el Nivel cuente completo
+  MIN_MARTES: 3, MIN_PJ: 15 // menos que esto = provisional
+};
 
-function filasRanking() {
-  const extra = statsHistoricas();
-  return Object.entries(ligaData.jugadores || {})
-    .map(([nombre, d]) => {
-      const e = extra[nombre] || {};
-      const elo = Math.round(d.elo ?? ELO_DEFAULT);
-      const asist = e.asist || 0, faltas = e.faltas || 0;
-      return {
-        nombre, elo, asist, faltas,
-        score: elo + asist * RANK_BONO_ASIST - faltas * RANK_CASTIGO_FALTA,
-        pj: d.pj || 0, pg: d.pg || 0,
-        pf: e.pf || 0,
-        seg: e.seg || 0
-      };
-    })
-    .sort((a, b) => b.score - a.score || b.pg - a.pg || a.nombre.localeCompare(b.nombre));
+function _riFecha(ts) {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// Ranking histórico: TODOS los jugadores de la base, del mejor al peor por
-// ELO, con su récord completo a la vista.
+// Liga → formato compacto: solo lo que el ranking necesita de cada partido
+// terminado. t: 'i' individual | 'd' dobles · a/b: lados · g: lado ganador ·
+// p1/p2: puntos · n: juegos · s: segundos · wo: 1 si fue W.O.
+function _riNormalizar(id, c, st, u) {
+  const arr = v => (Array.isArray(v) ? v : [v]).filter(Boolean);
+  const p = [];
+  const add = (m, t) => {
+    if (!m || (m.estado !== 'jugado' && m.estado !== 'walkover') || !m.ganador) return;
+    const a = arr(m.jugador1), b = arr(m.jugador2);
+    if (!a.length || !b.length) return;
+    const g = (Array.isArray(m.ganador) ? m.ganador.join('/') : m.ganador) === a.join('/') ? 1 : 2;
+    let p1 = 0, p2 = 0;
+    (m.juegos || []).forEach(x => { p1 += x.pts1 || 0; p2 += x.pts2 || 0; });
+    p.push({ t, a, b, g, p1, p2, n: (m.juegos || []).length, s: m.duracion || 0, wo: m.estado === 'walkover' ? 1 : 0 });
+  };
+  [...(st.rondasIndiv || []).flatMap(r => r.partidos || []), ...(st.partidos || [])].forEach(m => add(m, 'i'));
+  (st.partidosParejas || []).forEach(m => add(m, 'd'));
+  return { id, c: c || 0, u: u || c || 0, lista: (st.jugadores || []).map(j => j && j.nombre).filter(Boolean), p };
+}
+
+// ligas: [{id, c, lista, p}] (formato compacto) → { filas, martes, elos }
+function calcularRankingIntegral(ligas, opciones = {}) {
+  const desde = opciones.desde || 0; // reinicio del ranking (eloResetTs)
+  const titulos = opciones.titulos || {};
+  const P = {};
+  const de = n => P[n] || (P[n] = {
+    nombre: n, elo: RI.ELO0, pj: 0, pg: 0, pjReal: 0, pgReal: 0, wo: 0,
+    i: { pj: 0, pg: 0 }, d: { pj: 0, pg: 0 },
+    pf: 0, pc: 0, seg: 0, segN: 0, juegos: 0,
+    fechas: new Set(), porFecha: {}, faltas: 0,
+    rivales: {}, eloPorFecha: {}, mejorElo: RI.ELO0, racha: 0, mejorRacha: 0
+  });
+
+  const martesSet = new Set();
+  const listaPorFecha = {};
+  ligas.filter(l => l && Array.isArray(l.p) && l.p.length && (l.c || 0) >= desde)
+    .sort((x, y) => (x.c || 0) - (y.c || 0))
+    .forEach(l => {
+      const fecha = _riFecha(l.c || 0);
+      const lista = listaPorFecha[fecha] || (listaPorFecha[fecha] = new Set());
+      (l.lista || []).forEach(n => lista.add(n));
+      l.p.forEach(m => {
+        const a = m.a, b = m.b, ganaA = m.g === 1, esWO = !!m.wo;
+        // ELO: promedio de cada lado (en individual es el jugador mismo)
+        const prom = x => x.reduce((s, n) => s + de(n).elo, 0) / x.length;
+        const espA = 1 / (1 + Math.pow(10, (prom(b) - prom(a)) / 400));
+        let k = m.t === 'i' ? RI.K_IND : RI.K_DOB;
+        if (esWO) k = k / 2;
+        else k = k * Math.max(0.8, Math.min(1.3, 0.75 + 0.05 * Math.abs(m.p1 - m.p2))); // margen de victoria
+        const dA = k * ((ganaA ? 1 : 0) - espA);
+        a.forEach(n => { de(n).elo += dA; });
+        b.forEach(n => { de(n).elo -= dA; });
+
+        const lado = (nombres, gano, pf, pc, rivales) => nombres.forEach(n => {
+          const j = de(n);
+          j.pj++; if (gano) j.pg++;
+          j.racha = gano ? j.racha + 1 : 0;
+          j.mejorRacha = Math.max(j.mejorRacha, j.racha);
+          j[m.t].pj++; if (gano) j[m.t].pg++;
+          j.mejorElo = Math.max(j.mejorElo, j.elo);
+          j.eloPorFecha[fecha] = j.elo;
+          if (esWO) { j.wo++; return; }
+          j.pjReal++; if (gano) j.pgReal++;
+          j.pf += pf; j.pc += pc; j.juegos += m.n || 0;
+          if (m.s) { j.seg += m.s; j.segN++; }
+          j.fechas.add(fecha);
+          const f = j.porFecha[fecha] || (j.porFecha[fecha] = { pj: 0, pg: 0 });
+          f.pj++; if (gano) f.pg++;
+          if (m.t === 'i') rivales.forEach(r => {
+            const x = j.rivales[r] || (j.rivales[r] = { pj: 0, pg: 0 });
+            x.pj++; if (gano) x.pg++;
+          });
+        });
+        lado(a, ganaA, m.p1, m.p2, b);
+        lado(b, !ganaA, m.p2, m.p1, a);
+        if (!esWO) martesSet.add(fecha);
+      });
+    });
+
+  const martes = [...martesSet].sort();
+  const ventana = martes.slice(-RI.VENTANA);
+  const corteAvance = martes[martes.length - RI.VENTANA_AVANCE - 1] || null; // último martes ANTES de la ventana de avance
+
+  // Faltas: en la lista de ese martes y sin ningún partido jugado de verdad
+  Object.entries(listaPorFecha).forEach(([fecha, lista]) => {
+    if (!martesSet.has(fecha)) return;
+    lista.forEach(n => { if (P[n] && !P[n].fechas.has(fecha)) P[n].faltas++; });
+  });
+
+  const clamp = v => Math.max(0, Math.min(100, v));
+  const W = RI.PESOS, totalPesos = W.nivel + W.asist + W.const + W.avance + W.rivales;
+  const elos = {};
+  const filas = Object.values(P)
+    .filter(j => j.nombre.indexOf('/') < 0)
+    .map(j => {
+      elos[j.nombre] = Math.round(j.elo);
+      let eloAntes = RI.ELO0; // ELO al corte: el último registrado en o antes de ese martes
+      if (corteAvance) Object.keys(j.eloPorFecha).sort().forEach(f => { if (f <= corteAvance) eloAntes = j.eloPorFecha[f]; });
+      const avanceElo = j.elo - eloAntes;
+      const enVentana = ventana.filter(f => j.fechas.has(f));
+      const buenos = enVentana.filter(f => j.porFecha[f].pg * 2 >= j.porFecha[f].pj).length;
+      const rv = Object.values(j.rivales);
+      const vencidos = rv.filter(x => x.pg > 0).length;
+      const conf = Math.min(1, j.pjReal / RI.PJ_CONFIANZA);
+      const comp = {
+        nivel: clamp(50 + (j.elo - RI.ELO0) / 5 * conf),
+        asist: clamp(enVentana.length / Math.max(1, ventana.length) * 100),
+        const: clamp((buenos + 1) / (enVentana.length + 2) * 100),
+        avance: clamp(50 + avanceElo / 3),
+        rivales: clamp((vencidos + 1) / (rv.length + 2) * 100)
+      };
+      const score = (comp.nivel * W.nivel + comp.asist * W.asist + comp.const * W.const + comp.avance * W.avance + comp.rivales * W.rivales) / totalPesos;
+      const t = titulos[j.nombre] || { i: 0, d: 0 };
+      return {
+        nombre: j.nombre, score: Math.round(score * 10) / 10, comp,
+        elo: Math.round(j.elo), mejorElo: Math.round(j.mejorElo), avanceElo: Math.round(avanceElo),
+        asist: j.fechas.size, asistVentana: enVentana.length, ventana: ventana.length, faltas: j.faltas,
+        buenos, rivalesVencidos: vencidos, rivalesTotal: rv.length,
+        pj: j.pj, pg: j.pg, pp: j.pj - j.pg, wo: j.wo, pjReal: j.pjReal,
+        pct: j.pj ? Math.round(j.pg / j.pj * 100) : 0,
+        ind: j.i, dob: j.d,
+        pf: j.pf, pc: j.pc, dif: j.pf - j.pc, juegos: j.juegos,
+        promPts: j.pjReal ? Math.round(j.pf / j.pjReal * 10) / 10 : 0,
+        seg: j.seg, promSeg: j.segN ? Math.round(j.seg / j.segN) : 0,
+        mejorRacha: j.mejorRacha, titulos: t.i + t.d, titulosInd: t.i, titulosDob: t.d,
+        provisional: j.fechas.size < RI.MIN_MARTES || j.pjReal < RI.MIN_PJ
+      };
+    })
+    .filter(f => f.pjReal > 0)
+    .sort((x, y) => (x.provisional - y.provisional) || y.score - x.score || y.elo - x.elo || x.nombre.localeCompare(y.nombre, 'es'));
+  return { filas, martes, elos };
+}
+
+// ── Archivo permanente ──
+// A la nube solo suben las 30 ligas más recientes; para que el ranking no
+// "olvide" los martes viejos, cada liga deja su resumen compacto en
+// ligaData.archivo (viaja con los jugadores y se fusiona por liga: gana la
+// versión más reciente).
+function archivarLigas() {
+  const arch = ligaData.archivo || (ligaData.archivo = {});
+  const borradas = ligasContainer.borradas || {};
+  let cambio = false;
+  (ligasContainer.ligas || []).forEach(l => {
+    if (!l || !l.state) return;
+    const n = _riNormalizar(l.id, l.createdAt, l.state, l.updatedAt);
+    const prev = arch[l.id];
+    if (!n.p.length) return;
+    if (prev && (prev.u || 0) > n.u) return; // el archivo trae una versión más nueva
+    if (!prev || JSON.stringify(prev.p) !== JSON.stringify(n.p) || JSON.stringify(prev.lista) !== JSON.stringify(n.lista)) {
+      arch[l.id] = n; cambio = true;
+    }
+  });
+  Object.keys(arch).forEach(id => {
+    if (borradas[id] && borradas[id] >= (arch[id].u || 0)) { delete arch[id]; cambio = true; }
+  });
+  return cambio;
+}
+
+// Fuentes del ranking: las ligas de esta compu (la activa, en vivo) + las del
+// archivo que ya no están aquí.
+function _fuentesRanking() {
+  const porId = {};
+  Object.values(ligaData.archivo || {}).forEach(e => { if (e && e.id) porId[e.id] = e; });
+  (ligasContainer.ligas || []).forEach(l => {
+    if (!l) return;
+    const activa = l.id === ligasContainer.activeId;
+    const st = activa ? torneoState : l.state;
+    if (!st) return;
+    const n = _riNormalizar(l.id, l.createdAt, st, l.updatedAt);
+    const prev = porId[l.id];
+    if (!activa && prev && (prev.u || 0) > n.u) return;
+    porId[l.id] = n;
+  });
+  return Object.values(porId);
+}
+
+// Títulos por jugador, del historial de sesiones (campeón individual y de parejas)
+function _titulosPorJugador() {
+  const t = {};
+  const suma = (n, k) => { n = (n || '').trim(); if (!n) return; (t[n] || (t[n] = { i: 0, d: 0 }))[k]++; };
+  const desde = ligaData.eloResetTs ? _riFecha(ligaData.eloResetTs) : '';
+  (ligaData.sesiones || []).forEach(s => {
+    if (desde && (s.fecha || '') < desde) return;
+    suma(s.campeonIndiv, 'i');
+    String(s.campeonParejas || '').replace(/\s*\(\+([^)]+)\)\s*$/, ' / $1').split('/').forEach(n => suma(n, 'd'));
+  });
+  return t;
+}
+
+function rankingIntegral() {
+  if (_rankCache && _rankCache.ver === _rankVer) return _rankCache.r;
+  try { if (archivarLigas()) saveLiga(); } catch (e) { console.warn('archivarLigas', e); }
+  let r;
+  try { r = calcularRankingIntegral(_fuentesRanking(), { desde: ligaData.eloResetTs || 0, titulos: _titulosPorJugador() }); }
+  catch (e) { console.warn('rankingIntegral', e); r = { filas: [], martes: [], elos: {} }; }
+  _rankCache = { ver: _rankVer, r };
+  return r;
+}
+function filasRanking() { return rankingIntegral().filas; }
+
+function _mmss(seg) {
+  if (!seg) return '—';
+  return `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`;
+}
+function _signo(n) { return n > 0 ? '+' + n : String(n); }
+function _colorAvance(n) { return n > 5 ? '#16A34A' : n < -5 ? '#DC2626' : '#888'; }
+function _flechaAvance(n) { return n > 5 ? '▲' : n < -5 ? '▼' : '•'; }
+
+// ── Arriba, siempre a la vista: los 3 mejores. Un toque abre el ranking. ──
+function renderTopRank() {
+  const el = document.getElementById('topRank');
+  if (!el) return;
+  const top = filasRanking().filter(f => !f.provisional).slice(0, 3);
+  if (!top.length) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.innerHTML = `<span class="tr-t">🏆<span class="tr-nm"> RANKING</span></span>` + top.map((f, i) =>
+    `<span class="tr-j">${['🥇', '🥈', '🥉'][i]}${avatarEl(f.nombre, null)}<span class="tr-nm">${f.nombre}</span></span>`).join('');
+}
+
+// ── Panel lateral (junto a Tabla en vivo y Cuadro): versión corta ──
 function renderRankingPanel(containerId) {
   const el = document.getElementById(containerId);
   if (!el) return;
   const filas = filasRanking();
-
   const medalla = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1;
-  const tinte = i => i === 0 ? 'background:#fffbeb;font-weight:bold'
-                   : i === 1 ? 'background:#f6f6f8'
-                   : i === 2 ? 'background:#fdf4ec' : '';
+  const tinte = i => i === 0 ? 'background:#fffbeb;font-weight:bold' : i === 1 ? 'background:#f6f6f8' : i === 2 ? 'background:#fdf4ec' : '';
+  let nProv = 0;
   el.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;gap:6px">
-      <h3 style="margin:0;font-size:15px">🏆 Ranking histórico</h3>
-      <div style="display:flex;gap:6px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;gap:6px;flex-wrap:wrap">
+      <h3 style="margin:0;font-size:15px">🏆 Ranking integral</h3>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-sm btn-primary" onclick="abrirRanking()" title="Todas las estadísticas de cada jugador">🔍 Ver completo</button>
         <button class="btn btn-sm" onclick="openRankingInfoModal()" title="Cómo se forma el ranking: todo lo que se toma en cuenta">ℹ️ ¿Cómo se forma?</button>
-        <button class="btn btn-sm" onclick="descargarRanking()" title="Descargar el ranking como imagen (para el grupo de WhatsApp)">📥 Descargar</button>
       </div>
     </div>
-    <div style="font-size:11px;color:#999;margin-bottom:8px">${filas.length} jugadores, del mejor al peor por Puntos de Ranking (ELO ± asistencias).</div>
+    <div style="font-size:11px;color:#999;margin-bottom:8px">Nivel de juego + asistencia + constancia + avance + rivales vencidos. Toca un jugador para ver su historial.</div>
     <div style="overflow-x:auto">
     <table style="font-size:11px">
-      <thead>
-        <tr>
-          <th colspan="2" style="background:#000;border-bottom:1px solid #222"></th>
-          <th colspan="2" style="background:#1c1c1c;border-bottom:1px solid #222;border-left:3px solid #555;font-size:9px;letter-spacing:.5px;color:#FACC15">⭐ RANKING</th>
-          <th colspan="2" style="background:#1c1c1c;border-bottom:1px solid #222;border-left:3px solid #555;font-size:9px;letter-spacing:.5px;color:#9CA3AF">📅 ASIST.</th>
-          <th colspan="3" style="background:#1c1c1c;border-bottom:1px solid #222;border-left:3px solid #555;font-size:9px;letter-spacing:.5px;color:#9CA3AF">🏓 PARTIDOS</th>
-          <th colspan="2" style="background:#1c1c1c;border-bottom:1px solid #222;border-left:3px solid #555;font-size:9px;letter-spacing:.5px;color:#9CA3AF">🎯 TOTALES</th>
-        </tr>
-        <tr>
-          <th>#</th>
-          <th>Jugador</th>
-          <th style="border-left:3px solid #555"><span class="elo-tip" style="color:#fff" data-tip="Puntos de Ranking = ELO + ${RANK_BONO_ASIST} por asistencia − ${RANK_CASTIGO_FALTA} por falta. Es el orden de esta tabla.">Rank</span></th>
-          <th><span class="elo-tip" style="color:#fff" data-tip="Rating histórico. Sube al vencer rivales mejor rankeados.">ELO</span></th>
-          <th style="border-left:3px solid #555"><span class="elo-tip" style="color:#fff" data-tip="Asistencias: ligas guardadas en las que jugó al menos un partido">As</span></th>
-          <th><span class="elo-tip" style="color:#fff" data-tip="Faltas: ligas en las que estaba en la lista y no jugó ningún partido">Fa</span></th>
-          <th style="border-left:3px solid #555"><span class="elo-tip" style="color:#fff" data-tip="Partidos Jugados (histórico)">PJ</span></th>
-          <th><span class="elo-tip" style="color:#fff" data-tip="Partidos Ganados (histórico)">PG</span></th>
-          <th><span class="elo-tip" style="color:#fff" data-tip="Partidos Perdidos (histórico)">PP</span></th>
-          <th style="border-left:3px solid #555"><span class="elo-tip" style="color:#fff" data-tip="Total de puntos anotados en las ligas guardadas">Pts</span></th>
-          <th><span class="elo-tip" style="color:#fff" data-tip="Tiempo total jugando en las ligas guardadas">⏱</span></th>
-        </tr>
-      </thead>
+      <thead><tr>
+        <th>#</th><th>Jugador</th>
+        <th style="border-left:3px solid #555"><span class="elo-tip" style="color:#FACC15" data-tip="Índice integral, de 0 a 100. Es el orden de esta tabla.">Índice</span></th>
+        <th><span class="elo-tip" style="color:#fff" data-tip="Nivel de juego. Sube al vencer rivales mejor rankeados, en individuales y en dobles.">ELO</span></th>
+        <th><span class="elo-tip" style="color:#fff" data-tip="Avance: cuánto ELO ganó o perdió en los últimos ${RI.VENTANA_AVANCE} martes">Avance</span></th>
+        <th style="border-left:3px solid #555"><span class="elo-tip" style="color:#fff" data-tip="Martes a los que ha venido (de los que hay registro)">Asist</span></th>
+        <th><span class="elo-tip" style="color:#fff" data-tip="Partidos jugados">PJ</span></th>
+        <th><span class="elo-tip" style="color:#fff" data-tip="Partidos ganados">PG</span></th>
+        <th><span class="elo-tip" style="color:#fff" data-tip="Porcentaje de partidos ganados">%</span></th>
+      </tr></thead>
       <tbody>
-        ${filas.map((f, i) => `
-          <tr style="${tinte(i)}">
-            <td style="width:24px;text-align:center;font-weight:bold;color:${i===0?'#D4AF37':i===1?'#A8A9AD':i===2?'#CD7F32':'#666'}">${medalla(i)}</td>
-            <td onclick="openH2HModal('${f.nombre.replace(/'/g,"\\'")}');" style="cursor:pointer">
+        ${filas.map((f, i) => {
+          const sep = f.provisional && !nProv++ ? `<tr><td colspan="9" style="background:#f5f5f5;font-size:10px;color:#888;text-align:center;letter-spacing:.5px">POCOS PARTIDOS TODAVÍA · PROVISIONAL</td></tr>` : '';
+          const pos = f.provisional ? '·' : medalla(i);
+          return sep + `
+          <tr style="${f.provisional ? 'color:#999' : tinte(i)}">
+            <td style="width:24px;text-align:center;font-weight:bold;color:${i === 0 ? '#D4AF37' : i === 1 ? '#A8A9AD' : i === 2 ? '#CD7F32' : '#666'}">${pos}</td>
+            <td onclick="openH2HModal('${f.nombre.replace(/'/g, "\\'")}');" style="cursor:pointer">
               <div style="display:flex;align-items:center;gap:5px">
                 ${avatarEl(f.nombre, null)}
                 <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px">${f.nombre}</span>
               </div>
             </td>
-            <td style="text-align:center;border-left:3px solid #e2e2e2;background:rgba(250,204,21,0.12)"><strong>${f.score}</strong></td>
-            <td style="text-align:center;color:#666;background:rgba(250,204,21,0.05)">${f.elo}</td>
-            <td style="text-align:center;color:#16A34A;border-left:3px solid #e2e2e2">${f.asist || '—'}</td>
-            <td style="text-align:center;color:${f.faltas ? '#DC2626' : '#bbb'}">${f.faltas || '—'}</td>
-            <td style="text-align:center;color:#666;border-left:3px solid #e2e2e2;background:rgba(0,0,0,0.02)">${f.pj}</td>
-            <td style="text-align:center;background:rgba(0,0,0,0.02)">${f.pg}</td>
-            <td style="text-align:center;color:#999;background:rgba(0,0,0,0.02)">${f.pj - f.pg}</td>
-            <td style="text-align:center;border-left:3px solid #e2e2e2">${f.pf || '—'}</td>
-            <td style="text-align:center;color:#666;white-space:nowrap">${_formatDuracion(f.seg)}</td>
-          </tr>
-        `).join('')}
+            <td style="text-align:center;border-left:3px solid #e2e2e2;background:rgba(250,204,21,0.12)"><strong>${f.score.toFixed(1)}</strong></td>
+            <td style="text-align:center;color:#666">${f.elo}</td>
+            <td style="text-align:center;color:${_colorAvance(f.avanceElo)};white-space:nowrap">${_flechaAvance(f.avanceElo)} ${_signo(f.avanceElo)}</td>
+            <td style="text-align:center;border-left:3px solid #e2e2e2">${f.asist}</td>
+            <td style="text-align:center;color:#666">${f.pj}</td>
+            <td style="text-align:center">${f.pg}</td>
+            <td style="text-align:center;color:#666">${f.pct}%</td>
+          </tr>`;
+        }).join('')}
       </tbody>
     </table>
     </div>`;
 }
 
-// Descarga el ranking histórico como PNG (estilo de los exports del torneo),
-// con las fotos de los jugadores incluidas.
-async function descargarRanking() {
-  const filas = filasRanking();
-  if (filas.length === 0) { alert('Todavía no hay jugadores en la base.'); return; }
+// ── Modal del ranking completo: todas las estadísticas ──
+const RK_COLS = [
+  { k: 'score',  g: '⭐ ÍNDICE',      t: 'Índice',     tip: 'Índice integral de 0 a 100: nivel 40 % · asistencia 20 % · constancia 15 % · avance 15 % · rivales 10 %', f: r => `<strong style="font-size:15px">${r.score.toFixed(1)}</strong>`, fondo: 'rgba(250,204,21,0.16)' },
+  { k: 'elo',    g: '🧮 DE QUÉ SE FORMA', t: 'ELO',  tip: 'Nivel de juego: todos empiezan en 1000. Sube al ganar (más si el rival es mejor), en individuales y en dobles.', f: r => r.elo },
+  { k: 'avanceElo', g: '🧮 DE QUÉ SE FORMA', t: 'Avance',  tip: `Cuánto ELO ganó o perdió en los últimos ${RI.VENTANA_AVANCE} martes`, f: r => `<span style="color:${_colorAvance(r.avanceElo)};white-space:nowrap">${_flechaAvance(r.avanceElo)} ${_signo(r.avanceElo)}</span>` },
+  { k: 'asistVentana', g: '🧮 DE QUÉ SE FORMA', t: 'Asist. 12', tip: `A cuántos de los últimos ${RI.VENTANA} martes vino`, f: r => `${r.asistVentana}<span style="color:#aaa"> / ${r.ventana}</span>` },
+  { k: 'buenos', g: '🧮 DE QUÉ SE FORMA', t: 'Constancia', tip: 'Martes buenos: en los que ganó la mitad o más de sus partidos (de los martes que vino)', f: r => `${r.buenos}<span style="color:#aaa"> / ${r.asistVentana}</span>` },
+  { k: 'rivalesVencidos', g: '🧮 DE QUÉ SE FORMA', t: 'Rivales', tip: 'A cuántos rivales distintos les ha ganado en individuales, de todos los que ha enfrentado', f: r => `${r.rivalesVencidos}<span style="color:#aaa"> / ${r.rivalesTotal}</span>` },
+  { k: 'asist',  g: '📅 ASISTENCIAS',  t: 'Asist.',     tip: 'Martes a los que ha venido (jugó al menos un partido)', f: r => r.asist },
+  { k: 'faltas', g: '📅 ASISTENCIAS',  t: 'Faltas',     tip: 'Martes en que estaba en la lista y no jugó ningún partido', f: r => r.faltas ? `<span style="color:#DC2626">${r.faltas}</span>` : '<span style="color:#ccc">—</span>' },
+  { k: 'titulos', g: '📅 ASISTENCIAS', t: '🏆 Títulos',  tip: 'Martes que quedó campeón (individual + parejas)', f: r => r.titulos ? `<span title="${r.titulosInd} individual · ${r.titulosDob} parejas">${r.titulos}</span>` : '<span style="color:#ccc">—</span>' },
+  { k: 'pj',     g: '🏓 PARTIDOS',     t: 'PJ',         tip: 'Partidos jugados (individuales + dobles)', f: r => r.pj },
+  { k: 'pg',     g: '🏓 PARTIDOS',     t: 'PG',         tip: 'Partidos ganados', f: r => `<span style="color:#16A34A">${r.pg}</span>` },
+  { k: 'pp',     g: '🏓 PARTIDOS',     t: 'PP',         tip: 'Partidos perdidos', f: r => `<span style="color:#999">${r.pp}</span>` },
+  { k: 'pct',    g: '🏓 PARTIDOS',     t: '% Gan.',     tip: 'Porcentaje de partidos ganados', f: r => `${r.pct}%` },
+  { k: 'indPg',  g: '🏓 PARTIDOS',     t: 'Indiv.', tip: 'Ganados – perdidos en individuales', v: r => r.ind.pj ? r.ind.pg / r.ind.pj : -1, f: r => `${r.ind.pg}–${r.ind.pj - r.ind.pg}` },
+  { k: 'dobPg',  g: '🏓 PARTIDOS',     t: 'Dobles',     tip: 'Ganados – perdidos en dobles', v: r => r.dob.pj ? r.dob.pg / r.dob.pj : -1, f: r => r.dob.pj ? `${r.dob.pg}–${r.dob.pj - r.dob.pg}` : '<span style="color:#ccc">—</span>' },
+  { k: 'mejorRacha', g: '🏓 PARTIDOS', t: 'Racha', tip: 'Más partidos ganados al hilo', f: r => r.mejorRacha },
+  { k: 'pf',     g: '🎯 PUNTOS',       t: 'A favor',    tip: 'Puntos anotados, punto por punto', f: r => r.pf },
+  { k: 'pc',     g: '🎯 PUNTOS',       t: 'En contra',  tip: 'Puntos que le anotaron', f: r => r.pc },
+  { k: 'dif',    g: '🎯 PUNTOS',       t: 'Dif.',       tip: 'Puntos a favor menos puntos en contra', f: r => `<span style="color:${r.dif > 0 ? '#16A34A' : r.dif < 0 ? '#DC2626' : '#888'}">${_signo(r.dif)}</span>` },
+  { k: 'promPts', g: '🎯 PUNTOS',      t: 'Prom.', tip: 'Promedio de puntos que anota por partido', f: r => r.promPts.toFixed(1) },
+  { k: 'juegos', g: '🎯 PUNTOS',       t: 'Juegos',     tip: 'Juegos (sets) jugados', f: r => r.juegos },
+  { k: 'seg',    g: '⏱ TIEMPO',        t: 'Total',      tip: 'Tiempo total jugando en la mesa', f: r => `<span style="white-space:nowrap">${_formatDuracion(r.seg)}</span>` },
+  { k: 'promSeg', g: '⏱ TIEMPO',       t: 'Prom.', tip: 'Duración promedio de sus partidos (minutos:segundos)', f: r => _mmss(r.promSeg) }
+];
+let _rkOrden = { k: 'score', dir: -1 }, _rkAbierto = null;
 
-  // Precargar fotos (dataURLs locales — cargan al instante)
+function abrirRanking() {
+  _rkAbierto = null;
+  renderRankingModal();
+  document.getElementById('modalRanking').classList.add('open');
+}
+// El botón viejo "Ranking ELO Histórico" abre el ranking nuevo
+function openEloModal() { abrirRanking(); }
+
+function ordenarRanking(k) {
+  _rkOrden = _rkOrden.k === k ? { k, dir: -_rkOrden.dir } : { k, dir: -1 };
+  renderRankingModal();
+}
+function detalleRanking(nombre) {
+  _rkAbierto = _rkAbierto === nombre ? null : nombre;
+  renderRankingModal();
+}
+
+function _detalleRankingHtml(r) {
+  const W = RI.PESOS;
+  const filas = [
+    ['nivel', '🏓 Nivel de juego', `ELO ${r.elo} (mejor momento: ${r.mejorElo})${r.pjReal < RI.PJ_CONFIANZA ? ` · con ${r.pjReal} partidos todavía cuenta a medias` : ''}`],
+    ['asist', '📅 Asistencia', `vino a ${r.asistVentana} de los últimos ${r.ventana} martes`],
+    ['const', '🎯 Constancia', `${r.buenos} de ${r.asistVentana} martes ganando la mitad o más de sus partidos`],
+    ['avance', '📈 Avance', `${_signo(r.avanceElo)} de ELO en los últimos ${RI.VENTANA_AVANCE} martes`],
+    ['rivales', '⚔️ Rivales vencidos', `le ha ganado a ${r.rivalesVencidos} de sus ${r.rivalesTotal} rivales en individuales`]
+  ];
+  return `<div style="padding:12px 14px;background:#fafafa;border-top:1px dashed #ddd;text-align:left">
+    <div style="font-size:12px;font-weight:800;margin-bottom:8px">Así se forma el ${r.score.toFixed(1)} de ${r.nombre}</div>
+    ${filas.map(([k, titulo, texto]) => {
+      const v = r.comp[k], aporta = v * W[k] / 100;
+      return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:12px;flex-wrap:wrap">
+        <span style="width:150px;font-weight:700;flex-shrink:0">${titulo}</span>
+        <span style="flex:1;min-width:120px;max-width:260px;height:10px;background:#e5e5e5;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${v}%;background:${v >= 66 ? '#16A34A' : v >= 40 ? '#FACC15' : '#F87171'}"></i></span>
+        <span style="width:150px;flex-shrink:0;white-space:nowrap"><strong>${Math.round(v)}</strong> de 100 × ${W[k]} % = <strong>${aporta.toFixed(1)}</strong></span>
+        <span style="color:#666;flex:2;min-width:200px">${texto}</span>
+      </div>`;
+    }).join('')}
+    <div style="margin-top:8px"><button class="btn btn-sm" onclick="closeModal('modalRanking');openH2HModal(${JSON.stringify(r.nombre).replace(/"/g, '&quot;')})">📖 Ver su historial contra cada rival</button></div>
+  </div>`;
+}
+
+function renderRankingModal() {
+  const { filas, martes } = rankingIntegral();
+  const cont = document.getElementById('eloModalContent');
+  if (!cont) return;
+  if (!filas.length) { cont.innerHTML = '<p style="color:#666;padding:20px">Todavía no hay partidos terminados para formar el ranking.</p>'; document.getElementById('rkPodio').innerHTML = ''; return; }
+
+  const firmes = filas.filter(f => !f.provisional), prov = filas.filter(f => f.provisional);
+  const pos = {}; firmes.forEach((f, i) => { pos[f.nombre] = i + 1; });
+  const col = RK_COLS.find(c => c.k === _rkOrden.k) || RK_COLS[0];
+  const val = r => col.v ? col.v(r) : r[col.k];
+  const ordena = l => _rkOrden.k === 'score' && _rkOrden.dir === -1 ? l : [...l].sort((a, b) => (val(a) - val(b)) * _rkOrden.dir || b.score - a.score);
+
+  // Podio
+  const podio = firmes.slice(0, 3);
+  document.getElementById('rkPodio').innerHTML = podio.map((f, i) => `
+    <div class="rk-pod rk-pod${i + 1}" onclick="detalleRanking(${JSON.stringify(f.nombre).replace(/"/g, '&quot;')})">
+      <span style="font-size:22px">${['🥇', '🥈', '🥉'][i]}</span>
+      ${avatarEl(f.nombre, null, 'lg')}
+      <span style="min-width:0"><span class="rk-pod-n">${f.nombre}</span><span class="rk-pod-s">${f.score.toFixed(1)} <small>· ELO ${f.elo} · <span style="color:${_colorAvance(f.avanceElo)}">${_flechaAvance(f.avanceElo)} ${_signo(f.avanceElo)}</span></small></span></span>
+    </div>`).join('');
+  document.getElementById('rkResumen').textContent = `${firmes.length} jugadores rankeados · ${martes.length} martes registrados${martes.length ? ` (desde el ${martes[0].split('-').reverse().join('/')})` : ''}`;
+
+  // Encabezados agrupados
+  const grupos = [];
+  RK_COLS.forEach(c => { const u = grupos[grupos.length - 1]; if (u && u.g === c.g) u.n++; else grupos.push({ g: c.g, n: 1 }); });
+  const primeraDeGrupo = {}; let acc = 0;
+  grupos.forEach(g => { primeraDeGrupo[RK_COLS[acc].k] = true; acc += g.n; });
+  const borde = c => primeraDeGrupo[c.k] ? 'border-left:3px solid #555;' : '';
+  const bordeTd = c => primeraDeGrupo[c.k] ? 'border-left:3px solid #e2e2e2;' : '';
+
+  const fila = (r, extra) => {
+    const p = pos[r.nombre];
+    const medal = !r.provisional && p <= 3 ? ['🥇', '🥈', '🥉'][p - 1] : (r.provisional ? '·' : p);
+    const tinte = r.provisional ? '#fff' : p === 1 ? '#fffbeb' : p === 2 ? '#f6f6f8' : p === 3 ? '#fdf4ec' : '#fff';
+    const nom = JSON.stringify(r.nombre).replace(/"/g, '&quot;');
+    return `<tr style="background:${tinte};cursor:pointer;${r.provisional ? 'color:#888' : ''}" onclick="detalleRanking(${nom})" title="Toca para ver cómo se forma su índice">
+      <td class="rk-fija rk-pos" style="background:${tinte}">${medal}</td>
+      <td class="rk-fija rk-jug" style="background:${tinte}"><div style="display:flex;align-items:center;gap:8px">${avatarEl(r.nombre, null)}<span style="font-weight:800;white-space:nowrap">${r.nombre}</span></div></td>
+      ${RK_COLS.map(c => `<td style="${bordeTd(c)}${c.fondo ? `background:${c.fondo};` : ''}">${c.f(r)}</td>`).join('')}
+    </tr>` + (_rkAbierto === r.nombre ? `<tr><td colspan="${RK_COLS.length + 2}" style="padding:0">${_detalleRankingHtml(r)}</td></tr>` : '');
+  };
+
+  cont.innerHTML = `<div class="rk-wrap"><table class="rk-table">
+    <thead>
+      <tr>
+        <th class="rk-fija rk-pos" style="background:#000"></th><th class="rk-fija rk-jug" style="background:#000"></th>
+        ${grupos.map(g => `<th colspan="${g.n}" style="background:#1c1c1c;border-left:3px solid #555;font-size:10px;letter-spacing:.5px;color:${g.g.includes('ÍNDICE') ? '#FACC15' : '#9CA3AF'}">${g.g}</th>`).join('')}
+      </tr>
+      <tr>
+        <th class="rk-fija rk-pos">#</th><th class="rk-fija rk-jug" style="text-align:left">Jugador</th>
+        ${RK_COLS.map(c => `<th style="${borde(c)}cursor:pointer" onclick="ordenarRanking('${c.k}')" title="${c.tip} · Toca para ordenar">${c.t}${_rkOrden.k === c.k ? (_rkOrden.dir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('')}
+      </tr>
+    </thead>
+    <tbody>
+      ${ordena(firmes).map(fila).join('')}
+      ${prov.length ? `<tr><td colspan="${RK_COLS.length + 2}" style="background:#f0f0f0;font-size:11px;color:#777;text-align:left;padding:8px 12px;letter-spacing:.5px"><strong>PROVISIONALES</strong> · menos de ${RI.MIN_MARTES} martes o de ${RI.MIN_PJ} partidos: todavía no entran a la clasificación</td></tr>` + ordena(prov).map(fila).join('') : ''}
+    </tbody>
+  </table></div>`;
+}
+
+// Descarga el ranking como PNG (estilo de los exports del torneo), con fotos.
+async function descargarRanking() {
+  const filas = filasRanking().filter(f => !f.provisional);
+  if (filas.length === 0) { alert('Todavía no hay jugadores con suficientes partidos para el ranking.'); return; }
+
   const cargar = src => new Promise(res => {
     if (!src) return res(null);
     const im = new Image();
     im.onload = () => res(im); im.onerror = () => res(null);
     im.src = src;
   });
-  const fotos = await Promise.all(filas.map(f =>
-    cargar(((ligaData.jugadores || {})[f.nombre] || {}).foto)));
+  const fotos = await Promise.all(filas.map(f => cargar(((ligaData.jugadores || {})[f.nombre] || {}).foto)));
 
-  const W = 1400, PAD = 48;
-  const HEADER_H = 160, TH_H = 56, ROW_H = 64, FOOTER_H = 48;
+  const W = 1800, PAD = 48;
+  const HEADER_H = 160, TH_H = 56, ROW_H = 64, FOOTER_H = 76;
   const TOTAL_H = HEADER_H + 36 + TH_H + filas.length * ROW_H + FOOTER_H + 24;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = TOTAL_H;
   const ctx = canvas.getContext('2d');
 
-  // Fondo + header negro con acento amarillo (mismo lenguaje que los exports)
   ctx.fillStyle = '#F8F8F8'; ctx.fillRect(0, 0, W, TOTAL_H);
   ctx.fillStyle = '#0A0A0A'; ctx.fillRect(0, 0, W, HEADER_H);
   ctx.fillStyle = '#FACC15'; ctx.fillRect(0, HEADER_H - 4, W, 4);
@@ -992,33 +1373,34 @@ async function descargarRanking() {
   ctx.fillStyle = '#FACC15';
   ctx.beginPath(); ctx.roundRect(W - PAD - badgeW, 30, badgeW, 50, 8); ctx.fill();
   ctx.fillStyle = '#0A0A0A'; ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('RANKING HISTÓRICO', W - PAD - badgeW / 2, 62);
+  ctx.fillText('RANKING INTEGRAL', W - PAD - badgeW / 2, 62);
 
-  // Columnas: [#, jugador(flex), Rank, ELO, As, Fa, PJ, PG, PP, Pts, Tiempo]
   const cols = [
-    { t: '#',      w: 64,  a: 'center' },
-    { t: 'JUGADOR',w: 0,   a: 'left'   },
-    { t: 'RANK',   w: 104, a: 'center' },
-    { t: 'ELO',    w: 92,  a: 'center' },
-    { t: 'AS',     w: 72,  a: 'center' },
-    { t: 'FA',     w: 72,  a: 'center' },
-    { t: 'PJ',     w: 76,  a: 'center' },
-    { t: 'PG',     w: 76,  a: 'center' },
-    { t: 'PP',     w: 76,  a: 'center' },
-    { t: 'PTS',    w: 92,  a: 'center' },
-    { t: 'TIEMPO', w: 132, a: 'center' }
+    { t: '#',        w: 64,  a: 'center' },
+    { t: 'JUGADOR',  w: 0,   a: 'left'   },
+    { t: 'ÍNDICE',   w: 116, a: 'center' },
+    { t: 'ELO',      w: 96,  a: 'center' },
+    { t: 'AVANCE',   w: 116, a: 'center' },
+    { t: 'ASIST',    w: 96,  a: 'center' },
+    { t: 'PJ',       w: 80,  a: 'center' },
+    { t: 'PG',       w: 80,  a: 'center' },
+    { t: 'PP',       w: 80,  a: 'center' },
+    { t: '% GAN',    w: 100, a: 'center' },
+    { t: 'PTS +',    w: 104, a: 'center' },
+    { t: 'PTS −',    w: 104, a: 'center' },
+    { t: 'TIEMPO',   w: 132, a: 'center' },
+    { t: 'MIN/PART', w: 124, a: 'center' }
   ];
   const fijas = cols.reduce((s, c) => s + c.w, 0);
   cols[1].w = W - PAD * 2 - fijas;
 
-  // Encabezado de tabla
   let y = HEADER_H + 36;
   ctx.fillStyle = '#0A0A0A';
   ctx.beginPath(); ctx.roundRect(PAD, y, W - PAD * 2, TH_H, [10, 10, 0, 0]); ctx.fill();
   ctx.font = 'bold 18px system-ui, sans-serif';
   let x = PAD;
   cols.forEach(c => {
-    ctx.fillStyle = c.t === 'RANK' ? '#FACC15' : '#FFFFFF';
+    ctx.fillStyle = c.t === 'ÍNDICE' ? '#FACC15' : '#FFFFFF';
     ctx.textAlign = c.a;
     ctx.fillText(c.t, c.a === 'left' ? x + 16 : x + c.w / 2, y + 36);
     x += c.w;
@@ -1028,7 +1410,6 @@ async function descargarRanking() {
   const medallas = ['🥇', '🥈', '🥉'];
   const tintes = ['#FFFBEB', '#F6F6F8', '#FDF4EC'];
   filas.forEach((f, i) => {
-    // Fila
     ctx.fillStyle = i < 3 ? tintes[i] : (i % 2 ? '#FFFFFF' : '#FAFAFA');
     ctx.fillRect(PAD, y, W - PAD * 2, ROW_H);
     ctx.strokeStyle = '#EEEEEE'; ctx.lineWidth = 1;
@@ -1036,14 +1417,12 @@ async function descargarRanking() {
 
     let cx = PAD;
     const cy = y + ROW_H / 2;
-    // Posición / medalla
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = i < 3 ? '30px system-ui, sans-serif' : 'bold 22px system-ui, sans-serif';
     ctx.fillStyle = '#666666';
     ctx.fillText(i < 3 ? medallas[i] : String(i + 1), cx + cols[0].w / 2, cy);
     cx += cols[0].w;
 
-    // Avatar (foto recortada en círculo, o inicial)
     const R = 22, ax = cx + 16 + R, ay = cy;
     if (fotos[i]) {
       ctx.save();
@@ -1056,24 +1435,25 @@ async function descargarRanking() {
       ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 20px system-ui, sans-serif';
       ctx.fillText(f.nombre.charAt(0), ax, ay + 1);
     }
-    // Nombre
     ctx.fillStyle = '#0A0A0A';
     ctx.font = `${i === 0 ? 'bold ' : ''}22px system-ui, sans-serif`;
     ctx.textAlign = 'left';
     ctx.fillText(f.nombre, cx + 16 + R * 2 + 14, cy, cols[1].w - R * 2 - 44);
     cx += cols[1].w;
 
-    // Números
     const celdas = [
-      { v: String(f.score), bold: true, color: '#B45309' },
-      { v: String(f.elo), color: '#666666' },
-      { v: f.asist ? String(f.asist) : '—', color: '#16A34A' },
-      { v: f.faltas ? String(f.faltas) : '—', color: f.faltas ? '#DC2626' : '#BBBBBB' },
+      { v: f.score.toFixed(1), bold: true, color: '#B45309' },
+      { v: String(f.elo), color: '#444444' },
+      { v: `${_flechaAvance(f.avanceElo)} ${_signo(f.avanceElo)}`, color: _colorAvance(f.avanceElo) },
+      { v: String(f.asist), color: '#0A0A0A' },
       { v: String(f.pj), color: '#666666' },
       { v: String(f.pg), color: '#16A34A' },
-      { v: String(f.pj - f.pg), color: '#999999' },
-      { v: f.pf ? String(f.pf) : '—', color: '#0A0A0A' },
-      { v: _formatDuracion(f.seg), color: '#666666' }
+      { v: String(f.pp), color: '#999999' },
+      { v: f.pct + '%', color: '#0A0A0A' },
+      { v: String(f.pf), color: '#0A0A0A' },
+      { v: String(f.pc), color: '#666666' },
+      { v: _formatDuracion(f.seg), color: '#666666' },
+      { v: _mmss(f.promSeg), color: '#666666' }
     ];
     celdas.forEach((c, k) => {
       const col = cols[k + 2];
@@ -1087,9 +1467,10 @@ async function descargarRanking() {
     y += ROW_H;
   });
 
-  // Pie
-  ctx.fillStyle = '#999999'; ctx.font = '16px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(`RANK = ELO + ${RANK_BONO_ASIST} por asistencia − ${RANK_CASTIGO_FALTA} por falta · asistencias, puntos y tiempo suman las ligas guardadas`, W / 2, y + 34);
+  ctx.fillStyle = '#777777'; ctx.font = '17px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('ÍNDICE (0 a 100) = nivel de juego 40 % + asistencia 20 % + constancia 15 % + avance 15 % + rivales vencidos 10 %', W / 2, y + 34);
+  ctx.fillStyle = '#999999'; ctx.font = '15px system-ui, sans-serif';
+  ctx.fillText('Cuenta todo: individuales y dobles. AVANCE = ELO ganado en los últimos 6 martes.', W / 2, y + 60);
 
   const date = (() => { const n = new Date(); return n.toISOString().split('T')[0].replace(/-/g, '_'); })();
   const link = document.createElement('a');
@@ -1130,7 +1511,9 @@ function loadLigas() {
   ligasContainer = { activeId: firstId, ligas: [{ id: firstId, nombre: 'Liga 1', createdAt: Date.now(), state: migratedState }] };
   saveLigas();
 }
+var _rankVer = 0, _rankCache = null; // el ranking se recalcula cuando algo se guarda
 function saveLigas() {
+  _rankVer++;
   try { localStorage.setItem(LIGAS_KEY, JSON.stringify(ligasContainer)); } catch {}
 }
 function getActiveLiga() {
@@ -1157,6 +1540,7 @@ function loadState() {
   if (liga && liga.state) torneoState = JSON.parse(JSON.stringify(liga.state));
 }
 function saveLiga() {
+  _rankVer++;
   try { localStorage.setItem(LIGA_KEY, JSON.stringify(ligaData)); } catch(e) {
     console.warn('saveLiga failed (storage full?)', e);
   }
@@ -1173,9 +1557,14 @@ const K_SINGLES = 32;
 const K_DOUBLES = 24;
 const K_WO = 16;
 
+// ELO a la vista y para sembrar: el recalculado desde todos los partidos
+// (individuales y dobles). El guardado por jugador queda solo como respaldo.
 function getElo(nombre) {
-  if (ligaData.jugadores[nombre]) return ligaData.jugadores[nombre].elo;
-  return ELO_DEFAULT;
+  const e = rankingIntegral().elos[nombre];
+  return e != null ? e : ELO_DEFAULT;
+}
+function _eloGuardado(nombre) {
+  return ligaData.jugadores[nombre] ? ligaData.jugadores[nombre].elo : ELO_DEFAULT;
 }
 
 function ensurePlayer(nombre) {
@@ -1641,7 +2030,7 @@ function _eloRevertir(m, tipo, ladoAntes) {
     const l = Array.isArray(los) ? los.join('/') : los;
     let dw, dl;
     if (m._elo && m._elo.g === g && m._elo.l === l) { dw = m._elo.dw; dl = m._elo.dl; }
-    else { const d = calcEloChange(getElo(g), getElo(l), K_SINGLES); dw = d.winner; dl = d.loser; } // partidos viejos sin deltas guardados
+    else { const d = calcEloChange(_eloGuardado(g), _eloGuardado(l), K_SINGLES); dw = d.winner; dl = d.loser; } // partidos viejos sin deltas guardados
     const jg = J(g), jl = J(l);
     jg.elo -= dw; jg.pj = Math.max(0, jg.pj - 1); jg.pg = Math.max(0, jg.pg - 1);
     jl.elo -= dl; jl.pj = Math.max(0, jl.pj - 1);
@@ -2742,6 +3131,7 @@ function renderTab(idx) {
     case 3: renderParejas(); break;
     case 4: renderTabla(); break;
   }
+  try { renderTopRank(); } catch (e) { console.warn('renderTopRank', e); }
 }
 
 // ===================== TAB 0: WELCOME =====================
@@ -3002,7 +3392,7 @@ function _baseRowHtml(n, d) {
   return `
     <div class="player-entry" style="padding:6px 8px">
       ${avatarEl(n, null)}
-      <span class="player-name" style="flex:1">${n} <span class="elo-badge elo-tip" data-tip="Su récord histórico se conserva al volver a agregarlo">ELO:${d.elo} · ${d.pj || 0} PJ</span>
+      <span class="player-name" style="flex:1">${n} <span class="elo-badge elo-tip" data-tip="Su récord histórico se conserva al volver a agregarlo">ELO:${getElo(n)} · ${d.pj || 0} PJ</span>
         <span style="font-size:10px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:1px 7px;margin-left:6px">anterior</span>
       </span>
       <button class="btn btn-sm btn-primary" onclick="agregarDesdeBase('${n.replace(/'/g, "\\'")}')">+ Agregar</button>
@@ -5670,7 +6060,7 @@ function resetearEloConClave() {
   panel.id = 'eloResetPanel';
   panel.style.cssText = 'margin-top:12px;padding:12px;background:#fff5f5;border:1px solid #fca5a5;border-radius:8px';
   panel.innerHTML = `
-    <div style="font-size:13px;font-weight:600;color:#EF4444;margin-bottom:8px">⚠️ Esta acción borrará todo el historial ELO permanentemente.</div>
+    <div style="font-size:13px;font-weight:600;color:#EF4444;margin-bottom:8px">⚠️ Esto reinicia el ranking: todos vuelven a 1000 y solo contarán las ligas nuevas.</div>
     <div style="display:flex;gap:8px;align-items:center">
       <input type="password" id="eloClaveInput" placeholder="Contraseña" maxlength="20"
         style="padding:7px 12px;border:2px solid #ccc;border-radius:6px;font-size:14px;width:160px"
@@ -5695,41 +6085,15 @@ function confirmarResetElo() {
     document.getElementById('eloClaveInput').focus();
     return;
   }
-  // Reset ELO
-  ligaData.jugadores = {};
+  // Reinicio: el ranking vuelve a contar desde hoy (solo las ligas creadas a
+  // partir de este momento). Fotos, cumpleaños y fichas se conservan.
+  ligaData.eloResetTs = Date.now();
+  Object.values(ligaData.jugadores || {}).forEach(j => { j.elo = ELO_DEFAULT; j.pj = 0; j.pg = 0; j.racha = 0; });
   saveLiga();
   document.getElementById('eloResetPanel')?.remove();
-  openEloModal();
-  alert('✓ Ranking ELO reiniciado. Todos los jugadores vuelven a 1000.');
-}
-
-function openEloModal() {
-  const players = Object.entries(ligaData.jugadores)
-    .map(([nombre, data]) => ({ nombre, ...data }))
-    .sort((a, b) => b.elo - a.elo);
-
-  if (players.length === 0) {
-    document.getElementById('eloModalContent').innerHTML = '<p style="color:#666">No hay datos ELO registrados aún.</p>';
-  } else {
-    document.getElementById('eloModalContent').innerHTML = `
-      <table class="elo-table">
-        <thead><tr><th>#</th><th>Jugador</th><th>ELO</th><th>PJ</th><th>PG</th><th>Racha</th></tr></thead>
-        <tbody>
-          ${players.map((p, i) => `
-            <tr onclick="closeModal('modalElo');openH2HModal('${p.nombre.replace(/'/g,"\\'")}');" style="cursor:pointer" title="Ver historial de ${p.nombre}">
-              <td>${i+1}</td>
-              <td style="display:flex;align-items:center;gap:6px">${avatarEl(p.nombre, getPlayerData(p.nombre).foto)} <span style="text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px">${p.nombre}</span></td>
-              <td><strong>${p.elo}</strong></td>
-              <td>${p.pj}</td>
-              <td>${p.pg}</td>
-              <td style="color:${p.racha > 0 ? '#22C55E' : '#EF4444'}">${p.racha > 0 ? '+' : ''}${p.racha}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-  }
-  document.getElementById('modalElo').classList.add('open');
+  abrirRanking();
+  renderTopRank();
+  alert('✓ Ranking reiniciado. Todos vuelven a 1000 y se cuenta desde las ligas nuevas.');
 }
 
 // ===================== MODALS =====================
@@ -5919,7 +6283,7 @@ function renderLigas() {
       ${ligasHtml}
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;margin-bottom:24px">
         <button class="btn btn-sm" onclick="openLoadModal()">📂 Cargar Liga</button>
-        <button class="btn btn-sm" onclick="openEloModal()">⭐ Ranking ELO Histórico</button>
+        <button class="btn btn-sm" onclick="abrirRanking()">🏆 Ranking</button>
         <button class="btn btn-sm" onclick="openReglasModal()">📜 Reglas</button>
         <button class="btn btn-sm" onclick="abrirOnboarding()" title="La guía de bienvenida: cómo se usa la app, en 6 fichas">🧭 Guía</button>
       </div>
@@ -6487,6 +6851,7 @@ function init() {
     renderLigas();
     renderJugadores();
   }
+  try { renderTopRank(); } catch (e) { console.warn('renderTopRank', e); }
 }
 
 // ===================== DIRECTORIO DEL GRUPO (fichas) =====================
@@ -6770,6 +7135,15 @@ function mergeLigaData(cloudData) {
   }
   // La guía de bienvenida vista en cualquier compu cuenta para todas
   if (cloudData.onboardVisto) ligaData.onboardVisto = true;
+  // Reinicio del ranking: vale el más reciente
+  if ((cloudData.eloResetTs || 0) > (ligaData.eloResetTs || 0)) ligaData.eloResetTs = cloudData.eloResetTs;
+  // Archivo del ranking (resumen por liga): gana la versión más reciente
+  if (cloudData.archivo && typeof cloudData.archivo === 'object') {
+    const arch = ligaData.archivo || (ligaData.archivo = {});
+    Object.entries(cloudData.archivo).forEach(([id, e]) => {
+      if (e && Array.isArray(e.p) && (!arch[id] || (e.u || 0) > (arch[id].u || 0))) arch[id] = e;
+    });
+  }
   // Merge sesiones — add cloud sessions not in local (by fecha)
   // (misma sesión = mismo ligaId; sin ligaId, misma fecha|campeón, contando
   //  las claves previas de una sesión cuyo campeón se corrigió después)
