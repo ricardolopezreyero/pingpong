@@ -44,6 +44,9 @@ nav::-webkit-scrollbar{display:none}
 .rk-pod-s{display:block;font-size:20px;font-weight:900;line-height:1.1}
 .rk-pod-s small{font-size:11px;font-weight:600;color:#777}
 @media(max-width:700px){#rkPodio{display:none}}
+.rk-per{flex-shrink:0;padding:6px 12px;border:1.5px solid #ddd;border-radius:16px;background:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
+.rk-per:hover{border-color:#000}
+.rk-per.on{background:#000;color:#fff;border-color:#000}
 nav button{flex:1;min-width:100px;padding:16px 10px;border:none;background:transparent;cursor:pointer;font-size:16px;font-weight:700;white-space:nowrap;border-bottom:4px solid transparent;transition:.2s}
 nav button.active{border-bottom:4px solid #000;background:#f5f5f5}
 nav button:disabled{color:#aaa;cursor:not-allowed}
@@ -396,6 +399,7 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
             onmouseover="this.style.color='#EF4444'" onmouseout="this.style.color='#ddd'">🗑</button>
         </span>
       </div>
+      <div id="rkPeriodos" style="display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px"></div>
       <div id="rkPodio" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
       <div style="font-size:11px;color:#999;margin-top:8px">Toca a un jugador para ver cómo se forma su índice · toca el título de una columna para ordenar por ella.</div>
     </div>
@@ -664,6 +668,13 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
       <ul style="margin:0 0 16px;padding-left:20px;color:#333">
         <li>A cuántos rivales <strong>distintos</strong> les has ganado al menos una vez en individuales, de todos los que has enfrentado.</li>
         <li>Premia al que le gana <strong>a todos</strong>, no solo a los mismos de siempre.</li>
+      </ul>
+
+      <h3 style="margin:0 0 8px;font-size:15px">📅 Ranking por mes</h3>
+      <ul style="margin:0 0 16px;padding-left:20px;color:#333">
+        <li>Arriba de la tabla están <strong>Total</strong> y cada mes, <strong>el más nuevo a la izquierda</strong>. Toca un mes y la matemática se hace <strong>solo con los partidos de ese mes</strong>: así se ve quién fue el mejor jugador de diciembre, de enero…</li>
+        <li>En el mes todos arrancan en ELO 1000; asistencia y constancia son sobre los martes de ese mes; el avance es cuánto ELO ganó en ese mes. Para entrar a la clasificación del mes: 2 martes y 8 partidos.</li>
+        <li>La imagen descargada sale del periodo que estés viendo.</li>
       </ul>
 
       <h3 style="margin:0 0 8px;font-size:15px">🆕 7 · Provisionales</h3>
@@ -1016,6 +1027,11 @@ function calcularRankingIntegral(ligas, opciones = {}) {
   const martes = [...martesSet].sort();
   const ventana = martes.slice(-RI.VENTANA);
   const corteAvance = martes[martes.length - RI.VENTANA_AVANCE - 1] || null; // último martes ANTES de la ventana de avance
+  // Ranking de un mes: el avance viene de fuera (ELO ganado en ese mes, en el
+  // ELO de toda la historia) y los mínimos son más chicos (un mes = 4-5 martes)
+  const avanceExterno = opciones.avanceExterno || null;
+  const minMartes = opciones.minMartes || RI.MIN_MARTES, minPj = opciones.minPj || RI.MIN_PJ;
+  const pjConf = opciones.pjConfianza || RI.PJ_CONFIANZA;
 
   // Faltas: en la lista de ese martes y sin ningún partido jugado de verdad
   Object.entries(listaPorFecha).forEach(([fecha, lista]) => {
@@ -1032,12 +1048,12 @@ function calcularRankingIntegral(ligas, opciones = {}) {
       elos[j.nombre] = Math.round(j.elo);
       let eloAntes = RI.ELO0; // ELO al corte: el último registrado en o antes de ese martes
       if (corteAvance) Object.keys(j.eloPorFecha).sort().forEach(f => { if (f <= corteAvance) eloAntes = j.eloPorFecha[f]; });
-      const avanceElo = j.elo - eloAntes;
+      const avanceElo = avanceExterno ? (avanceExterno[j.nombre] || 0) : j.elo - eloAntes;
       const enVentana = ventana.filter(f => j.fechas.has(f));
       const buenos = enVentana.filter(f => j.porFecha[f].pg * 2 >= j.porFecha[f].pj).length;
       const rv = Object.values(j.rivales);
       const vencidos = rv.filter(x => x.pg > 0).length;
-      const conf = Math.min(1, j.pjReal / RI.PJ_CONFIANZA);
+      const conf = Math.min(1, j.pjReal / pjConf);
       const comp = {
         nivel: clamp(50 + (j.elo - RI.ELO0) / 5 * conf),
         asist: clamp(enVentana.length / Math.max(1, ventana.length) * 100),
@@ -1059,12 +1075,14 @@ function calcularRankingIntegral(ligas, opciones = {}) {
         promPts: j.pjReal ? Math.round(j.pf / j.pjReal * 10) / 10 : 0,
         seg: j.seg, promSeg: j.segN ? Math.round(j.seg / j.segN) : 0,
         mejorRacha: j.mejorRacha, titulos: t.i + t.d, titulosInd: t.i, titulosDob: t.d,
-        provisional: j.fechas.size < RI.MIN_MARTES || j.pjReal < RI.MIN_PJ
+        pjConf, provisional: j.fechas.size < minMartes || j.pjReal < minPj
       };
     })
     .filter(f => f.pjReal > 0)
     .sort((x, y) => (x.provisional - y.provisional) || y.score - x.score || y.elo - x.elo || x.nombre.localeCompare(y.nombre, 'es'));
-  return { filas, martes, elos };
+  const hist = {};
+  Object.values(P).forEach(j => { hist[j.nombre] = j.eloPorFecha; });
+  return { filas, martes, elos, hist };
 }
 
 // ── Archivo permanente ──
@@ -1111,27 +1129,75 @@ function _fuentesRanking() {
 }
 
 // Títulos por jugador, del historial de sesiones (campeón individual y de parejas)
-function _titulosPorJugador() {
+function _titulosPorJugador(mes) {
   const t = {};
   const suma = (n, k) => { n = (n || '').trim(); if (!n) return; (t[n] || (t[n] = { i: 0, d: 0 }))[k]++; };
   const desde = ligaData.eloResetTs ? _riFecha(ligaData.eloResetTs) : '';
   (ligaData.sesiones || []).forEach(s => {
     if (desde && (s.fecha || '') < desde) return;
+    if (mes && _mesDeSesion(s) !== mes) return;
     suma(s.campeonIndiv, 'i');
     String(s.campeonParejas || '').replace(/\s*\(\+([^)]+)\)\s*$/, ' / $1').split('/').forEach(n => suma(n, 'd'));
   });
   return t;
 }
 
+// La fecha de la sesión guardada puede venir un día después (UTC); el mes se
+// toma de su liga cuando se puede.
+function _mesDeSesion(s) {
+  const l = s.ligaId && (ligasContainer.ligas || []).find(x => x.id === s.ligaId);
+  if (l && l.createdAt) return _riFecha(l.createdAt).slice(0, 7);
+  const a = ligaData.archivo && s.ligaId && ligaData.archivo[s.ligaId];
+  if (a && a.c) return _riFecha(a.c).slice(0, 7);
+  const d = new Date((s.fecha || '') + 'T12:00:00'); d.setDate(d.getDate() - 1); // martes de la sesión
+  return isNaN(d) ? '' : _riFecha(d.getTime()).slice(0, 7);
+}
 function rankingIntegral() {
   if (_rankCache && _rankCache.ver === _rankVer) return _rankCache.r;
   try { if (archivarLigas()) saveLiga(); } catch (e) { console.warn('archivarLigas', e); }
   let r;
   try { r = calcularRankingIntegral(_fuentesRanking(), { desde: ligaData.eloResetTs || 0, titulos: _titulosPorJugador() }); }
-  catch (e) { console.warn('rankingIntegral', e); r = { filas: [], martes: [], elos: {} }; }
-  _rankCache = { ver: _rankVer, r };
+  catch (e) { console.warn('rankingIntegral', e); r = { filas: [], martes: [], elos: {}, hist: {} }; }
+  _rankCache = { ver: _rankVer, r, meses: {} };
   return r;
 }
+const MESES_RK = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function _nombreMes(mes) { const [y, m] = mes.split('-'); return `${MESES_RK[+m - 1]} ${y}`; }
+// Meses con martes jugados, del más nuevo al más viejo
+function mesesRanking() {
+  return [...new Set(rankingIntegral().martes.map(f => f.slice(0, 7)))].sort().reverse();
+}
+// Ranking de UN mes: la misma matemática, pero solo con los partidos de ese
+// mes (todos arrancan en 1000). El avance es cuánto ELO ganó en ese mes en el
+// ELO de toda la historia.
+function rankingDelMes(mes) {
+  const total = rankingIntegral();
+  if (_rankCache.meses[mes]) return _rankCache.meses[mes];
+  let r;
+  try {
+    const ligas = _fuentesRanking().filter(l => _riFecha(l.c || 0).slice(0, 7) === mes);
+    const avance = {};
+    Object.entries(total.hist || {}).forEach(([n, porFecha]) => {
+      let antes = RI.ELO0, despues = null;
+      Object.keys(porFecha).sort().forEach(f => {
+        if (f.slice(0, 7) < mes) antes = porFecha[f];
+        if (f.slice(0, 7) <= mes) despues = porFecha[f];
+      });
+      if (despues != null) avance[n] = despues - antes;
+    });
+    r = calcularRankingIntegral(ligas, {
+      desde: ligaData.eloResetTs || 0, titulos: _titulosPorJugador(mes), avanceExterno: avance,
+      // mes que apenas empieza (1 martes): se clasifica con ese martes
+      minMartes: Math.min(2, new Set(ligas.filter(l => l.p.some(m => !m.wo)).map(l => _riFecha(l.c || 0))).size) || 2,
+      minPj: 8, pjConfianza: 12
+    });
+  } catch (e) { console.warn('rankingDelMes', e); r = { filas: [], martes: [], elos: {}, hist: {} }; }
+  _rankCache.meses[mes] = r;
+  return r;
+}
+let _rkPeriodo = 'total';
+function rankingPeriodo() { return _rkPeriodo === 'total' ? rankingIntegral() : rankingDelMes(_rkPeriodo); }
+function setPeriodoRanking(p) { _rkPeriodo = p; _rkAbierto = null; renderRankingModal(); }
 function filasRanking() { return rankingIntegral().filas; }
 
 function _mmss(seg) {
@@ -1205,8 +1271,8 @@ function renderRankingPanel(containerId) {
 const RK_COLS = [
   { k: 'score',  g: '⭐ ÍNDICE',      t: 'Índice',     tip: 'Índice integral de 0 a 100: nivel 40 % · asistencia 20 % · constancia 15 % · avance 15 % · rivales 10 %', f: r => `<strong style="font-size:15px">${r.score.toFixed(1)}</strong>`, fondo: 'rgba(250,204,21,0.16)' },
   { k: 'elo',    g: '🧮 DE QUÉ SE FORMA', t: 'ELO',  tip: 'Nivel de juego: todos empiezan en 1000. Sube al ganar (más si el rival es mejor), en individuales y en dobles.', f: r => r.elo },
-  { k: 'avanceElo', g: '🧮 DE QUÉ SE FORMA', t: 'Avance',  tip: `Cuánto ELO ganó o perdió en los últimos ${RI.VENTANA_AVANCE} martes`, f: r => `<span style="color:${_colorAvance(r.avanceElo)};white-space:nowrap">${_flechaAvance(r.avanceElo)} ${_signo(r.avanceElo)}</span>` },
-  { k: 'asistVentana', g: '🧮 DE QUÉ SE FORMA', t: 'Asist. 12', tip: `A cuántos de los últimos ${RI.VENTANA} martes vino`, f: r => `${r.asistVentana}<span style="color:#aaa"> / ${r.ventana}</span>` },
+  { k: 'avanceElo', g: '🧮 DE QUÉ SE FORMA', t: 'Avance',  tip: 'Total: cuánto ELO ganó o perdió en los últimos 6 martes · Mes: cuánto ELO ganó o perdió en ese mes', f: r => `<span style="color:${_colorAvance(r.avanceElo)};white-space:nowrap">${_flechaAvance(r.avanceElo)} ${_signo(r.avanceElo)}</span>` },
+  { k: 'asistVentana', g: '🧮 DE QUÉ SE FORMA', t: 'Asistencia', tip: 'Total: a cuántos de los últimos 12 martes vino · Mes: a cuántos martes de ese mes', f: r => `${r.asistVentana}<span style="color:#aaa"> / ${r.ventana}</span>` },
   { k: 'buenos', g: '🧮 DE QUÉ SE FORMA', t: 'Constancia', tip: 'Martes buenos: en los que ganó la mitad o más de sus partidos (de los martes que vino)', f: r => `${r.buenos}<span style="color:#aaa"> / ${r.asistVentana}</span>` },
   { k: 'rivalesVencidos', g: '🧮 DE QUÉ SE FORMA', t: 'Rivales', tip: 'A cuántos rivales distintos les ha ganado en individuales, de todos los que ha enfrentado', f: r => `${r.rivalesVencidos}<span style="color:#aaa"> / ${r.rivalesTotal}</span>` },
   { k: 'asist',  g: '📅 ASISTENCIAS',  t: 'Asist.',     tip: 'Martes a los que ha venido (jugó al menos un partido)', f: r => r.asist },
@@ -1230,7 +1296,7 @@ const RK_COLS = [
 let _rkOrden = { k: 'score', dir: -1 }, _rkAbierto = null;
 
 function abrirRanking() {
-  _rkAbierto = null;
+  _rkAbierto = null; _rkPeriodo = 'total';
   renderRankingModal();
   document.getElementById('modalRanking').classList.add('open');
 }
@@ -1249,10 +1315,10 @@ function detalleRanking(nombre) {
 function _detalleRankingHtml(r) {
   const W = RI.PESOS;
   const filas = [
-    ['nivel', '🏓 Nivel de juego', `ELO ${r.elo} (mejor momento: ${r.mejorElo})${r.pjReal < RI.PJ_CONFIANZA ? ` · con ${r.pjReal} partidos todavía cuenta a medias` : ''}`],
-    ['asist', '📅 Asistencia', `vino a ${r.asistVentana} de los últimos ${r.ventana} martes`],
+    ['nivel', '🏓 Nivel de juego', `ELO ${r.elo}${_rkPeriodo === 'total' ? ` (mejor momento: ${r.mejorElo})` : ' jugando solo este mes (todos arrancan en 1000)'}${r.pjReal < r.pjConf ? ` · con ${r.pjReal} partidos todavía cuenta a medias` : ''}`],
+    ['asist', '📅 Asistencia', _rkPeriodo === 'total' ? `vino a ${r.asistVentana} de los últimos ${r.ventana} martes` : `vino a ${r.asistVentana} de los ${r.ventana} martes del mes`],
     ['const', '🎯 Constancia', `${r.buenos} de ${r.asistVentana} martes ganando la mitad o más de sus partidos`],
-    ['avance', '📈 Avance', `${_signo(r.avanceElo)} de ELO en los últimos ${RI.VENTANA_AVANCE} martes`],
+    ['avance', '📈 Avance', _rkPeriodo === 'total' ? `${_signo(r.avanceElo)} de ELO en los últimos ${RI.VENTANA_AVANCE} martes` : `${_signo(r.avanceElo)} de ELO en ${_nombreMes(_rkPeriodo)}`],
     ['rivales', '⚔️ Rivales vencidos', `le ha ganado a ${r.rivalesVencidos} de sus ${r.rivalesTotal} rivales en individuales`]
   ];
   return `<div style="padding:12px 14px;background:#fafafa;border-top:1px dashed #ddd;text-align:left">
@@ -1271,7 +1337,12 @@ function _detalleRankingHtml(r) {
 }
 
 function renderRankingModal() {
-  const { filas, martes } = rankingIntegral();
+  const meses = mesesRanking();
+  if (_rkPeriodo !== 'total' && !meses.includes(_rkPeriodo)) _rkPeriodo = 'total';
+  const hoyMes = _riFecha(Date.now()).slice(0, 7);
+  document.getElementById('rkPeriodos').innerHTML = [['total', 'Total']].concat(meses.map(m => [m, _nombreMes(m).replace(/^./, c => c.toUpperCase()) + (m === hoyMes ? ' · en curso' : '')]))
+    .map(([k, t]) => `<button class="rk-per${_rkPeriodo === k ? ' on' : ''}" onclick="setPeriodoRanking('${k}')">${k === 'total' ? '🏆 ' : '📅 '}${t}</button>`).join('');
+  const { filas, martes } = rankingPeriodo();
   const cont = document.getElementById('eloModalContent');
   if (!cont) return;
   if (!filas.length) { cont.innerHTML = '<p style="color:#666;padding:20px">Todavía no hay partidos terminados para formar el ranking.</p>'; document.getElementById('rkPodio').innerHTML = ''; return; }
@@ -1290,7 +1361,9 @@ function renderRankingModal() {
       ${avatarEl(f.nombre, null, 'lg')}
       <span style="min-width:0"><span class="rk-pod-n">${f.nombre}</span><span class="rk-pod-s">${f.score.toFixed(1)} <small>· ELO ${f.elo} · <span style="color:${_colorAvance(f.avanceElo)}">${_flechaAvance(f.avanceElo)} ${_signo(f.avanceElo)}</span></small></span></span>
     </div>`).join('');
-  document.getElementById('rkResumen').textContent = `${firmes.length} jugadores rankeados · ${martes.length} martes registrados${martes.length ? ` (desde el ${martes[0].split('-').reverse().join('/')})` : ''}`;
+  document.getElementById('rkResumen').textContent = _rkPeriodo === 'total'
+    ? `${firmes.length} jugadores rankeados · ${martes.length} martes registrados${martes.length ? ` (desde el ${martes[0].split('-').reverse().join('/')})` : ''}`
+    : `Solo ${_nombreMes(_rkPeriodo)} · ${martes.length} martes (${martes.map(f => +f.slice(8)).join(', ')}) · ${firmes.length} jugadores`;
 
   // Encabezados agrupados
   const grupos = [];
@@ -1325,15 +1398,16 @@ function renderRankingModal() {
     </thead>
     <tbody>
       ${ordena(firmes).map(fila).join('')}
-      ${prov.length ? `<tr><td colspan="${RK_COLS.length + 2}" style="background:#f0f0f0;font-size:11px;color:#777;text-align:left;padding:8px 12px;letter-spacing:.5px"><strong>PROVISIONALES</strong> · menos de ${RI.MIN_MARTES} martes o de ${RI.MIN_PJ} partidos: todavía no entran a la clasificación</td></tr>` + ordena(prov).map(fila).join('') : ''}
+      ${prov.length ? `<tr><td colspan="${RK_COLS.length + 2}" style="background:#f0f0f0;font-size:11px;color:#777;text-align:left;padding:8px 12px;letter-spacing:.5px"><strong>PROVISIONALES</strong> · ${_rkPeriodo === 'total' ? `menos de ${RI.MIN_MARTES} martes o de ${RI.MIN_PJ} partidos` : 'menos de 2 martes o de 8 partidos en el mes'}: no entran a la clasificación</td></tr>` + ordena(prov).map(fila).join('') : ''}
     </tbody>
   </table></div>`;
 }
 
 // Descarga el ranking como PNG (estilo de los exports del torneo), con fotos.
 async function descargarRanking() {
-  const filas = filasRanking().filter(f => !f.provisional);
+  const filas = rankingPeriodo().filas.filter(f => !f.provisional);
   if (filas.length === 0) { alert('Todavía no hay jugadores con suficientes partidos para el ranking.'); return; }
+  const esMes = _rkPeriodo !== 'total';
 
   const cargar = src => new Promise(res => {
     if (!src) return res(null);
@@ -1357,11 +1431,11 @@ async function descargarRanking() {
   ctx.fillText('🏓  PING PONG XTMO', PAD, 70);
   ctx.font = '22px system-ui, sans-serif'; ctx.fillStyle = '#AAAAAA';
   ctx.fillText(new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' }), PAD, 108);
-  const badgeW = 340;
+  const badgeW = 460;
   ctx.fillStyle = '#FACC15';
   ctx.beginPath(); ctx.roundRect(W - PAD - badgeW, 30, badgeW, 50, 8); ctx.fill();
   ctx.fillStyle = '#0A0A0A'; ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('RANKING INTEGRAL', W - PAD - badgeW / 2, 62);
+  ctx.fillText(esMes ? `RANKING · ${_nombreMes(_rkPeriodo).toUpperCase()}` : 'RANKING INTEGRAL', W - PAD - badgeW / 2, 62);
 
   const cols = [
     { t: '#',        w: 64,  a: 'center' },
@@ -1458,11 +1532,12 @@ async function descargarRanking() {
   ctx.fillStyle = '#777777'; ctx.font = '17px system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('ÍNDICE (0 a 100) = nivel de juego 40 % + asistencia 20 % + constancia 15 % + avance 15 % + rivales vencidos 10 %', W / 2, y + 34);
   ctx.fillStyle = '#999999'; ctx.font = '15px system-ui, sans-serif';
-  ctx.fillText('Cuenta todo: individuales y dobles. AVANCE = ELO ganado en los últimos 6 martes.', W / 2, y + 60);
+  ctx.fillText(esMes ? `Solo los partidos de ${_nombreMes(_rkPeriodo)} (todos arrancan en 1000). AVANCE = ELO ganado en el mes. Individuales y dobles.`
+    : 'Cuenta todo: individuales y dobles. AVANCE = ELO ganado en los últimos 6 martes.', W / 2, y + 60);
 
   const date = (() => { const n = new Date(); return n.toISOString().split('T')[0].replace(/-/g, '_'); })();
   const link = document.createElement('a');
-  link.download = `PPTORNEO_RANKING_${date}.png`;
+  link.download = esMes ? `PPTORNEO_RANKING_${_rkPeriodo.replace('-', '_')}.png` : `PPTORNEO_RANKING_${date}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
 }
