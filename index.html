@@ -8,7 +8,7 @@
 <meta name="copyright" content="&#82;&#76;&#82;&#32;&#50;&#48;&#50;&#54;">
 <title>Ping Pong XTMO</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏓</text></svg>">
-<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="https://accounts.google.com/gsi/client" async onerror="window._gsiFallo=true"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -20,6 +20,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 /* NAV */
 nav{position:fixed;top:0;left:0;right:0;z-index:100;background:#fff;border-bottom:2px solid #000;display:flex;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
+/* Puntito de conexión (arriba a la derecha) */
+#redDot{align-self:center;flex-shrink:0;display:flex;align-items:center;gap:6px;padding:5px 10px;margin-right:10px;border-radius:14px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;background:#F3F4F6;color:#444}
+#redDot .pt{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+#redDot.off .pt{animation:latido 1.6s ease-in-out infinite}
+@keyframes latido{0%,100%{opacity:1}50%{opacity:.35}}
+@media(max-width:900px){#redDot .tx{display:none}}
 nav button{flex:1;min-width:100px;padding:16px 10px;border:none;background:transparent;cursor:pointer;font-size:16px;font-weight:700;white-space:nowrap;border-bottom:4px solid transparent;transition:.2s}
 nav button.active{border-bottom:4px solid #000;background:#f5f5f5}
 nav button:disabled{color:#aaa;cursor:not-allowed}
@@ -54,6 +60,23 @@ nav button:disabled{color:#aaa;cursor:not-allowed}
 .card-paused{border:3px solid #F59E0B;background:#1a1200;color:#fff;border-radius:8px;padding:16px;margin-bottom:12px}
 .card-done{border:1px solid #ccc;border-radius:8px;padding:12px;margin-bottom:8px;opacity:.85}
 .card-wo{border:1px solid #ccc;border-radius:8px;padding:12px;margin-bottom:8px;background:#F3F4F6;color:#9CA3AF}
+/* Últimos partidos terminados: 2 rojo claro → 2 naranja → 2 amarillo */
+.card-done.reciente-1,.card-wo.reciente-1{background:#FEE2E2;border-color:#FCA5A5;opacity:1}
+.card-done.reciente-2,.card-wo.reciente-2{background:#FFEDD5;border-color:#FDBA74;opacity:1}
+.card-done.reciente-3,.card-wo.reciente-3{background:#FEF9C3;border-color:#FDE047;opacity:1}
+.ley-rec{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 8px;vertical-align:-1px}
+/* Filtro por jugador en Terminados */
+.filtro-term{position:relative;display:inline-block}
+.filtro-term-btn{font-size:12px;padding:3px 10px;border:1px solid #ccc;border-radius:14px;background:#fff;cursor:pointer;font-weight:600;color:#333;display:inline-flex;align-items:center;gap:6px}
+.filtro-term-btn.activo{background:#000;color:#fff;border-color:#000}
+.filtro-term-menu{position:absolute;top:100%;left:0;z-index:60;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:6px;margin-top:6px;width:270px;max-height:360px;overflow-y:auto;font-weight:normal}
+.filtro-term-item{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border:none;background:none;border-radius:6px;cursor:pointer;font-size:14px;text-align:left;color:#111}
+.filtro-term-item:hover{background:#F3F4F6}
+.filtro-term-item .cnt{margin-left:auto;font-size:11px;color:#999}
+/* Corrección de marcador */
+.corr-row{display:grid;grid-template-columns:70px 1fr 18px 1fr;align-items:center;gap:8px;margin-bottom:8px}
+.corr-row input{width:100%;font-size:28px;font-weight:900;text-align:center;padding:6px;border:2px solid #000;border-radius:8px}
+.aviso-flotante{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:600;z-index:10000;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .3s}
 /* LAYOUT */
 .two-col{display:grid;grid-template-columns:65% 35%;gap:16px}
 @media(max-width:768px){.two-col{grid-template-columns:1fr}}
@@ -239,7 +262,8 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
   <button onclick="switchTab(2)" id="tab2">🏓 Individuales</button>
   <button onclick="switchTab(3)" id="tab3" disabled>🤝 Parejas</button>
   <button onclick="switchTab(4)" id="tab4">📊 Tabla</button>
-  <div id="userPill" style="display:none;margin-left:auto;align-self:center;padding-right:12px"></div>
+  <div id="userPill" style="display:none;margin-left:auto;align-self:center;padding-right:8px"></div>
+  <div id="redDot" onclick="clickRedDot()" title="Estado de la conexión"></div>
 </nav>
 
 <!-- TAB 0: BIENVENIDA -->
@@ -490,6 +514,8 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
         <li><strong>Saque:</strong> cambia <strong>cada 2 puntos</strong>; a partir de 10–10, <strong>cada punto</strong>. El primer saque se sortea (o volea).</li>
         <li>En partidos a más de un juego se <strong>cambia de lado</strong> al terminar cada juego.</li>
         <li>El orden de los partidos se acomoda para que nadie juegue muchos seguidos, y cada partido registra su <strong>duración</strong> con cronómetro (se puede pausar).</li>
+        <li><strong>Rondas extra (si sobra tiempo):</strong> al terminar los individuales se puede jugar <strong>otra ronda con los mismos jugadores</strong>, hasta <strong>3 rondas</strong>. Gana el <strong>marcador final: la suma de las rondas</strong> (mismos desempates).</li>
+        <li><strong>Marcador equivocado:</strong> cualquier partido terminado se puede <strong>corregir con ✏ Editar</strong>, incluso con la liga ya cerrada; la tabla, el podio, el ELO y el campeón se recalculan solos.</li>
       </ul>
 
       <h3 style="margin:0 0 8px;font-size:15px">🧮 2 · Puntuación de la tabla (aplica igual en individuales y parejas)</h3>
@@ -631,6 +657,30 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
 
 <!-- Cumpleaños del grupo: próximos 365 días con foto, festejados de la
      semana y captura de fechas ahí mismo. Optimizado para laptop 15". -->
+<!-- Corregir marcador de un partido terminado (también con la liga cerrada) -->
+<div id="modalCorregir" class="modal">
+  <div class="modal-box" style="max-width:470px">
+    <h2 style="margin-bottom:4px">✏️ Corregir marcador</h2>
+    <p id="corrLabel" style="font-size:13px;color:#666;margin-bottom:14px"></p>
+    <div id="corrBody"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn" onclick="closeModal('modalCorregir')">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarCorr" onclick="guardarCorreccion()">✓ Guardar corrección</button>
+    </div>
+  </div>
+</div>
+
+<!-- Show después de corregir un resultado con la fase ya terminada -->
+<div id="modalCorrShow" class="modal">
+  <div class="modal-box" style="max-width:520px;text-align:center">
+    <h2 id="corrShowTitulo" style="margin-bottom:10px"></h2>
+    <div id="corrShowDetalle" style="text-align:left;margin-bottom:12px"></div>
+    <div id="corrShowPodio"></div>
+    <div id="corrShowGanador" style="margin:8px 0 14px"></div>
+    <button class="btn btn-primary" onclick="closeModal('modalCorrShow')" style="width:100%">Listo</button>
+  </div>
+</div>
+
 <div id="modalCumples" class="modal">
   <div class="modal-box" style="max-width:680px;max-height:86vh;display:flex;flex-direction:column;padding:0;overflow:hidden">
     <div style="padding:20px 24px 12px;border-bottom:1px solid #eee;flex-shrink:0">
@@ -662,7 +712,7 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
   <div class="modal-box" style="max-width:1020px;width:94%;max-height:90vh;overflow-y:auto">
     <div style="display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start">
       <div style="flex:0 0 250px;min-width:230px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:16px">
-        <h2 style="margin:0">🏆 ¡Individual Terminado!</h2>
+        <h2 id="finIndivTitulo" style="margin:0">🏆 ¡Individual Terminado!</h2>
         <div id="finIndivPodio"></div>
         <p id="finIndivMsg" style="display:none"></p>
         <button class="btn-ganador" onclick="toggleAudioGanador()"
@@ -675,6 +725,7 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
           🎊 Confeti: SÍ
         </button>
         <button class="btn btn-primary" style="width:100%" onclick="closeModal('modalFinIndiv');mostrarPreParejas()">🤝 Continuar a Dobles</button>
+        <button class="btn" id="btnOtraRonda" style="width:100%;display:none;border-color:#B45309;color:#B45309" onclick="otraRondaIndividuales()">🔁 Otra ronda de individuales</button>
         <button class="btn" style="width:100%" onclick="terminarLigaSinDobles()">✅ Terminar la Liga aquí</button>
       </div>
       <div style="flex:1;min-width:320px">
@@ -764,7 +815,7 @@ function statsHistoricas() {
     const st = l.id === ligasContainer.activeId ? torneoState : l.state;
     if (!st) return;
     const jugaron = new Set(); // quiénes tuvieron al menos un partido terminado en esta liga
-    [...(st.partidos || []), ...(st.partidosParejas || [])].forEach(p => {
+    [...partidosIndivTodos(st), ...(st.partidosParejas || [])].forEach(p => {
       if (p.estado !== 'jugado' && p.estado !== 'walkover') return;
       const j1 = Array.isArray(p.jugador1) ? p.jugador1 : [p.jugador1];
       const j2 = Array.isArray(p.jugador2) ? p.jugador2 : [p.jugador2];
@@ -1079,12 +1130,15 @@ function saveState() {
 }
 function loadState() {
   const liga = getActiveLiga();
-  if (liga && liga.state) torneoState = liga.state;
+  // COPIA, no referencia: si torneoState fuera el mismo objeto que liga.state,
+  // saveState nunca vería cambios → no sellaba updatedAt ni subía a la nube.
+  if (liga && liga.state) torneoState = JSON.parse(JSON.stringify(liga.state));
 }
 function saveLiga() {
   try { localStorage.setItem(LIGA_KEY, JSON.stringify(ligaData)); } catch(e) {
     console.warn('saveLiga failed (storage full?)', e);
   }
+  marcarPendiente();
 }
 function loadLiga() {
   const s = localStorage.getItem(LIGA_KEY);
@@ -1515,21 +1569,11 @@ function confirmarJuego(matchId, tipo) {
     match.estado = 'jugado';
     match.ganador = mw === 1 ? match.jugador1 : match.jugador2;
     match.juegoActual = { pts1: 0, pts2: 0 };
+    match.finTs = Date.now(); // hora real en que terminó (colores de "últimos jugados")
     window._justFinishedId = matchId; // anima su entrada en "Terminados"
 
     if (!match.eloActualizado) {
-      const gNombre = Array.isArray(match.ganador) ? match.ganador.join('/') : match.ganador;
-      const loser = mw === 1 ? match.jugador2 : match.jugador1;
-      const lNombre = Array.isArray(loser) ? loser.join('/') : loser;
-      if (tipo === 'individuales') {
-        updateEloMatch(gNombre, lNombre, K_SINGLES);
-      } else {
-        const winners = Array.isArray(match.ganador) ? match.ganador : [match.ganador];
-        const losers = Array.isArray(loser) ? loser : [loser];
-        winners.forEach(w => { ensurePlayer(w); ligaData.jugadores[w].elo += Math.round(K_DOUBLES * 0.5); ligaData.jugadores[w].pj++; ligaData.jugadores[w].pg++; });
-        losers.forEach(l => { ensurePlayer(l); ligaData.jugadores[l].elo -= Math.round(K_DOUBLES * 0.5); ligaData.jugadores[l].pj++; });
-        saveLiga();
-      }
+      _eloAplicar(match, tipo);
       match.eloActualizado = true;
     }
     checkPhaseComplete(partidos, tipo);
@@ -1539,6 +1583,301 @@ function confirmarJuego(matchId, tipo) {
 
   saveState();
   renderTab(currentTab);
+}
+
+// ── ELO de un partido terminado: aplicar y revertir ──
+// Se guardan los deltas exactos en match._elo para poder corregir el
+// marcador después (aunque la liga ya haya terminado) sin descuadrar el ELO.
+function _ladoGanador(m) {
+  const g = Array.isArray(m.ganador) ? m.ganador.join('/') : m.ganador;
+  const j1 = Array.isArray(m.jugador1) ? m.jugador1.join('/') : m.jugador1;
+  return g === j1 ? 1 : 2;
+}
+function _eloAplicar(m, tipo) {
+  const lado = _ladoGanador(m);
+  const win = lado === 1 ? m.jugador1 : m.jugador2;
+  const los = lado === 1 ? m.jugador2 : m.jugador1;
+  if (tipo === 'individuales') {
+    const g = Array.isArray(win) ? win.join('/') : win;
+    const l = Array.isArray(los) ? los.join('/') : los;
+    const delta = updateEloMatch(g, l, K_SINGLES);
+    m._elo = { g, l, dw: delta.winner, dl: delta.loser };
+  } else {
+    const d = Math.round(K_DOUBLES * 0.5);
+    (Array.isArray(win) ? win : [win]).forEach(w => { ensurePlayer(w); ligaData.jugadores[w].elo += d; ligaData.jugadores[w].pj++; ligaData.jugadores[w].pg++; });
+    (Array.isArray(los) ? los : [los]).forEach(l => { ensurePlayer(l); ligaData.jugadores[l].elo -= d; ligaData.jugadores[l].pj++; });
+    m._elo = { d };
+    saveLiga();
+  }
+}
+function _eloRevertir(m, tipo, ladoAntes) {
+  const win = ladoAntes === 1 ? m.jugador1 : m.jugador2;
+  const los = ladoAntes === 1 ? m.jugador2 : m.jugador1;
+  const J = n => { ensurePlayer(n); return ligaData.jugadores[n]; };
+  if (tipo === 'individuales') {
+    const g = Array.isArray(win) ? win.join('/') : win;
+    const l = Array.isArray(los) ? los.join('/') : los;
+    let dw, dl;
+    if (m._elo && m._elo.g === g && m._elo.l === l) { dw = m._elo.dw; dl = m._elo.dl; }
+    else { const d = calcEloChange(getElo(g), getElo(l), K_SINGLES); dw = d.winner; dl = d.loser; } // partidos viejos sin deltas guardados
+    const jg = J(g), jl = J(l);
+    jg.elo -= dw; jg.pj = Math.max(0, jg.pj - 1); jg.pg = Math.max(0, jg.pg - 1);
+    jl.elo -= dl; jl.pj = Math.max(0, jl.pj - 1);
+  } else {
+    const d = (m._elo && m._elo.d) || Math.round(K_DOUBLES * 0.5);
+    (Array.isArray(win) ? win : [win]).forEach(w => { const j = J(w); j.elo -= d; j.pj = Math.max(0, j.pj - 1); j.pg = Math.max(0, j.pg - 1); });
+    (Array.isArray(los) ? los : [los]).forEach(l => { const j = J(l); j.elo += d; j.pj = Math.max(0, j.pj - 1); });
+  }
+  delete m._elo;
+  saveLiga();
+}
+
+// ── Aviso flotante (2.5 s) ──
+function aviso(msg) {
+  const el = document.createElement('div');
+  el.className = 'aviso-flotante';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; }, 2300);
+  setTimeout(() => el.remove(), 2700);
+}
+
+// ===================== CORREGIR MARCADOR (cualquier momento) =====================
+// Sirve durante el torneo Y después de que la liga terminó: se corrige el
+// marcador ahí mismo (sin reabrir el partido ni ocupar mesa), se recalcula la
+// tabla y el podio (1°, 2°, 3°), se corrige el ELO si cambió el ganador, se
+// actualiza el campeón guardado en el historial y se vuelve a hacer el show.
+let _corr = null; // { matchId, tipo, juegos: [{pts1, pts2}] }
+
+// Lista (ronda) donde vive un partido: la actual, una ronda anterior o parejas
+function _listaDePartido(matchId, tipo) {
+  if (tipo !== 'individuales') return torneoState.partidosParejas || [];
+  if ((torneoState.partidos || []).some(p => p.id === matchId)) return torneoState.partidos;
+  const r = (torneoState.rondasIndiv || []).find(x => (x.partidos || []).some(p => p.id === matchId));
+  return r ? r.partidos : (torneoState.partidos || []);
+}
+function abrirCorregirMarcador(matchId, tipo) {
+  const partidos = _listaDePartido(matchId, tipo);
+  const m = partidos.find(p => p.id === matchId);
+  if (!m || m.estado !== 'jugado') return;
+  _corr = { matchId, tipo, juegos: (m.juegos.length ? m.juegos : [{ pts1: 0, pts2: 0 }]).map(g => ({ pts1: g.pts1, pts2: g.pts2 })) };
+  const n1 = m.pareja1Nombre || getName(m.jugador1);
+  const n2 = m.pareja2Nombre || getName(m.jugador2);
+  document.getElementById('corrLabel').innerHTML = `Partido #${matchNum(m, partidos)} · ${tipo === 'individuales' ? 'Individual' : 'Dobles'}`
+    + (torneoState.fase === 'done' || (tipo === 'individuales' && torneoState.fase !== 'individuales') ? ' · <strong>la tabla y el podio se recalculan</strong>' : '');
+  _renderCorr(n1, n2);
+  document.getElementById('modalCorregir').classList.add('open');
+  setTimeout(() => { const i = document.querySelector('#corrBody input'); if (i) { i.focus(); i.select(); } }, 60);
+}
+
+function _renderCorr(n1, n2) {
+  const c = _corr;
+  const filas = c.juegos.map((g, i) => `<div class="corr-row">
+      <span style="font-size:12px;font-weight:700;color:#666">${c.juegos.length > 1 || torneoState.formato > 1 ? 'Juego ' + (i + 1) : 'Marcador'}</span>
+      <input type="number" min="0" max="99" inputmode="numeric" value="${g.pts1}" onclick="this.select()" oninput="_corrInput(${i},1,this.value)">
+      <span style="text-align:center;font-weight:900;color:#999">–</span>
+      <input type="number" min="0" max="99" inputmode="numeric" value="${g.pts2}" onclick="this.select()" oninput="_corrInput(${i},2,this.value)">
+    </div>`).join('');
+  const botonesJuego = torneoState.formato > 1 ? `<div style="display:flex;gap:6px;margin:2px 0 6px 78px">
+      ${c.juegos.length < torneoState.formato ? `<button class="btn btn-sm" onclick="_corrJuegos(1)">+ Juego</button>` : ''}
+      ${c.juegos.length > 1 ? `<button class="btn btn-sm" onclick="_corrJuegos(-1)">− Quitar último juego</button>` : ''}
+    </div>` : '';
+  document.getElementById('corrBody').innerHTML = `
+    <div class="corr-row" style="margin-bottom:4px">
+      <span></span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center">${avatarEl(n1, null)}<strong style="font-size:13px">${n1}</strong></div>
+      <span></span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center">${avatarEl(n2, null)}<strong style="font-size:13px">${n2}</strong></div>
+    </div>
+    ${filas}${botonesJuego}
+    <div id="corrEstado" style="margin-top:10px;padding:10px 12px;border-radius:8px;font-size:14px"></div>`;
+  _corrEstado();
+}
+
+function _corrNombres() {
+  const partidos = _listaDePartido(_corr.matchId, _corr.tipo);
+  const m = partidos.find(p => p.id === _corr.matchId);
+  return m ? [m.pareja1Nombre || getName(m.jugador1), m.pareja2Nombre || getName(m.jugador2)] : ['', ''];
+}
+
+function _corrInput(i, lado, v) {
+  const n = Math.max(0, Math.min(99, parseInt(v, 10) || 0));
+  _corr.juegos[i][lado === 1 ? 'pts1' : 'pts2'] = n;
+  _corrEstado();
+}
+
+function _corrJuegos(d) {
+  if (d > 0 && _corr.juegos.length < torneoState.formato) _corr.juegos.push({ pts1: 0, pts2: 0 });
+  if (d < 0 && _corr.juegos.length > 1) _corr.juegos.pop();
+  const [n1, n2] = _corrNombres();
+  _renderCorr(n1, n2);
+}
+
+// Valida el marcador corregido: cada juego válido (11+, ventaja de 2) y el
+// partido decidido justo en el último juego (sin juegos de más).
+function _evalCorr() {
+  const need = gamesNeeded();
+  let w1 = 0, w2 = 0;
+  for (let i = 0; i < _corr.juegos.length; i++) {
+    const g = _corr.juegos[i];
+    const w = gameWinner(g.pts1, g.pts2);
+    if (!w) return { ok: false, msg: `${_corr.juegos.length > 1 ? 'Juego ' + (i + 1) + ': ' : ''}a 11 puntos con ventaja de 2 (ej. 11–7, 12–10).` };
+    if (w1 >= need || w2 >= need) return { ok: false, msg: `Sobra el juego ${i + 1}: el partido ya estaba decidido. Quítalo.` };
+    if (w === 1) w1++; else w2++;
+  }
+  if (w1 < need && w2 < need) return { ok: false, msg: `Falta un juego: alguien tiene que ganar ${need} (mejor de ${torneoState.formato}).` };
+  return { ok: true, lado: w1 >= need ? 1 : 2, w1, w2 };
+}
+
+function _corrEstado() {
+  const el = document.getElementById('corrEstado');
+  const btn = document.getElementById('btnGuardarCorr');
+  if (!el) return;
+  const r = _evalCorr();
+  const [n1, n2] = _corrNombres();
+  if (r.ok) {
+    el.style.background = '#ECFDF5'; el.style.color = '#065F46';
+    el.innerHTML = `✅ Gana <strong>${r.lado === 1 ? n1 : n2}</strong>${torneoState.formato > 1 ? ` (${Math.max(r.w1, r.w2)}–${Math.min(r.w1, r.w2)} en juegos)` : ''}`;
+  } else {
+    el.style.background = '#FEF2F2'; el.style.color = '#991B1B';
+    el.textContent = '⚠️ ' + r.msg;
+  }
+  if (btn) btn.disabled = !r.ok;
+}
+
+// Campeones actuales (misma lógica con la que se archiva la sesión)
+function campeonesActuales() {
+  let campeonIndiv = null;
+  const huboIndiv = (torneoState.partidos || []).some(p => p.estado === 'jugado' || p.estado === 'walkover');
+  if (torneoState.modo === 'grupos') {
+    campeonIndiv = lugaresFinales()[1] || null;
+  } else if (huboIndiv) {
+    const st = standingsIndivFinal(); // con varias rondas: la suma de todas
+    campeonIndiv = st[0] ? st[0].nombre : null;
+  } // directo a dobles: sin individuales no hay campeón individual
+  let campeonParejas = null;
+  if (torneoState.partidosParejas && torneoState.partidosParejas.length > 0) {
+    const stp = getStandings(torneoState.partidosParejas, (torneoState.parejas || []).map(p => p.nombre));
+    campeonParejas = stp[0] ? stp[0].nombre : null;
+  }
+  return { campeonIndiv, campeonParejas };
+}
+
+// Si la liga ya estaba archivada en el historial, actualizar sus campeones.
+function actualizarSesionRegistrada(antes) {
+  if (!torneoState.sesionRegistrada) return;
+  const ahora = campeonesActuales();
+  if (ahora.campeonIndiv === antes.campeonIndiv && ahora.campeonParejas === antes.campeonParejas) return;
+  const ses = ligaData.sesiones || [];
+  const lid = ligasContainer.activeId;
+  let idx = ses.findIndex(s => s.ligaId && s.ligaId === lid);
+  if (idx < 0) {
+    for (let i = ses.length - 1; i >= 0; i--) {
+      const s = ses[i];
+      if (s.fecha === torneoState.startDate && (s.campeonIndiv || null) === (antes.campeonIndiv || null)
+          && (s.campeonParejas || null) === (antes.campeonParejas || null)) { idx = i; break; }
+    }
+  }
+  if (idx < 0) return;
+  const s = ses[idx];
+  const claveVieja = s.fecha + '|' + (s.campeonIndiv || '');
+  s.clavesPrevias = [...new Set([...(s.clavesPrevias || []), claveVieja])];
+  s.ligaId = lid;
+  s.campeonIndiv = ahora.campeonIndiv;
+  s.campeonParejas = ahora.campeonParejas;
+  s.corregidaTs = Date.now();
+  saveLiga();
+  programarSyncNube();
+}
+
+function guardarCorreccion() {
+  if (!_corr) return;
+  const { matchId, tipo } = _corr;
+  const partidos = _listaDePartido(matchId, tipo);
+  const m = partidos.find(p => p.id === matchId);
+  if (!m || m.estado !== 'jugado') { closeModal('modalCorregir'); return; }
+  const r = _evalCorr();
+  if (!r.ok) return;
+
+  const nuevos = _corr.juegos.map(g => ({ pts1: g.pts1, pts2: g.pts2, ganador: gameWinner(g.pts1, g.pts2) }));
+  const iguales = nuevos.length === m.juegos.length && nuevos.every((g, i) => g.pts1 === m.juegos[i].pts1 && g.pts2 === m.juegos[i].pts2);
+  if (iguales) { closeModal('modalCorregir'); return; }
+
+  const ladoAntes = _ladoGanador(m);
+  const cambiaGanador = r.lado !== ladoAntes;
+
+  // Modo 2 grupos: un resultado de grupo/semifinal decide quién avanza.
+  let regenerarFaseFinal = false;
+  if (tipo === 'individuales' && torneoState.modo === 'grupos') {
+    const empezado = p => p.estado !== 'por_jugar';
+    let derivados = [];
+    if (!m.etapa) derivados = torneoState.partidos.filter(p => p.etapa);
+    else if (m.etapa === 'semi1' || m.etapa === 'semi2') derivados = torneoState.partidos.filter(p => p.etapa === 'final' || p.etapa === 'tercer');
+    if (derivados.length) {
+      if (derivados.some(empezado)) {
+        if (cambiaGanador) {
+          alert('Este resultado ya definió quién pasó a la siguiente ronda y esa ronda ya empezó.\nSolo puedes corregir los puntos sin cambiar al ganador.');
+          return;
+        }
+      } else {
+        regenerarFaseFinal = true; // nadie ha jugado la siguiente ronda: se vuelve a armar con el resultado correcto
+      }
+    }
+  }
+
+  const antes = campeonesActuales();
+  const marcadorAntes = m.juegos.map(g => `${g.pts1}–${g.pts2}`).join(' · ');
+
+  if (cambiaGanador && m.eloActualizado) _eloRevertir(m, tipo, ladoAntes);
+  m.juegos = nuevos;
+  m.ganador = r.lado === 1 ? m.jugador1 : m.jugador2;
+  if (cambiaGanador && m.eloActualizado) _eloAplicar(m, tipo);
+  m.corregidoTs = Date.now();
+
+  if (regenerarFaseFinal) {
+    if (!m.etapa) torneoState.partidos = torneoState.partidos.filter(p => !p.etapa);
+    else torneoState.partidos = torneoState.partidos.filter(p => p.etapa !== 'final' && p.etapa !== 'tercer');
+    progresarGrupos();
+  }
+
+  actualizarSesionRegistrada(antes);
+  saveState();
+  closeModal('modalCorregir');
+  renderTab(currentTab);
+
+  // ¿La fase de este partido ya había terminado? → se vuelve a hacer el show
+  const deRondaAnterior = tipo === 'individuales' && !(torneoState.partidos || []).includes(m);
+  const faseTerminada = tipo === 'individuales'
+    ? ['individuales_done', 'parejas', 'done'].includes(torneoState.fase) && !deRondaAnterior
+      || (deRondaAnterior && torneoState.fase !== 'individuales')
+    : torneoState.fase === 'done';
+  const ahora = campeonesActuales();
+  const marcadorAhora = m.juegos.map(g => `${g.pts1}–${g.pts2}`).join(' · ');
+  if (faseTerminada) {
+    mostrarShowCorreccion(tipo, antes, ahora, marcadorAntes, marcadorAhora, m);
+  } else {
+    aviso(cambiaGanador ? '✅ Marcador corregido · cambió el ganador' : '✅ Marcador corregido');
+  }
+}
+
+function mostrarShowCorreccion(tipo, antes, ahora, marcadorAntes, marcadorAhora, m) {
+  const n1 = m.pareja1Nombre || getName(m.jugador1);
+  const n2 = m.pareja2Nombre || getName(m.jugador2);
+  const campAntes = tipo === 'individuales' ? antes.campeonIndiv : antes.campeonParejas;
+  const campAhora = tipo === 'individuales' ? ahora.campeonIndiv : ahora.campeonParejas;
+  let podio;
+  if (tipo === 'individuales') podio = podioIndividuales();
+  else podio = getStandings(torneoState.partidosParejas, (torneoState.parejas || []).map(p => p.nombre))
+    .slice(0, 3).map(s => ({ nombre: s.nombre, sub: `${s.pg} victorias` }));
+  document.getElementById('corrShowTitulo').textContent = tipo === 'individuales' ? '🏆 Individuales · resultado corregido' : '🏆 Dobles · resultado corregido';
+  document.getElementById('corrShowDetalle').innerHTML = `
+    <div style="font-size:13px;color:#666;margin-bottom:6px">${n1} vs ${n2}: <s style="color:#999">${marcadorAntes}</s> → <strong style="color:#000">${marcadorAhora}</strong></div>
+    ${campAntes !== campAhora
+      ? `<div style="background:#FEF9C3;border-radius:8px;padding:8px 12px;font-size:14px">🔄 <strong>Cambió el campeón:</strong> antes ${campAntes || '—'} → ahora <strong>${campAhora || '—'}</strong></div>`
+      : `<div style="background:#F3F4F6;border-radius:8px;padding:8px 12px;font-size:13px;color:#555">El campeón se mantiene: <strong>${campAhora || '—'}</strong>. La tabla ya quedó corregida.</div>`}`;
+  document.getElementById('corrShowPodio').innerHTML = podioHtml(podio);
+  document.getElementById('corrShowGanador').innerHTML = widgetGanadorHtml(false);
+  document.getElementById('modalCorrShow').classList.add('open');
 }
 
 function resetJuego(matchId, tipo) {
@@ -1551,26 +1890,9 @@ function resetJuego(matchId, tipo) {
   renderTab(currentTab);
 }
 
-function editarPartido(matchId, tipo) {
-  const partidos = tipo === 'individuales' ? torneoState.partidos : torneoState.partidosParejas;
-  const match = partidos.find(p => p.id === matchId);
-  if (!match || match.estado !== 'jugado') return;
-
-  // Revert ELO if was updated
-  // For simplicity, just re-open as playing with last game state
-  if (match.eloActualizado) {
-    alert('Los puntos ELO ya fueron actualizados para este partido. La edición de marcador no revertirá el ELO.');
-  }
-
-  // Restore last game's scores so user can adjust from there
-  const lastGame = match.juegos.length > 0 ? match.juegos[match.juegos.length - 1] : null;
-  match.juegos = match.juegos.slice(0, -1); // remove last game (will be re-entered)
-  match.estado = 'jugando';
-  match.juegoActual = { pts1: lastGame ? lastGame.pts1 : 0, pts2: lastGame ? lastGame.pts2 : 0 };
-  startMatchTimer(matchId);
-  saveState();
-  renderTab(currentTab);
-}
+// "✏ Editar" de un partido terminado → abrirCorregirMarcador (arriba): corrige
+// en un modal, sin reabrir el partido en una mesa.
+function editarPartido(matchId, tipo) { abrirCorregirMarcador(matchId, tipo); }
 
 // ===================== W.O. (walkover) con modal =====================
 let _woState = { matchId: null, tipo: null, perdedorLado: null, motivo: null };
@@ -1654,6 +1976,7 @@ function ejecutarWalkover(matchId, tipo, perdedorLado, motivo) {
   match.estado = 'walkover';
   match.ganador = ganador;
   match.motivoWO = motivo;
+  match.finTs = Date.now();
   if (!match.eloActualizado) {
     if (tipo === 'individuales') {
       const delta = updateEloMatch(gn, ln, K_WO);
@@ -1716,6 +2039,7 @@ function deshacerWalkover(matchId, tipo) {
   m2.juegoActual = { pts1: 0, pts2: 0 };
   delete m2._woElo;
   delete m2.motivoWO;
+  delete m2.finTs;
 
   // Reabrir la fase si este W.O. la había cerrado
   if (tipo === 'individuales' && torneoState.fase === 'individuales_done') {
@@ -1738,6 +2062,10 @@ function checkPhaseComplete(partidos, tipo) {
     return;
   }
   const active = partidos.filter(p => p.estado !== 'jugado' && p.estado !== 'walkover');
+  // Solo cierra la fase que está en curso: nunca regresa una liga que ya va
+  // en dobles (o terminada) a "individuales terminados".
+  if (tipo === 'individuales' && torneoState.fase !== 'individuales') return;
+  if (tipo !== 'individuales' && torneoState.fase !== 'parejas') return;
   if (active.length === 0) {
     if (tipo === 'individuales') {
       torneoState.fase = 'individuales_done';
@@ -1745,10 +2073,11 @@ function checkPhaseComplete(partidos, tipo) {
       updateFooterBtns();
       saveState();
       setTimeout(() => {
-        const standings = getStandings(partidos, torneoState.jugadores.filter(j => j.presente === true && !j.seFue));
+        const standings = standingsIndivFinal();
         const camp = standings[0];
         document.getElementById('finIndivMsg').textContent = camp ? `Campeón: ${camp.nombre} · ${camp.pg} victorias` : '¡Torneo completado!';
         document.getElementById('finIndivPodio').innerHTML = podioHtml(podioIndividuales());
+        prepararModalFinIndiv();
         renderFinIndivTabla();
         document.getElementById('modalFinIndiv').classList.add('open');
       }, 350);
@@ -1778,6 +2107,17 @@ function setFinVista(v) {
   _finVista = v;
   renderFinIndivTabla();
 }
+function prepararModalFinIndiv() {
+  const t = document.getElementById('finIndivTitulo');
+  const ronda = rondaIndivActual();
+  if (t) t.textContent = hayRondasIndiv() ? `🏆 ¡Ronda ${ronda} terminada!` : '🏆 ¡Individual Terminado!';
+  const b = document.getElementById('btnOtraRonda');
+  if (b) {
+    b.style.display = puedeOtraRonda() ? '' : 'none';
+    b.textContent = `🔁 Ronda ${ronda + 1} de individuales (máx. ${MAX_RONDAS_INDIV})`;
+    b.title = 'Sobró tiempo: otra ronda con los mismos jugadores. El campeón sale de la suma de las rondas.';
+  }
+}
 function renderFinIndivTabla() {
   const cont = document.getElementById('finIndivTabla');
   if (!cont) return;
@@ -1802,6 +2142,7 @@ function renderFinIndivTabla() {
   } else {
     cont.innerHTML = '<div id="finT1"></div>';
     const jugadores = torneoState.jugadores.filter(j => j.presente === true && !j.seFue);
+    if (hayRondasIndiv() && _finVista !== 'cuadro') { renderMarcadorRondas('finT1'); return; }
     if (_finVista === 'cuadro') {
       renderFullMatrix('finT1', torneoState.partidos, jugadores.map(j => j.nombre), 'individuales');
     } else {
@@ -1810,25 +2151,135 @@ function renderFinIndivTabla() {
   }
 }
 
+// ===================== RONDAS DE INDIVIDUALES (hasta 3) =====================
+// Cuando sobra tiempo: al terminar los individuales se puede jugar otra ronda
+// con los mismos jugadores (fixture nuevo). Las rondas anteriores se guardan en
+// torneoState.rondasIndiv = [{ num, partidos }] y la actual sigue en
+// torneoState.partidos. El ganador sale del MARCADOR FINAL: la suma de todas
+// las rondas (mismo sistema: Pts → Dif → H2H → PF).
+const MAX_RONDAS_INDIV = 3;
+let _vistaRonda = 'actual'; // panel derecho: 'actual' | número de ronda | 'final'
+let _rondasAbiertas = {};   // columna izquierda: rondas anteriores desplegadas
+
+function rondaIndivActual(st = torneoState) { return st.rondaIndiv || 1; }
+function hayRondasIndiv(st = torneoState) { return (st.rondasIndiv || []).length > 0; }
+// Todos los partidos individuales de la liga (rondas anteriores + la actual)
+function partidosIndivTodos(st = torneoState) {
+  return [...(st.rondasIndiv || []).flatMap(r => r.partidos || []), ...(st.partidos || [])];
+}
+function jugadoresIndivActivos() {
+  return torneoState.jugadores.filter(j => j.presente === true && !j.seFue);
+}
+// Tabla que decide al campeón individual (modo simple): suma de las rondas
+function standingsIndivFinal() {
+  return getStandings(partidosIndivTodos(), jugadoresIndivActivos());
+}
+function puedeOtraRonda() {
+  return torneoState.modo !== 'grupos' && torneoState.fase === 'individuales_done'
+    && (torneoState.partidos || []).length > 0 && rondaIndivActual() < MAX_RONDAS_INDIV;
+}
+function otraRondaIndividuales() {
+  if (!puedeOtraRonda()) return;
+  const ronda = rondaIndivActual();
+  const activos = jugadoresIndivActivos().map(j => j.nombre);
+  if (activos.length < 2) { alert('Se necesitan al menos 2 jugadores.'); return; }
+  if (!confirm(`¿Jugar la RONDA ${ronda + 1} de individuales con los mismos ${activos.length} jugadores?\n\n`
+    + `Se arma un fixture nuevo. La ronda ${ronda} queda guardada y el campeón sale del marcador final (la suma de las rondas).`
+    + (ronda + 1 === MAX_RONDAS_INDIV ? '\n\nEs la última ronda posible (máximo 3).' : ''))) return;
+  torneoState.rondasIndiv = [...(torneoState.rondasIndiv || []), { num: ronda, partidos: torneoState.partidos }];
+  const shuffled = [...activos].sort(() => Math.random() - 0.5);
+  const nuevos = buildPartidos(shuffled, 'individuales');
+  nuevos.forEach(p => { p.id = `r${ronda + 1}_${p.id}`; });
+  torneoState.partidos = nuevos;
+  torneoState.rondaIndiv = ronda + 1;
+  torneoState.fase = 'individuales';
+  _vistaRonda = 'actual';
+  _showAllPending = false;
+  filtroJugador = null;
+  closeModal('modalFinIndiv');
+  document.getElementById('tab3').disabled = true;
+  saveState();
+  updateFooterBtns();
+  switchTab(2);
+  aviso(`🔁 Ronda ${ronda + 1} de individuales · ¡a jugar!`);
+}
+// Ronda nueva que nadie ha empezado → regresar a la ronda anterior terminada
+function cancelarRondaIndiv() {
+  if (!hayRondasIndiv() || torneoState.fase !== 'individuales') return;
+  if ((torneoState.partidos || []).some(p => p.estado !== 'por_jugar')) { alert('Esta ronda ya empezó; no se puede cancelar.'); return; }
+  if (!confirm(`¿Cancelar la ronda ${rondaIndivActual()}? Se regresa a la ronda ${rondaIndivActual() - 1} terminada, sin perder nada.`)) return;
+  const anterior = torneoState.rondasIndiv.pop();
+  torneoState.partidos = anterior.partidos;
+  torneoState.rondaIndiv = anterior.num;
+  torneoState.fase = 'individuales_done';
+  _vistaRonda = 'actual';
+  document.getElementById('tab3').disabled = false;
+  saveState();
+  updateFooterBtns();
+  renderTab(currentTab);
+}
+function setVistaRonda(v) { _vistaRonda = v; renderTab(currentTab); }
+function toggleRondaAbierta(n) { _rondasAbiertas[n] = !_rondasAbiertas[n]; renderTab(currentTab); }
+
+// Botones de rondas del panel derecho (solo si hay más de una ronda)
+function rondasSwitchHtml() {
+  if (!hayRondasIndiv()) return '';
+  const act = rondaIndivActual();
+  const enJuego = torneoState.fase === 'individuales';
+  const b = (v, txt) => `<button class="btn btn-sm${_vistaRonda === v ? ' btn-primary' : ''}" onclick="setVistaRonda(${typeof v === 'string' ? `'${v}'` : v})">${txt}</button>`;
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px">
+    ${(torneoState.rondasIndiv || []).map(r => b(r.num, `Ronda ${r.num}`)).join('')}
+    ${b('actual', `Ronda ${act}${enJuego ? ' · en juego' : ''}`)}
+    ${b('final', '🏆 Marcador final')}
+  </div>`;
+}
+
+// Marcador final: una columna por ronda + el total que decide al ganador
+function renderMarcadorRondas(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const rondas = [...(torneoState.rondasIndiv || []).map(r => ({ num: r.num, partidos: r.partidos })),
+    { num: rondaIndivActual(), partidos: torneoState.partidos || [] }];
+  const activos = jugadoresIndivActivos();
+  const porRonda = rondas.map(r => {
+    const m = {};
+    getStandings(r.partidos, activos).forEach(x => { m[x.nombre] = x; });
+    return m;
+  });
+  const total = standingsIndivFinal();
+  const terminado = torneoState.fase !== 'individuales';
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <h3 style="margin:0;font-size:15px">🏆 Marcador final <span style="font-size:11px;color:#999;font-weight:normal">suma de ${rondas.length} rondas${terminado ? '' : ' · ronda ' + rondaIndivActual() + ' en juego'}</span></h3>
+    </div>
+    <table style="font-size:12px;width:100%">
+      <thead><tr>
+        <th style="text-align:left">#</th><th style="text-align:left">Jugador</th>
+        ${rondas.map(r => `<th title="Partidos ganados en la ronda ${r.num}">R${r.num}</th>`).join('')}
+        <th title="Puntos totales (1 por partido ganado, sumando todas las rondas)">Pts</th>
+        <th title="Partidos jugados">PJ</th>
+        <th title="Puntos anotados en partidos perdidos (1er desempate)">Dif</th>
+      </tr></thead>
+      <tbody>
+        ${total.map((t, i) => `<tr style="${i === 0 && t.pj > 0 ? 'background:#FEF9C3;font-weight:700' : ''}">
+          <td>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
+          <td style="white-space:nowrap;text-align:left">${avatarEl(t.nombre, null)} ${t.nombre}</td>
+          ${porRonda.map(m => `<td style="text-align:center;color:#555">${m[t.nombre] ? m[t.nombre].pts : '—'}</td>`).join('')}
+          <td style="text-align:center;font-weight:900">${t.pts}</td>
+          <td style="text-align:center">${t.pj}</td>
+          <td style="text-align:center">${t.pdif}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    <div style="font-size:11px;color:#999;margin-top:6px">R1, R2, R3 = partidos ganados en cada ronda. Gana quien suma más puntos; empate → Dif → partido directo → puntos a favor.</div>`;
+}
+
 // Archiva la sesión terminada en el historial (campeón individual y de parejas).
 // Idempotente: no duplica si ya se registró esta liga.
 function registrarSesion() {
   if (torneoState.sesionRegistrada) return;
 
-  let campeonIndiv = null;
-  const huboIndiv = (torneoState.partidos || []).some(p => p.estado === 'jugado' || p.estado === 'walkover');
-  if (torneoState.modo === 'grupos') {
-    campeonIndiv = lugaresFinales()[1] || null;
-  } else if (huboIndiv) {
-    const st = getStandings(torneoState.partidos, torneoState.jugadores.filter(j => j.presente === true && !j.seFue));
-    campeonIndiv = st[0] ? st[0].nombre : null;
-  } // directo a dobles: sin individuales no hay campeón individual
-
-  let campeonParejas = null;
-  if (torneoState.partidosParejas && torneoState.partidosParejas.length > 0) {
-    const stp = getStandings(torneoState.partidosParejas, (torneoState.parejas || []).map(p => p.nombre));
-    campeonParejas = stp[0] ? stp[0].nombre : null;
-  }
+  const { campeonIndiv, campeonParejas } = campeonesActuales();
 
   const numJug = (torneoState.modo === 'grupos')
     ? torneoState.jugadores.filter(j => j.grupo === 1 || j.grupo === 2).length
@@ -1840,7 +2291,8 @@ function registrarSesion() {
     jugadores: numJug,
     campeonIndiv,
     campeonParejas,
-    formato: torneoState.formato
+    formato: torneoState.formato,
+    ligaId: ligasContainer.activeId
   });
   saveLiga();
 
@@ -1883,6 +2335,7 @@ function doRetiro(nombre) {
       p.estado = 'walkover';
       p.ganador = enJ1 ? p.jugador2 : p.jugador1;
       p.motivoWO = 'Se retiró del torneo';
+      p.finTs = Date.now();
       if (!p.eloActualizado && tipo === 'individuales') {
         const rival = enJ1 ? p.jugador2 : p.jugador1;
         const delta = updateEloMatch(rival, nombre, K_WO);
@@ -2094,7 +2547,7 @@ function calcularParejasSugeridas(jugadoresActivos, comodinNombre = null) {
     // Directo a dobles (sin individuales jugados): ranking por ELO histórico
     lista = [...jugadoresActivos].sort((a, b) => getElo(b) - getElo(a));
   } else {
-    const standings = getStandings(torneoState.partidos,
+    const standings = getStandings(partidosIndivTodos(),
       torneoState.jugadores.filter(j => jugadoresActivos.includes(j.nombre)));
     // getStandings re-agrega a cualquiera que aparezca en un partido jugado,
     // aunque haya sido desmarcado en la selección → filtrar SOLO a los activos.
@@ -2419,8 +2872,8 @@ function guardarNombre(idx) {
   });
   saveLiga();
 
-  // 3. Update active partidos (individuales)
-  (torneoState.partidos || []).forEach(p => {
+  // 3. Update active partidos (individuales, incluidas rondas anteriores)
+  partidosIndivTodos().forEach(p => {
     if (p.jugador1 === viejo) p.jugador1 = nuevo;
     if (p.jugador2 === viejo) p.jugador2 = nuevo;
     if (p.ganador === viejo) p.ganador = nuevo;
@@ -3296,7 +3749,7 @@ function showFixtureAnimation(nJugadores, callback) {
 function volverAConfig() {
   const enJuego = [...(torneoState.partidos || []), ...(torneoState.partidosParejas || [])]
     .some(p => p.estado !== 'por_jugar');
-  if (enJuego) { alert('Ya hay partidos en juego o jugados; no se puede volver a editar jugadores.'); return; }
+  if (enJuego || hayRondasIndiv()) { alert('Ya hay partidos en juego o jugados; no se puede volver a editar jugadores.'); return; }
   if (!confirm('Volver a la pantalla de Jugadores. Se borra el fixture actual (los jugadores seleccionados se conservan) y podrás regenerarlo.')) return;
   Object.values(timers).forEach(t => { if (t.interval) clearInterval(t.interval); });
   timers = {};
@@ -3326,6 +3779,9 @@ function generarFixture() {
     torneoState.partidos = buildPartidos(names, 'individuales');
     torneoState.partidosParejas = [];
     torneoState.parejas = [];
+    torneoState.rondasIndiv = [];
+    torneoState.rondaIndiv = 1;
+    _vistaRonda = 'actual';
     torneoState.modo = 'simple';
     torneoState.sesionRegistrada = false;
     torneoState.fase = 'individuales';
@@ -3518,6 +3974,7 @@ function cerrarGrupos() {
   setTimeout(() => {
     document.getElementById('finIndivMsg').textContent = lug[1] ? `Campeón: ${lug[1]}` : '¡Fase de grupos completada!';
     document.getElementById('finIndivPodio').innerHTML = podioHtml(podioIndividuales());
+    prepararModalFinIndiv();
     renderFinIndivTabla();
     document.getElementById('modalFinIndiv').classList.add('open');
   }, 350);
@@ -3675,11 +4132,17 @@ function renderIndividuales() {
   let banner = '';
   if (torneoState.fase === 'individuales_done' || torneoState.fase === 'done') {
     banner = `<div class="champion-banner">
-      ${podioHtml(standings.slice(0, 3).map(s => ({ nombre: s.nombre, sub: `${s.pg} victorias` })), true)}
+      ${hayRondasIndiv() ? `<div style="font-size:12px;color:#FACC15;font-weight:800;letter-spacing:1px;margin-bottom:4px">MARCADOR FINAL · SUMA DE ${(torneoState.rondasIndiv || []).length + 1} RONDAS</div>` : ''}
+      ${podioHtml(podioIndividuales(), true)}
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
         ${!torneoState.sinDobles ? `<button onclick="mostrarPreParejas()"
           style="padding:9px 18px;border:2px solid #fff;border-radius:6px;background:#fff;color:#000;cursor:pointer;font-size:14px;font-weight:700">
           🎉 GENERAR PAREJAS
+        </button>` : ''}
+        ${puedeOtraRonda() ? `<button onclick="otraRondaIndividuales()"
+          style="padding:9px 18px;border:2px solid #FACC15;border-radius:6px;background:transparent;color:#FACC15;cursor:pointer;font-size:14px;font-weight:700"
+          title="Sobró tiempo: otra ronda con los mismos jugadores (máximo ${MAX_RONDAS_INDIV}). Gana la suma de las rondas.">
+          🔁 Ronda ${rondaIndivActual() + 1} de individuales
         </button>` : ''}
         <button onclick="descargarCuadroTipo('individuales')"
           style="padding:9px 18px;border:2px solid #fff;border-radius:6px;background:transparent;color:#fff;cursor:pointer;font-size:14px;font-weight:700">
@@ -3687,6 +4150,11 @@ function renderIndividuales() {
         </button>
         ${widgetGanadorHtml(true)}
       </div>
+    </div>`;
+  } else if (torneoState.fase === 'individuales' && hayRondasIndiv() && !partidos.some(p => p.estado !== 'por_jugar')) {
+    // Ronda nueva que aún no empieza → se puede cancelar y regresar a la anterior
+    banner = `<div style="display:flex;justify-content:center;gap:8px;padding:6px 0 2px">
+      <button class="btn btn-sm" onclick="cancelarRondaIndiv()" title="Regresar a la ronda ${rondaIndivActual() - 1} terminada (no se pierde nada)">↩ Cancelar la ronda ${rondaIndivActual()}</button>
     </div>`;
   } else if (torneoState.fase === 'individuales' && !partidos.some(p => p.estado !== 'por_jugar')) {
     // Fixture generado pero aún no empieza → permitir volver a jugadores (p.ej. llegó alguien)
@@ -3724,6 +4192,7 @@ function renderIndividuales() {
     <div class="indiv-body">
       <div id="matchCards" style="padding:12px 12px 80px 0;border-right:1px solid #eee"></div>
       <div class="indiv-tabla">
+        ${rondasSwitchHtml()}
         ${panelSwitchHtml()}
         <div id="miniTabla"></div>
       </div>
@@ -3731,8 +4200,17 @@ function renderIndividuales() {
   `;
 
   renderMatchCards('matchCards', partidos, 'individuales');
-  if (_panelVista === 'cuadro') {
-    renderFullMatrix('miniTabla', partidos, torneoState.jugadores.filter(j => j.presente === true && !j.seFue).map(j => j.nombre), 'individuales');
+  renderRondasAnteriores('matchCards');
+  // Con rondas: el panel muestra la ronda elegida o el marcador final
+  const rondaVista = hayRondasIndiv() && typeof _vistaRonda === 'number'
+    ? (torneoState.rondasIndiv || []).find(r => r.num === _vistaRonda) : null;
+  const partidosVista = rondaVista ? rondaVista.partidos : partidos;
+  if (hayRondasIndiv() && _vistaRonda === 'final' && _panelVista !== 'ranking') {
+    renderMarcadorRondas('miniTabla');
+  } else if (rondaVista && _panelVista !== 'cuadro' && _panelVista !== 'ranking') {
+    renderMiniTabla('miniTabla', getStandings(partidosVista, jugadoresIndivActivos()), 'individuales');
+  } else if (_panelVista === 'cuadro') {
+    renderFullMatrix('miniTabla', partidosVista, torneoState.jugadores.filter(j => j.presente === true && !j.seFue).map(j => j.nombre), 'individuales');
   } else if (_panelVista === 'ranking') {
     renderRankingPanel('miniTabla');
   } else {
@@ -3752,6 +4230,28 @@ function renderIndividuales() {
     `;
     tablaEl.appendChild(chipsDiv);
   }
+}
+
+// Columna izquierda: rondas anteriores plegadas, con sus partidos editables
+function renderRondasAnteriores(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el || !hayRondasIndiv()) return;
+  let html = '';
+  [...(torneoState.rondasIndiv || [])].reverse().forEach(r => {
+    const done = (r.partidos || []).filter(p => p.estado === 'jugado' || p.estado === 'walkover');
+    const abierta = !!_rondasAbiertas[r.num];
+    html += `<div style="margin-top:14px;border-top:1px dashed #ddd;padding-top:10px">
+      <button class="btn btn-sm" style="width:100%;text-align:left" onclick="toggleRondaAbierta(${r.num})">
+        ${abierta ? '▾' : '▸'} Ronda ${r.num} · ${done.length} partidos terminados ${abierta ? '' : '(ver y corregir)'}
+      </button>`;
+    if (abierta) {
+      html += '<div style="margin-top:8px">';
+      [...done].sort((a, b) => _finPartido(b) - _finPartido(a)).forEach(m => { html += renderDoneCard(m, 'individuales', matchNum(m, r.partidos)); });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  el.insertAdjacentHTML('beforeend', html);
 }
 
 function matchNum(m, partidos) {
@@ -3803,14 +4303,28 @@ function renderMatchCards(containerId, partidos, tipo) {
   }
 
   if (done.length > 0) {
-    const doneOrdered = _doneNewestFirst ? [...done].reverse() : done;
-    html += `<h3 style="margin-top:16px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
-      Terminados (${done.length})
+    // Filtro por jugador propio de "Terminados" (se queda guardado)
+    const fTerm = getFiltroTerm(containerId);
+    const doneVis = fTerm ? done.filter(p => matchInvolves(p, fTerm)) : done;
+    // Orden por la hora REAL en que terminó cada partido (no por el fixture)
+    const porReciente = [...doneVis].sort((a, b) => (_finPartido(b) - _finPartido(a)) || (partidos.indexOf(b) - partidos.indexOf(a)));
+    const recienteClase = {};
+    porReciente.slice(0, 6).forEach((m, i) => { recienteClase[m.id] = ' reciente-' + (Math.floor(i / 2) + 1); });
+    const doneOrdered = _doneNewestFirst ? porReciente : [...porReciente].reverse();
+    html += `<h3 style="margin-top:16px;margin-bottom:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      Terminados (${fTerm ? doneVis.length + ' de ' + done.length : done.length})
+      ${filtroTermHtml(containerId, partidos, done, fTerm)}
       <button onclick="toggleDoneOrder()" style="font-size:11px;padding:2px 8px;border:1px solid #ccc;border-radius:5px;background:#fff;cursor:pointer;font-weight:normal;color:#444">
         ${_doneNewestFirst ? '↓ Más reciente primero' : '↑ Más antiguo primero'}
       </button>
+      <span style="font-size:11px;font-weight:normal;color:#888" title="Los colores marcan los últimos partidos que se terminaron">
+        <span class="ley-rec" style="background:#FCA5A5"></span>últimos 2<span class="ley-rec" style="background:#FDBA74"></span>3–4<span class="ley-rec" style="background:#FDE047"></span>5–6
+      </span>
     </h3>`;
-    doneOrdered.forEach(m => { html += renderDoneCard(m, tipo, matchNum(m, partidos)); });
+    if (!doneVis.length) {
+      html += `<div style="font-size:13px;color:#999;padding:8px 0">${fTerm} aún no tiene partidos terminados.</div>`;
+    }
+    doneOrdered.forEach(m => { html += renderDoneCard(m, tipo, matchNum(m, partidos), recienteClase[m.id] || ''); });
   }
 
   el.innerHTML = html;
@@ -3827,6 +4341,69 @@ function renderMatchCards(containerId, partidos, tipo) {
 function getName(val) {
   return Array.isArray(val) ? val.join(' / ') : val;
 }
+
+// Hora en que terminó un partido. Partidos viejos (sin finTs): inicio + duración.
+function _finPartido(m) {
+  return m.finTs || (m.startTime ? m.startTime + (m.duracion || 0) * 1000 : 0);
+}
+
+// ── Filtro por jugador en "Terminados" ──
+// Un botón: sin filtro → abre la lista de jugadores; eliges uno → se filtra y
+// el botón muestra su nombre; le vuelves a picar → se quita el filtro.
+// Se guarda por liga y por lista (individuales, parejas, grupo 1, grupo 2).
+const FILTRO_TERM_KEY = 'pptorneo_filtroTerm';
+let _filtroTermMenu = null; // containerId cuyo menú está abierto
+function _filtrosTerm() {
+  try { return JSON.parse(localStorage.getItem(FILTRO_TERM_KEY) || '{}') || {}; } catch { return {}; }
+}
+function getFiltroTerm(cid) {
+  return _filtrosTerm()[(ligasContainer.activeId || '') + '|' + cid] || null;
+}
+function setFiltroTerm(cid, nombre) {
+  const o = _filtrosTerm();
+  const k = (ligasContainer.activeId || '') + '|' + cid;
+  if (nombre) o[k] = nombre; else delete o[k];
+  // Limpieza: solo se guardan filtros de ligas que siguen existiendo
+  const ids = new Set((ligasContainer.ligas || []).map(l => l.id));
+  Object.keys(o).forEach(key => { if (!ids.has(key.split('|')[0])) delete o[key]; });
+  try { localStorage.setItem(FILTRO_TERM_KEY, JSON.stringify(o)); } catch {}
+  _filtroTermMenu = null;
+  renderTab(currentTab);
+}
+function clickFiltroTerm(cid) {
+  if (getFiltroTerm(cid)) { setFiltroTerm(cid, null); return; }
+  _filtroTermMenu = _filtroTermMenu === cid ? null : cid;
+  renderTab(currentTab);
+}
+function filtroTermHtml(cid, partidos, done, fTerm) {
+  if (fTerm) {
+    return `<span class="filtro-term"><button class="filtro-term-btn activo" onclick="clickFiltroTerm('${cid}')" title="Quitar el filtro y ver todos los partidos">
+      ${avatarEl(fTerm, null)} ${fTerm} <span style="opacity:.8">✕</span></button></span>`;
+  }
+  let menu = '';
+  if (_filtroTermMenu === cid) {
+    const nombres = new Set();
+    partidos.forEach(p => [p.jugador1, p.jugador2].forEach(v => (Array.isArray(v) ? v : [v]).forEach(n => { if (n) nombres.add(n); })));
+    const lista = [...nombres].sort((a, b) => a.localeCompare(b, 'es'));
+    menu = `<div class="filtro-term-menu">
+      <div style="font-size:11px;color:#999;padding:4px 8px 6px;text-transform:uppercase;letter-spacing:1px">Ver solo los partidos de…</div>
+      ${lista.map(n => {
+        const c = done.filter(p => matchInvolves(p, n)).length;
+        return `<button class="filtro-term-item" onclick="setFiltroTerm('${cid}', decodeURIComponent('${encodeURIComponent(n).replace(/'/g, '%27')}'))">
+          ${avatarEl(n, null)} <span>${n}</span><span class="cnt">${c} jugado${c === 1 ? '' : 's'}</span></button>`;
+      }).join('')}
+    </div>`;
+  }
+  return `<span class="filtro-term"><button class="filtro-term-btn" onclick="clickFiltroTerm('${cid}')" title="Ver solo los partidos terminados de un jugador">
+    👤 Filtrar por jugador ▾</button>${menu}</span>`;
+}
+// Cerrar el menú al picar fuera de él o con Esc
+document.addEventListener('click', e => {
+  if (_filtroTermMenu && !e.target.closest('.filtro-term')) { _filtroTermMenu = null; renderTab(currentTab); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && _filtroTermMenu) { _filtroTermMenu = null; renderTab(currentTab); }
+});
 
 function renderPlayingCard(m, tipo, num) {
   const n1 = m.pareja1Nombre || getName(m.jugador1);
@@ -3976,7 +4553,7 @@ function renderPendingCard(m, tipo, num) {
   `;
 }
 
-function renderDoneCard(m, tipo, num) {
+function renderDoneCard(m, tipo, num, extraClase = '') {
   const n1 = m.pareja1Nombre || getName(m.jugador1);
   const n2 = m.pareja2Nombre || getName(m.jugador2);
 
@@ -3984,7 +4561,7 @@ function renderDoneCard(m, tipo, num) {
     const _g1 = Array.isArray(m.jugador1) ? m.jugador1[0] : m.jugador1;
     const _ga = Array.isArray(m.ganador) ? m.ganador[0] : m.ganador;
     const gn = m.pareja1Nombre ? (_ga === _g1 ? m.pareja1Nombre : m.pareja2Nombre) : getName(m.ganador);
-    return `<div class="card-wo" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    return `<div class="card-wo${extraClase}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <span><span style="color:#ccc;margin-right:8px;font-weight:900">${num||''}</span>${n1} vs ${n2} — <strong>${gn}</strong> ganó (W.O.${m.motivoWO ? ' · ' + m.motivoWO : ''})</span>
       <button class="btn btn-sm" onclick="deshacerWalkover('${m.id}','${tipo}')" title="Regresar este partido a por jugar y revertir el ELO del W.O.">↺ Deshacer</button>
     </div>`;
@@ -3998,14 +4575,14 @@ function renderDoneCard(m, tipo, num) {
     : '';
 
   return `
-    <div class="card-done${window._justFinishedId === m.id ? ' done-new' : ''}">
+    <div class="card-done${extraClase}${window._justFinishedId === m.id ? ' done-new' : ''}">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <span><span style="font-size:13px;font-weight:900;color:#ccc;margin-right:8px">${num||''}</span>${n1} <strong style="color:#22C55E">vs</strong> ${n2}</span>
         <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <strong style="color:#22C55E">${gn}</strong>
           <span style="color:#666;font-size:12px;font-family:monospace">${scoreStr}</span>
           ${durTag}
-          <button class="btn btn-sm" onclick="editarPartido('${m.id}','${tipo}')" title="Editar partido">✏ Editar</button>
+          <button class="btn btn-sm" onclick="abrirCorregirMarcador('${m.id}','${tipo}')" title="Corregir el marcador (también con la liga ya terminada)">✏ Editar</button>
         </span>
       </div>
     </div>
@@ -4241,6 +4818,15 @@ function renderTabla() {
     renderFullMatrix('mtxG1', g1, jugadoresDeGrupo(1), 'individuales', 'GRUPO 1');
     renderFullMatrix('mtxG2', g2, jugadoresDeGrupo(2), 'individuales', 'GRUPO 2');
     renderTimeStats('timeStatsIndiv', torneoState.partidos, torneoState.jugadores.filter(j => (j.grupo===1||j.grupo===2) && !j.seFue).map(j => j.nombre));
+  } else if (hasIndiv && hayRondasIndiv()) {
+    // Varias rondas: marcador final sumado + el cuadro de cada ronda
+    const jugadores = torneoState.jugadores.filter(j => j.presente === true && !j.seFue).map(j => j.nombre);
+    const rondas = [...(torneoState.rondasIndiv || []), { num: rondaIndivActual(), partidos: torneoState.partidos }];
+    document.getElementById('tablaIndiv').innerHTML = '<div id="tablaMarcadorRondas" style="max-width:720px;margin-bottom:20px"></div>'
+      + [...rondas].reverse().map(r => `<h3 style="margin:18px 0 8px">Ronda ${r.num}</h3><div id="mtxRonda${r.num}"></div>`).join('');
+    renderMarcadorRondas('tablaMarcadorRondas');
+    rondas.forEach(r => renderFullMatrix('mtxRonda' + r.num, r.partidos, jugadores, 'individuales', 'RONDA ' + r.num));
+    renderTimeStats('timeStatsIndiv', partidosIndivTodos(), jugadores);
   } else if (hasIndiv) {
     const jugadores = torneoState.jugadores.filter(j => j.presente === true && !j.seFue).map(j => j.nombre);
     renderFullMatrix('tablaIndiv', torneoState.partidos, jugadores, 'individuales');
@@ -4482,7 +5068,7 @@ function renderTimeStats(containerId, partidos, jugadoresList) {
 }
 
 function copiarTabla() {
-  const standings = getStandings(torneoState.partidos, torneoState.jugadores.map(j => j.nombre));
+  const standings = getStandings(partidosIndivTodos(), torneoState.jugadores.map(j => j.nombre));
   const text = standings.map((s, i) => `${i+1}. ${s.nombre} — ${s.pg}PG ${s.pp}PP ${s.pts}pts ELO:${getElo(s.nombre)}`).join('\n');
   navigator.clipboard.writeText(text).then(() => alert('Tabla copiada al portapapeles'));
 }
@@ -4527,14 +5113,14 @@ function exportarPDF(tipo) {
 
 function generarCanvasExport(tipo) {
   const W = 1400;
-  const partidos = tipo === 'individuales' ? torneoState.partidos : torneoState.partidosParejas;
+  const partidos = tipo === 'individuales' ? partidosIndivTodos() : torneoState.partidosParejas;
   const jugadores = tipo === 'individuales'
     ? torneoState.jugadores.map(j => j.nombre)
     : torneoState.parejas.map(p => p.nombre);
   const standings = getStandings(partidos, jugadores);
   const n = standings.length;
   const fecha = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
-  const tituloSeccion = tipo === 'individuales' ? 'INDIVIDUALES' : 'PAREJAS';
+  const tituloSeccion = tipo === 'individuales' ? (hayRondasIndiv() ? `INDIVIDUALES · ${(torneoState.rondasIndiv || []).length + 1} RONDAS` : 'INDIVIDUALES') : 'PAREJAS';
 
   // Layout constants
   const PAD = 48;
@@ -4574,7 +5160,7 @@ function generarCanvasExport(tipo) {
   ctx.fillText(fecha, PAD, 108);
 
   // Sección badge (derecha)
-  const badgeW = 260;
+  const badgeW = tituloSeccion.length > 14 ? 380 : 260;
   ctx.fillStyle = '#FACC15';
   ctx.beginPath();
   ctx.roundRect(W - PAD - badgeW, 30, badgeW, 50, 8);
@@ -5174,7 +5760,7 @@ function _getAllH2HMatches(nombre) {
         rivalMap[rival].matches.push({ liga: liga.nombre, fecha: st.startDate, ganó, sets, duracion: p.duracion || 0, esWalkover: p.estado === 'walkover' });
       });
     }
-    process(st.partidos);
+    process(partidosIndivTodos(st));
     process(st.partidosParejas);
   });
   return rivalMap;
@@ -5272,8 +5858,8 @@ function renderLigas() {
     const st = liga.state || {};
     const fase = st.fase || 'config';
     const playerCount = (st.jugadores || []).filter(j => j.presente !== false && !j.seFue).length;
-    const totalMatches = (st.partidos || []).length;
-    const doneMatches = (st.partidos || []).filter(p => p.estado === 'jugado' || p.estado === 'walkover').length;
+    const totalMatches = partidosIndivTodos(st).length;
+    const doneMatches = partidosIndivTodos(st).filter(p => p.estado === 'jugado' || p.estado === 'walkover').length;
     const fecha = liga.createdAt ? new Date(liga.createdAt).toLocaleDateString('es-MX', {day:'numeric',month:'short',year:'numeric'}) : '';
     const faseLabel = {config:'Configuración',individuales:'En juego',individuales_done:'Indiv. terminados',parejas:'Parejas',done:'Terminada'}[fase] || fase;
     const faseColor = fase === 'done' ? '#15803d' : fase === 'config' ? '#888' : '#1d4ed8';
@@ -5353,7 +5939,9 @@ function crearNuevaLiga(nombre) {
   saveLigas();
   programarSyncNube();
 
-  torneoState = newState;
+  // Copia (no el mismo objeto que liga.state): si no, saveState nunca ve cambios
+  // y la liga nueva no se sube a la nube mientras se juega.
+  torneoState = JSON.parse(JSON.stringify(newState));
   Object.values(timers).forEach(t => { if (t.interval) clearInterval(t.interval); });
   timers = {};
   filtroJugador = null;
@@ -5469,8 +6057,8 @@ function podioIndividuales() {
     const lug = lugaresFinales();
     return [1, 2, 3].filter(k => lug[k]).map(k => ({ nombre: lug[k], sub: '' }));
   }
-  const st = getStandings(torneoState.partidos, torneoState.jugadores.filter(j => j.presente === true && !j.seFue));
-  return st.slice(0, 3).map(s => ({ nombre: s.nombre, sub: `${s.pg} victorias` }));
+  const st = standingsIndivFinal(); // con varias rondas: marcador final sumado
+  return st.slice(0, 3).map(s => ({ nombre: s.nombre, sub: hayRondasIndiv() ? `${s.pts} pts · ${(torneoState.rondasIndiv || []).length + 1} rondas` : `${s.pg} victorias` }));
 }
 
 // ===================== HIMNO DEL GANADOR + CONFETI =====================
@@ -5716,7 +6304,7 @@ function _renombrarEnState(st, viejo, nuevo) {
   const yaTieneNuevo = jugs.some(j => j.nombre === nuevo);
   st.jugadores = jugs.filter(j => !(j.nombre === viejo && yaTieneNuevo));
   st.jugadores.forEach(j => { if (j.nombre === viejo) j.nombre = nuevo; });
-  (st.partidos || []).forEach(p => {
+  partidosIndivTodos(st).forEach(p => {
     if (p.jugador1 === viejo) p.jugador1 = nuevo;
     if (p.jugador2 === viejo) p.jugador2 = nuevo;
     if (p.ganador === viejo) p.ganador = nuevo;
@@ -5911,7 +6499,10 @@ async function handleGoogleLogin(response) {
   try {
     const payload = JSON.parse(atob(_currentCredential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
     _currentUser = { sub: payload.sub, email: payload.email, name: payload.name, picture: payload.picture };
+    _credExp = payload.exp || 0;
   } catch { _currentUser = null; }
+  _credVencida = false;
+  renderRedDot();
 
   // Persist user so next load skips the login screen
   if (_currentUser) {
@@ -5968,21 +6559,28 @@ async function handleGoogleLogin(response) {
 
 // Sincronización bidireccional: baja lo de la nube, fusiona y sube el resultado.
 async function sincronizarConNube() {
-  if (!_currentCredential || !WORKER_URL) return;
+  if (!WORKER_URL || !_currentUser) return;
+  if (!_tokenVigente()) { renovarCredencial(); return; }
   try {
     const res = await fetch(WORKER_URL + '/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ credential: _currentCredential })
     });
+    _netEstado = 'online';
     if (res.ok) {
       const data = await res.json();
       if (data.ligaData) mergeLigaData(data.ligaData);
       if (data.ligasData) mergeLigas(data.ligasData);
       renderAll();
+    } else if (res.status === 401) {
+      _credVencida = true; renovarCredencial(); renderRedDot();
+      return; // sin sesión válida no se sube; se reintenta al renovarla
     }
   } catch (e) {
-    console.warn('No se pudo bajar de la nube; se sube lo local', e);
+    _netEstado = 'offline'; renderRedDot();
+    console.warn('Sin internet: se trabaja local y se sube después', e);
+    return;
   }
   syncToCloud();
 }
@@ -6020,10 +6618,18 @@ function mergeLigaData(cloudData) {
   // La guía de bienvenida vista en cualquier compu cuenta para todas
   if (cloudData.onboardVisto) ligaData.onboardVisto = true;
   // Merge sesiones — add cloud sessions not in local (by fecha)
+  // (misma sesión = mismo ligaId; sin ligaId, misma fecha|campeón, contando
+  //  las claves previas de una sesión cuyo campeón se corrigió después)
   if (cloudData.sesiones && Array.isArray(cloudData.sesiones)) {
-    const localFechas = new Set((ligaData.sesiones || []).map(s => s.fecha + '|' + (s.campeonIndiv || '')));
-    const nuevas = cloudData.sesiones.filter(s => !localFechas.has(s.fecha + '|' + (s.campeonIndiv || '')));
-    ligaData.sesiones = [...(ligaData.sesiones || []), ...nuevas];
+    const locales = [...(ligaData.sesiones || [])];
+    const claves = s => [s.fecha + '|' + (s.campeonIndiv || ''), ...(s.clavesPrevias || [])];
+    const misma = (a, b) => (a.ligaId && b.ligaId) ? a.ligaId === b.ligaId : claves(a).some(k => claves(b).includes(k));
+    cloudData.sesiones.forEach(cs => {
+      const i = locales.findIndex(ls => misma(ls, cs));
+      if (i < 0) locales.push(cs);
+      else if ((cs.corregidaTs || 0) > (locales[i].corregidaTs || 0)) locales[i] = cs;
+    });
+    ligaData.sesiones = locales;
     ligaData.sesiones.sort((a, b) => a.fecha < b.fecha ? -1 : 1);
   }
   saveLiga();
@@ -6110,23 +6716,174 @@ function mergeLigas(cloudLigas) {
 // envío para no bombardear la nube.
 let _syncTimer = null;
 function programarSyncNube() {
-  if (!_currentCredential || !WORKER_URL) return;
+  marcarPendiente();
+  if (!_currentUser || !WORKER_URL) return;
   if (_syncTimer) clearTimeout(_syncTimer);
   _syncTimer = setTimeout(() => { _syncTimer = null; syncToCloud(); }, 4000);
 }
 
+// ===================== CONEXIÓN: EN LÍNEA / AUTÓNOMA =====================
+// La app funciona 100 % sin internet: todo se guarda en esta computadora al
+// instante. Si hay sesión y algo no se ha subido, queda marcado "pendiente"
+// (sobrevive a recargar la página) y se sube solo en cuanto vuelve el
+// internet: al detectar la conexión, cada 30 s, y al picar el puntito.
+// La sesión de Google dura 1 hora: si venció, se renueva sola antes de subir.
+const SYNC_PEND_KEY = 'pptorneo_syncPendiente';
+let _netEstado = 'desconocido';   // 'online' | 'offline' | 'desconocido'
+let _syncEnCurso = false;
+let _syncOtraVez = false;
+let _cambiosVersion = 0;
+let _credExp = 0;                 // vencimiento (s) del token de Google
+let _credVencida = false;
+let _ultimoIntentoCred = 0;
+const _inicioApp = Date.now();
+
+function marcarPendiente() {
+  _cambiosVersion++;
+  if (!_currentUser) return; // sin cuenta: todo es local, no hay nada que subir
+  try { if (!localStorage.getItem(SYNC_PEND_KEY)) localStorage.setItem(SYNC_PEND_KEY, String(Date.now())); } catch {}
+  renderRedDot();
+}
+function hayPendiente() {
+  try { return !!localStorage.getItem(SYNC_PEND_KEY); } catch { return false; }
+}
+function _limpiarPendiente() {
+  try { localStorage.removeItem(SYNC_PEND_KEY); localStorage.setItem('pptorneo_ultimoSync', String(Date.now())); } catch {}
+}
+function _tokenVigente() {
+  return !!_currentCredential && !_credVencida && (!_credExp || Date.now() / 1000 < _credExp - 60);
+}
+
 async function syncToCloud() {
-  if (!_currentCredential || !WORKER_URL) return;
+  if (!WORKER_URL || !_currentUser) return;
+  if (!_tokenVigente()) { renovarCredencial(); renderRedDot(); return; }
+  if (_syncEnCurso) { _syncOtraVez = true; return; }
+  _syncEnCurso = true;
+  const v0 = _cambiosVersion;
+  renderRedDot();
   try {
-    await fetch(WORKER_URL + '/api/sync', {
+    const opts = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + _currentCredential },
       body: JSON.stringify({ ligaData, ligasData: ligasPayload() })
-    });
+    };
+    if (window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(20000);
+    const res = await fetch(WORKER_URL + '/api/sync', opts);
+    _netEstado = 'online';
+    if (res.ok) {
+      if (_cambiosVersion === v0) _limpiarPendiente();
+      else _syncOtraVez = true; // hubo cambios mientras subía: otra vuelta
+    } else if (res.status === 401) {
+      _credVencida = true;      // sesión de Google vencida → renovar y reintentar
+      renovarCredencial();
+    } else {
+      console.warn('Sync: respuesta', res.status);
+    }
   } catch (e) {
-    console.warn('Sync to cloud failed', e);
+    _netEstado = 'offline';
+    console.warn('Sin internet: se queda guardado aquí y se sube después', e);
+  } finally {
+    _syncEnCurso = false;
+    renderRedDot();
+    if (_syncOtraVez) { _syncOtraVez = false; programarSyncNube(); }
   }
 }
+
+// Renueva el token de Google en silencio (One Tap con auto-selección).
+// Si la librería de Google no cargó (se abrió sin internet), la vuelve a cargar.
+function renovarCredencial(manual = false) {
+  if (!_currentUser || _netEstado === 'offline' && !manual) return;
+  if (!manual && Date.now() - _ultimoIntentoCred < 45000) return;
+  _ultimoIntentoCred = Date.now();
+  if (!(window.google && google.accounts && google.accounts.id)) {
+    if (window._gsiFallo) { window._gsiFallo = false; _cargarGoogle(); } // se abrió sin internet
+    return; // si sigue cargando, su auto-prompt renueva la sesión solo
+  }
+  if (!manual && Date.now() - _inicioApp < 15000) return; // al abrir, Google ya lo intenta solo
+  try {
+    google.accounts.id.prompt(n => {
+      if (manual && n && ((n.isNotDisplayed && n.isNotDisplayed()) || (n.isSkippedMoment && n.isSkippedMoment()))) {
+        showLoginScreen(); // no se pudo en silencio → botón de Google
+      }
+    });
+  } catch (e) { console.warn('No se pudo renovar la sesión', e); }
+}
+function _cargarGoogle() {
+  if (document.querySelector('script[data-gsi-reintento]')) return;
+  const sc = document.createElement('script');
+  sc.src = 'https://accounts.google.com/gsi/client';
+  sc.async = true;
+  sc.dataset.gsiReintento = '1';
+  sc.onerror = () => { sc.remove(); window._gsiFallo = true; }; // sin internet todavía: se reintenta luego
+  document.head.appendChild(sc);
+}
+
+// ¿Hay internet? Una consulta ligera al servidor (cualquier respuesta = sí).
+async function probarConexion() {
+  if (!WORKER_URL) return;
+  try {
+    const opts = { method: 'OPTIONS', cache: 'no-store' }; // OPTIONS: el servidor responde 200 sin tocar datos
+    if (window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(8000);
+    await fetch(WORKER_URL + '/api/sync', opts);
+    _netEstado = 'online';
+  } catch { _netEstado = 'offline'; }
+  renderRedDot();
+}
+
+// Ciclo: con internet y algo pendiente → subir (renovando la sesión si hace falta)
+async function cicloConexion() {
+  await probarConexion();
+  if (_netEstado !== 'online' || !_currentUser) return;
+  if (!hayPendiente()) return;
+  if (_tokenVigente()) sincronizarConNube();
+  else renovarCredencial();
+}
+
+function renderRedDot() {
+  const el = document.getElementById('redDot');
+  if (!el) return;
+  let color, texto, tip, cls = '';
+  const pend = hayPendiente();
+  if (_netEstado === 'offline') {
+    color = '#F59E0B'; cls = 'off';
+    texto = 'Sin internet · autónoma';
+    tip = 'No hay internet. La app sigue funcionando completa y todo se guarda en esta computadora.'
+      + (_currentUser ? (pend ? ' Hay cambios por subir: se suben solos cuando vuelva el internet.' : '') : '');
+  } else if (!_currentUser) {
+    color = '#9CA3AF';
+    texto = _netEstado === 'online' ? 'En línea · sin cuenta' : 'Local';
+    tip = 'Sin cuenta: todo se guarda solo en esta computadora. Inicia sesión para respaldar en la nube.';
+  } else if (_syncEnCurso) {
+    color = '#3B82F6'; texto = 'Subiendo…'; tip = 'Subiendo los cambios a la nube.';
+  } else if (pend) {
+    color = '#F59E0B';
+    texto = _tokenVigente() ? 'Por subir…' : 'Por subir · toca para reconectar';
+    tip = 'Hay cambios guardados aquí que aún no llegan a la nube. Toca para subirlos ahora.';
+  } else {
+    color = '#22C55E'; texto = 'En línea · guardado';
+    let ult = 0; try { ult = +localStorage.getItem('pptorneo_ultimoSync') || 0; } catch {}
+    tip = 'Con internet. Todo está respaldado en la nube' + (ult ? ` (última subida ${new Date(ult).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })})` : '') + '.';
+  }
+  el.className = cls;
+  el.title = tip;
+  el.innerHTML = `<span class="pt" style="background:${color}"></span><span class="tx">${texto}</span>`;
+}
+
+function clickRedDot() {
+  if (!_currentUser) { aviso('Sin cuenta: todo se guarda en esta computadora.'); return; }
+  if (_netEstado === 'offline') {
+    aviso('Sin internet: todo se está guardando aquí. Reviso la conexión…');
+    cicloConexion();
+    return;
+  }
+  if (_tokenVigente()) { sincronizarConNube(); aviso('Subiendo a la nube…'); }
+  else { renovarCredencial(true); aviso('Reconectando tu cuenta de Google…'); }
+}
+
+window.addEventListener('online', () => { _netEstado = 'online'; renderRedDot(); cicloConexion(); });
+window.addEventListener('offline', () => { _netEstado = 'offline'; renderRedDot(); });
+setInterval(cicloConexion, 30000);
+document.addEventListener('DOMContentLoaded', () => { renderRedDot(); setTimeout(cicloConexion, 1500); });
 
 function continueWithoutLogin() {
   _currentUser = null;
@@ -6144,7 +6901,7 @@ function renderUserPill() {
   if (_currentUser) {
     pill.style.display = 'flex';
     const avatar = _currentUser.picture
-      ? `<img src="${_currentUser.picture}" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover" referrerpolicy="no-referrer">`
+      ? `<img src="${_currentUser.picture}" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
       : `<span style="width:28px;height:28px;border-radius:50%;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;flex-shrink:0">${_currentUser.name.charAt(0).toUpperCase()}</span>`;
     pill.innerHTML = `<span class="user-pill" onclick="logoutUser()" title="Cerrar sesión (${_currentUser.email})">
       ${avatar}
@@ -6166,6 +6923,14 @@ function logoutUser() {
     google.accounts.id.disableAutoSelect();
   }
   renderUserPill();
+  renderRedDot();
+}
+
+// Modo autónomo: el service worker guarda la app para abrirla SIN internet
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW no registrado', e));
+  });
 }
 
 // RLR
