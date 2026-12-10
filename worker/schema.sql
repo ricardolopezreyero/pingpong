@@ -16,3 +16,14 @@ CREATE TABLE IF NOT EXISTS perfil_links (
   google_sub  TEXT NOT NULL UNIQUE,
   created_at  INTEGER NOT NULL
 );
+
+-- Respaldo diario de cada cuenta: cómo estaba ANTES de la primera subida del
+-- día (se conservan 14 días). Red de seguridad si una compu sube datos malos.
+CREATE TABLE IF NOT EXISTS user_data_respaldo (
+  google_sub  TEXT NOT NULL,
+  dia         TEXT NOT NULL,
+  liga_data   TEXT,
+  ligas_data  TEXT,
+  guardado_at INTEGER NOT NULL,
+  PRIMARY KEY (google_sub, dia)
+);

@@ -12,16 +12,22 @@ function json(data, status = 200) {
 
 async function verifyGoogleToken(token) {
   try {
-    const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${token}`);
+    const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(String(token || ''))}`);
+    if (res.status >= 500 || res.status === 429) return { caida: true }; // Google no responde: NO es "token inválido"
     if (!res.ok) return null;
     const data = await res.json();
     if (data.aud !== GOOGLE_CLIENT_ID) return null;
     if (data.exp < Math.floor(Date.now() / 1000)) return null;
     return { sub: data.sub, email: data.email, name: data.name, picture: data.picture };
   } catch {
-    return null;
+    return { caida: true };
   }
 }
+const FOTO_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+const tiene = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+function decodificar(s) { try { return decodeURIComponent(s); } catch { return null; } }
+// Día en hora de México (UTC-6) para el respaldo diario
+function diaMx(ts) { return new Date(ts - 6 * 3600000).toISOString().slice(0, 10); }
 
 function parseJson(text, fallback) {
   try { const v = JSON.parse(text); return v == null ? fallback : v; } catch { return fallback; }
@@ -116,7 +122,20 @@ async function mandarConfirmacion(env, d) {
 }
 
 export default {
+  // Cualquier error inesperado responde JSON con CORS: así la app distingue
+  // "error del servidor" de "sin internet" (antes se veían igual).
   async fetch(request, env) {
+    try {
+      return await manejar(request, env);
+    } catch (e) {
+      console.error('Error no controlado', e && e.stack || e);
+      return json({ error: 'Error del servidor' }, 500);
+    }
+  },
+};
+
+async function manejar(request, env) {
+  {
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
 
     const url = new URL(request.url);
@@ -128,6 +147,7 @@ export default {
 
       const user = await verifyGoogleToken(body.credential);
       if (!user) return json({ error: 'Token inválido' }, 401);
+      if (user.caida) return json({ error: 'Google no responde, reintenta' }, 503);
 
       const datos = await getOrCreateUser(env, user);
       return json({ ok: true, user, ligaData: datos.ligaData, ligasData: datos.ligasData });
@@ -142,16 +162,44 @@ export default {
 
       const user = await verifyGoogleToken(auth.slice(7));
       if (!user) return json({ error: 'Token inválido' }, 401);
+      if (user.caida) return json({ error: 'Google no responde, reintenta' }, 503);
 
       let body;
       try { body = await request.json(); } catch { return json({ error: 'Bad request' }, 400); }
+      if (!body || typeof body.ligaData !== 'object' || !body.ligaData) return json({ error: 'Bad request' }, 400);
 
-      // Lo que llegó por el formulario de fichas (foto, cumpleaños, perfil) puede
-      // ser más nuevo que lo que trae esta compu: gana el sello más reciente.
-      try {
-        const guardado = await env.DB.prepare('SELECT liga_data FROM user_data WHERE google_sub = ?').bind(user.sub).first();
-        if (guardado && body.ligaData) body.ligaData = fusionarFichas(parseJson(guardado.liga_data, {}), body.ligaData);
-      } catch (e) { console.warn('fusionarFichas', e); }
+      const guardado = await env.DB.prepare('SELECT liga_data, ligas_data FROM user_data WHERE google_sub = ?').bind(user.sub).first();
+      if (guardado) {
+        const gLiga = parseJson(guardado.liga_data, {});
+        const gLigas = guardado.ligas_data ? parseJson(guardado.ligas_data, null) : null;
+
+        // Candado: una compu que no bajó la nube antes de subir (copia vacía o
+        // muy vieja) no puede encimarla. Se rechaza y la app baja, fusiona y reintenta.
+        const idsG = ((gLigas && gLigas.ligas) || []).map(l => l && l.id).filter(Boolean);
+        if (body.ligasData && idsG.length >= 3) {
+          const idsE = new Set(((body.ligasData.ligas) || []).map(l => l && l.id));
+          const borr = body.ligasData.borradas || {};
+          const faltan = idsG.filter(id => !idsE.has(id) && !borr[id]).length;
+          if (faltan > Math.max(3, idsG.length / 2)) return json({ error: 'La nube tiene ligas que esta compu no trae: baja primero', conflicto: 'ligas' }, 409);
+        }
+        const nG = Object.keys(gLiga.jugadores || {}).length;
+        const nE = Object.keys(body.ligaData.jugadores || {}).length;
+        if (nG >= 10 && nE < nG / 2) return json({ error: 'La nube tiene jugadores que esta compu no trae: baja primero', conflicto: 'jugadores' }, 409);
+
+        // Respaldo diario: cómo estaba la cuenta ANTES de la primera subida del
+        // día (14 días). Si algo sale mal, se puede regresar.
+        try {
+          const ahora = Date.now();
+          await env.DB.prepare('INSERT OR IGNORE INTO user_data_respaldo (google_sub, dia, liga_data, ligas_data, guardado_at) VALUES (?, ?, ?, ?, ?)')
+            .bind(user.sub, diaMx(ahora), guardado.liga_data, guardado.ligas_data || '', ahora).run();
+          await env.DB.prepare('DELETE FROM user_data_respaldo WHERE google_sub = ? AND dia < ?')
+            .bind(user.sub, diaMx(ahora - 14 * 86400000)).run();
+        } catch (e) { console.warn('respaldo', e); }
+
+        // Lo que llegó por el formulario de fichas (foto, cumpleaños, perfil) puede
+        // ser más nuevo que lo que trae esta compu: gana el sello más reciente.
+        try { body.ligaData = fusionarFichas(gLiga, body.ligaData); } catch (e) { console.warn('fusionarFichas', e); }
+      }
 
       if (body.ligasData !== undefined) {
         await env.DB.prepare(
@@ -172,6 +220,7 @@ export default {
       const auth = request.headers.get('Authorization') || '';
       const user = auth.startsWith('Bearer ') ? await verifyGoogleToken(auth.slice(7)) : null;
       if (!user) return json({ error: 'Token inválido' }, 401);
+      if (user.caida) return json({ error: 'Google no responde, reintenta' }, 503);
       let row = await env.DB.prepare('SELECT token FROM perfil_links WHERE google_sub = ?').bind(user.sub).first();
       if (!row) {
         const token = nuevoToken();
@@ -194,34 +243,38 @@ export default {
       // Lista para "¿Qué jugador eres?" (sin parejas tipo "A/B")
       if (accion === 'jugadores' && request.method === 'GET') {
         const lista = Object.entries(jugadores)
-          .filter(([n, j]) => !n.includes('/') && ((j.pj || 0) > 0 || j.perfil))
+          // quien ya jugó, quien ya llenó su ficha, o quien se agregó a una liga en las últimas 3 semanas
+          .filter(([n, j]) => j && !n.includes('/') && ((j.pj || 0) > 0 || j.perfil || (j.lastUsed || 0) > Date.now() - 21 * 86400000))
           .map(([n, j]) => ({ nombre: n, foto: !!j.foto, fotoTs: j.fotoTs || 0, listo: !!(j.perfil && j.perfil.correo) }))
           .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
         return json({ ok: true, jugadores: lista });
       }
       // Datos que ya tenemos de un jugador (para prellenar)
       if (accion === 'jugador' && request.method === 'GET' && resto) {
-        const nombre = decodeURIComponent(resto);
-        const j = jugadores[nombre];
+        const nombre = decodificar(resto);
+        const j = nombre != null && tiene(jugadores, nombre) ? jugadores[nombre] : null;
         if (!j) return json({ error: 'Jugador no encontrado' }, 404);
-        return json({ ok: true, nombre, foto: j.foto || null, cumple: j.cumple || null, perfil: j.perfil || {} });
+        const perfil = { ...(j.perfil || {}) };
+        delete perfil.avisos;
+        return json({ ok: true, nombre, foto: (typeof j.foto === 'string' && FOTO_OK.test(j.foto)) ? j.foto : null, cumple: j.cumple || null, perfil });
       }
       // Foto del jugador como imagen (para el correo y la lista)
       if (accion === 'foto' && request.method === 'GET' && resto) {
-        const nombre = decodeURIComponent(resto.replace(/\.jpg$/, ''));
-        const j = jugadores[nombre];
-        const m = j && typeof j.foto === 'string' && j.foto.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
+        const nombre = decodificar(resto.replace(/\.jpg$/, ''));
+        const j = nombre != null && tiene(jugadores, nombre) ? jugadores[nombre] : null;
+        const m = j && typeof j.foto === 'string' && FOTO_OK.test(j.foto) && j.foto.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
         if (!m) return new Response('Sin foto', { status: 404, headers: CORS });
-        const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+        let bin;
+        try { bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)); } catch { return new Response('Sin foto', { status: 404, headers: CORS }); }
         return new Response(bin, { headers: { ...CORS, 'Content-Type': m[1], 'Cache-Control': 'public, max-age=300' } });
       }
       // Guardar la ficha
       if (!accion && request.method === 'POST') {
         let b;
         try { b = await request.json(); } catch { return json({ error: 'Bad request' }, 400); }
-        const nombre = String(b.jugador || '');
-        const j = jugadores[nombre];
-        if (!j || nombre.includes('/')) return json({ error: 'Jugador no encontrado' }, 404);
+        const nombre = String((b && b.jugador) || '');
+        const j = tiene(jugadores, nombre) ? jugadores[nombre] : null;
+        if (!j || typeof j !== 'object' || nombre.includes('/')) return json({ error: 'Jugador no encontrado' }, 404);
         const txt = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
         const correo = txt(b.correo, 120).toLowerCase();
         const celular = String(b.celular || '').replace(/\D/g, '').slice(-10);
@@ -240,16 +293,25 @@ export default {
         if (celular.length !== 10) return json({ error: 'El celular debe tener 10 dígitos' }, 400);
         const d = parseInt(b.dia, 10), mes = parseInt(b.mes, 10), a = parseInt(b.anio, 10);
         const ahora = Date.now();
-        if (d >= 1 && d <= 31 && mes >= 1 && mes <= 12) {
+        const diasMes = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        if (mes >= 1 && mes <= 12 && d >= 1 && d <= diasMes[mes - 1]) {
           j.cumple = `${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
           j.cumpleTs = ahora;
-          perfil.nacimiento = (a >= 1920 && a <= 2020 ? a + '-' : '') + j.cumple;
+          perfil.nacimiento = (a >= 1920 && a <= new Date(ahora).getUTCFullYear() ? a + '-' : '') + j.cumple;
         }
-        if (typeof b.foto === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(b.foto)) {
+        if (typeof b.foto === 'string' && b.foto) {
           if (b.foto.length > 400000) return json({ error: 'La foto es demasiado grande' }, 400);
+          // Solo una imagen de verdad en base64 (nada más puede viajar en ese campo)
+          if (!FOTO_OK.test(b.foto)) return json({ error: 'La foto no es válida' }, 400);
           j.foto = b.foto;
           j.fotoTs = ahora;
         }
+        // Correo de confirmación: máximo 3 por jugador por hora (que el formulario
+        // público no sirva para mandar correos a cualquiera sin límite)
+        const avisos = (((j.perfil || {}).avisos) || []).filter(t => ahora - t < 3600000);
+        const mandar = avisos.length < 3;
+        if (mandar) avisos.push(ahora);
+        perfil.avisos = avisos;
         j.perfil = perfil;
         j.perfilTs = ahora;
         jugadores[nombre] = j;
@@ -259,7 +321,7 @@ export default {
 
         // Correo de confirmación con todo lo que llenó (incluida la foto)
         let correoEnviado = false;
-        try {
+        if (mandar) try {
           correoEnviado = await mandarConfirmacion(env, {
             nombre, perfil, cumple: j.cumple, tieneFoto: !!j.foto, fotoTs: j.fotoTs || ahora,
             token, base: url.origin, responderA: dueno.email,
@@ -271,5 +333,5 @@ export default {
     }
 
     return json({ error: 'Not found' }, 404);
-  },
-};
+  }
+}

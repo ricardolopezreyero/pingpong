@@ -261,6 +261,7 @@ async function elegir(i) {
   try {
     const r = await fetch(API + TOKEN + '/jugador/' + encodeURIComponent(j.nombre));
     const d = await r.json();
+    if (ficha.jugador !== j.nombre) return; // picó otro nombre mientras cargaba: no mezclar datos
     if (r.ok) {
       const p = d.perfil || {};
       $('fNombre').value = p.nombreCompleto || '';
@@ -364,7 +365,10 @@ function pintarResumen() {
     fila('Cumpleaños', cumple, 6) +
     fila('A qué me dedico', esc($('fDedica').value), 7);
 }
+let _guardando = false;
 async function guardar() {
+  if (_guardando) return; // Enter o doble toque: una sola vez
+  _guardando = true;
   const b = $('btnSig');
   b.disabled = true; b.textContent = 'Guardando…';
   try {
@@ -391,6 +395,7 @@ async function guardar() {
   } catch (e) {
     error('No se pudo guardar: ' + e.message + '. Revisa tu internet e inténtalo otra vez.');
   } finally {
+    _guardando = false;
     b.disabled = false; if (PASOS[paso] === 'revisar') b.textContent = '✓ Finalizar y guardar';
   }
 }

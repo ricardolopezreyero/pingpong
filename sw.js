@@ -25,7 +25,8 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    // solo cachés viejas de ESTA app (el dominio lo comparten otros proyectos)
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('pptorneo-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -44,14 +45,22 @@ self.addEventListener('fetch', e => {
 
   const esPagina = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
   if (esPagina) {
+    // Cada página se guarda con SU nombre: antes el formulario de fichas
+    // (perfil.html) se guardaba encima de la app y, sin internet, abría el
+    // formulario en lugar de la app.
+    const esApp = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+    const clave = esApp ? './index.html' : url.origin + url.pathname;
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      try {
-        const res = await conTiempo(fetch(req, { cache: 'no-cache' }), 4000);
-        if (res && res.ok) cache.put('./index.html', res.clone());
+      const red = fetch(req, { cache: 'no-cache' }).then(res => {
+        if (res && res.ok) cache.put(clave, res.clone());
         return res;
+      });
+      try {
+        return await conTiempo(red, 4000);
       } catch {
-        return (await cache.match('./index.html')) || (await cache.match('./')) || Response.error();
+        e.waitUntil(red.catch(() => null)); // red lenta: se entrega la copia guardada y la nueva queda para la próxima
+        return (await cache.match(clave)) || (esApp ? await cache.match('./') : null) || Response.error();
       }
     })());
     return;
