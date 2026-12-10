@@ -1696,7 +1696,41 @@ function _eloGuardado(nombre) {
   return ligaData.jugadores[nombre] ? ligaData.jugadores[nombre].elo : ELO_DEFAULT;
 }
 
+// ── Jugadores archivados ──
+// Quien ya no viene al club se archiva: deja de salir en el formulario de
+// fichas, el directorio, los cumpleaños y la lista de jugadores anteriores,
+// pero conserva TODO (récord, foto, ficha, historial y ranking).
+// ligaData.archivados = { NOMBRE: { si: true|false, ts } } → gana el más nuevo
+// entre compus. Si se vuelve a agregar a una liga, se desarchiva solo.
+function esArchivado(n) { const a = (ligaData.archivados || {})[n]; return !!(a && a.si); }
+function _marcarArchivo(n, si) {
+  ligaData.archivados = ligaData.archivados || {};
+  ligaData.archivados[n] = { si: !!si, ts: Date.now() };
+}
+function archivarJugador(n) {
+  if (!confirm(`¿Archivar a ${n}?\n\nDeja de salir en el formulario de fichas, el directorio, los cumpleaños y la lista de jugadores anteriores. No se borra nada: su récord, foto, ficha y partidos se conservan.\n\nSe recupera en Jugadores → Archivados, o solo con volver a agregarlo a una liga.`)) return;
+  _marcarArchivo(n, true);
+  saveLiga(); programarSyncNube();
+  // Si estaba en la lista de hoy sin palomear (precargado), se quita de ahí
+  if (torneoState.fase === 'config') {
+    const i = torneoState.jugadores.findIndex(j => j.nombre === n && j.presente === false);
+    if (i >= 0) { torneoState.jugadores.splice(i, 1); saveState(); }
+  }
+  renderPlayerList();
+  if (document.getElementById('modalDirectorio').classList.contains('open')) renderDirectorio();
+  aviso(`📦 ${n} archivado`);
+}
+function restaurarJugador(n) {
+  _marcarArchivo(n, false);
+  saveLiga(); programarSyncNube();
+  renderPlayerList();
+  aviso(`↩ ${n} de regreso en el club`);
+}
+let _showArchivados = false;
+function toggleArchivados() { _showArchivados = !_showArchivados; renderPlayerList(); }
+
 function ensurePlayer(nombre) {
+  if (esArchivado(nombre)) _marcarArchivo(nombre, false); // regresó: se desarchiva
   if (!ligaData.jugadores[nombre]) {
     ligaData.jugadores[nombre] = { elo: ELO_DEFAULT, pj: 0, pg: 0, racha: 0, lastUsed: Date.now() };
   } else {
@@ -3515,6 +3549,7 @@ function _renombrarEnArchivo(e, viejo, nuevo) {
 function _renombrarEnTodo(viejo, nuevo) {
   const ahora = Date.now();
   const base = ligaData.jugadores;
+  const eraFusion = !!base[nuevo]; // juntar con alguien que ya existe vs. solo cambiar el nombre
   if (base[viejo]) {
     if (base[nuevo]) _fundirFicha(base[nuevo], base[viejo]); else base[nuevo] = base[viejo];
     delete base[viejo];
@@ -3537,6 +3572,12 @@ function _renombrarEnTodo(viejo, nuevo) {
   });
   _renombrarEnState(torneoState, viejo, nuevo);
   Object.values(ligaData.archivo || {}).forEach(e => { if (_renombrarEnArchivo(e, viejo, nuevo)) e.u = ahora; });
+  if (ligaData.archivados && ligaData.archivados[viejo]) {
+    // Solo cambiar el nombre: el archivado sigue archivado. Juntar con alguien
+    // que ya existe: manda cómo estaba ese otro.
+    if (ligaData.archivados[viejo].si && !eraFusion) _marcarArchivo(nuevo, true);
+    ligaData.archivados[viejo] = { si: false, ts: ahora };
+  }
   ligaData.renombres = ligaData.renombres || {};
   delete ligaData.renombres[nuevo];
   ligaData.renombres[viejo] = { a: nuevo, ts: ahora };
@@ -3657,7 +3698,10 @@ function _baseRowHtml(n, d) {
       <span class="player-name" style="flex:1">${n} <span class="elo-badge elo-tip" data-tip="Su récord histórico se conserva al volver a agregarlo">ELO:${getElo(n)} · ${d.pj || 0} PJ</span>
         <span style="font-size:10px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:1px 7px;margin-left:6px">anterior</span>
       </span>
-      <button class="btn btn-sm btn-primary" onclick="agregarDesdeBase('${n.replace(/'/g, "\\'")}')">+ Agregar</button>
+      ${esArchivado(n)
+        ? `<button class="btn btn-sm" onclick="restaurarJugador('${_jsq(n)}')" title="Vuelve a salir en el formulario, el directorio y los anteriores">↩ Restaurar</button>`
+        : `<button class="btn btn-sm" onclick="archivarJugador('${_jsq(n)}')" title="Ya no viene: se oculta sin borrar nada" style="padding:4px 8px">📦</button>`}
+      <button class="btn btn-sm btn-primary" onclick="agregarDesdeBase('${_jsq(n)}')">+ Agregar</button>
     </div>`;
 }
 
@@ -3717,10 +3761,20 @@ function renderPlayerList() {
   // están en la lista actual, ordenados por uso más reciente.
   if (secAnteriores) {
     const anteriores = Object.entries(ligaData.jugadores || {})
-      .filter(([n]) => !enLista.has(n))
+      .filter(([n]) => !enLista.has(n) && !esArchivado(n))
       .sort((a, b) => (b[1].lastUsed || 0) - (a[1].lastUsed || 0));
+    const archivados = Object.entries(ligaData.jugadores || {})
+      .filter(([n]) => !enLista.has(n) && esArchivado(n))
+      .sort((a, b) => a[0].localeCompare(b[0], 'es'));
+    const secArch = archivados.length === 0 ? '' : `
+        <button class="btn btn-sm" style="width:100%;margin-top:8px;color:#666" onclick="toggleArchivados()">
+          ${_showArchivados ? '▴ Ocultar' : '▾ Ver'} archivados (${archivados.length})
+        </button>
+        ${_showArchivados ? `<div style="margin-top:8px;max-height:300px;overflow-y:auto;border:1px solid #eee;border-radius:8px;padding:4px;opacity:.8">
+          ${archivados.map(([n, d]) => _baseRowHtml(n, d)).join('')}
+        </div>` : ''}`;
     if (anteriores.length === 0) {
-      secAnteriores.innerHTML = '';
+      secAnteriores.innerHTML = secArch;
     } else {
       secAnteriores.innerHTML = `
         <button class="btn btn-sm" style="width:100%" onclick="toggleAnteriores()">
@@ -3729,7 +3783,7 @@ function renderPlayerList() {
         ${_showAnteriores ? `<div style="margin-top:8px;max-height:300px;overflow-y:auto;border:1px solid #eee;border-radius:8px;padding:4px">
           ${anteriores.map(([n, d]) => _baseRowHtml(n, d)).join('')}
         </div>` : ''}
-      `;
+      ` + secArch;
     }
   }
   renderEstimador();
@@ -3933,7 +3987,7 @@ function _fmtCumple(cumple) {
 function listaCumples() {
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
   const DIA = 86400000;
-  return Object.entries(ligaData.jugadores || {}).map(([nombre, d]) => {
+  return Object.entries(ligaData.jugadores || {}).filter(([nombre]) => !esArchivado(nombre)).map(([nombre, d]) => {
     const base = { nombre, lastUsed: d.lastUsed || 0 };
     if (!d.cumple) return { ...base, cumple: null };
     const [m, dd] = d.cumple.split('-').map(Number);
@@ -4215,6 +4269,7 @@ function agregarDesdeBase(nombre) {
   if (torneoState.jugadores.length >= 30) { alert('Máximo 30 jugadores.'); return; }
   if (torneoState.jugadores.find(j => j.nombre === nombre)) return;
   torneoState.jugadores.push({ nombre, foto: null, seFue: false, presente: true });
+  if (esArchivado(nombre)) { _marcarArchivo(nombre, false); saveLiga(); }
   const inp = document.getElementById('nuevoJugador');
   if (inp) inp.value = '';
   _qJugador = ''; // salir del modo búsqueda para ver la lista completa
@@ -6636,7 +6691,7 @@ function crearNuevaLiga(nombre) {
   // Precargar los jugadores de la liga actual (la más reciente) SIN marcar:
   // conforme van llegando al torneo se palomean uno por uno. El resto de la
   // base histórica queda en "Ver jugadores anteriores" en la pestaña Jugadores.
-  const previos = torneoState.jugadores.map(j => ({ nombre: j.nombre, foto: null, seFue: false, presente: false }));
+  const previos = torneoState.jugadores.filter(j => !esArchivado(j.nombre)).map(j => ({ nombre: j.nombre, foto: null, seFue: false, presente: false }));
   newState.jugadores = previos.length > 0 ? previos : cargarJugadoresHistorico();
 
   ligasContainer.ligas.push({ id: newId, nombre, createdAt: Date.now(), updatedAt: Date.now(), state: newState });
@@ -7031,6 +7086,7 @@ function renderAll() {
 function cargarJugadoresHistorico() {
   // Sort all known players by lastUsed desc, then by ELO desc as tiebreaker
   const conocidos = Object.entries(ligaData.jugadores || {})
+    .filter(([n]) => !esArchivado(n))
     .sort((a, b) => (b[1].lastUsed || 0) - (a[1].lastUsed || 0))
     .map(([nombre]) => ({ nombre, foto: null, seFue: false, presente: false }));
 
@@ -7225,7 +7281,7 @@ const PERFIL_LINK_KEY = 'pptorneo_perfilLink';
 function _escDir(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function jugadoresDirectorio() {
   return Object.entries(ligaData.jugadores || {})
-    .filter(([n, j]) => !n.includes('/') && ((j.pj || 0) > 0 || j.perfil))
+    .filter(([n, j]) => !n.includes('/') && ((j.pj || 0) > 0 || j.perfil) && !esArchivado(n))
     .map(([n, j]) => ({ nombre: n, ...j }))
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 }
@@ -7265,7 +7321,8 @@ async function copiarLinkFicha() {
 function renderDirectorio() {
   const lista = jugadoresDirectorio();
   const listos = lista.filter(j => j.perfil && j.perfil.correo).length;
-  document.getElementById('dirCuenta').textContent = `${listos} de ${lista.length} fichas llenas`;
+  const nArch = Object.keys(ligaData.jugadores || {}).filter(esArchivado).length;
+  document.getElementById('dirCuenta').textContent = `${listos} de ${lista.length} fichas llenas` + (nArch ? ` · ${nArch} archivado${nArch > 1 ? 's' : ''} (se recuperan en Jugadores)` : '');
   document.getElementById('dirLista').innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">` +
     lista.map(j => {
       const p = j.perfil || {};
@@ -7282,6 +7339,7 @@ function renderDirectorio() {
           ${j.cumple ? `<div>🎂 ${_cumpleTxt(j)}</div>` : ''}
           ${p.correo ? '' : '<div style="color:#B45309;font-weight:700;margin-top:2px">Falta llenar su ficha</div>'}
         </div>
+        <button onclick="archivarJugador('${_jsq(j.nombre)}')" title="Ya no viene: archivar (no se borra nada)" style="border:none;background:none;cursor:pointer;font-size:15px;opacity:.45;padding:2px">📦</button>
       </div>`;
     }).join('') + '</div>';
 }
@@ -7470,7 +7528,8 @@ function _huellaDatos(lg, ld) {
   return [ligas, Object.keys(lg.borradas || {}).length, n, t, ses.length, ses.reduce((s, x) => s + (x.corregidaTs || 0), 0),
     ld.eloResetTs || 0, Object.keys(ld.archivo || {}).length, suma(ld.archivo, e => e && e.u),
     Object.keys(ld.renombres || {}).length, suma(ld.renombres, r => r && r.ts),
-    Object.keys(ld.sesionesBorradas || {}).length, ld.onboardVisto ? 1 : 0].join('|');
+    Object.keys(ld.sesionesBorradas || {}).length, ld.onboardVisto ? 1 : 0,
+    Object.keys(ld.archivados || {}).length, suma(ld.archivados, a => a && a.ts)].join('|');
 }
 
 // Sincronización bidireccional: baja lo de la nube, fusiona y sube el resultado.
@@ -7588,6 +7647,11 @@ function mergeLigaData(cloudData) {
     Object.entries(cloudData.sesionesBorradas).forEach(([k, ts]) => { if ((+ts || 0) > (sb[k] || 0)) sb[k] = +ts; });
   }
   if (ligaData.sesionesBorradas) ligaData.sesiones = (ligaData.sesiones || []).filter(s => !_sesionBorrada(s));
+  // Jugadores archivados / restaurados en otra compu: gana el cambio más reciente
+  if (cloudData.archivados && typeof cloudData.archivados === 'object') {
+    const ar = ligaData.archivados || (ligaData.archivados = {});
+    Object.entries(cloudData.archivados).forEach(([n, a]) => { if (a && (!ar[n] || (a.ts || 0) > (ar[n].ts || 0))) ar[n] = { si: !!a.si, ts: a.ts || 0 }; });
+  }
   // Jugadores renombrados en otra compu: gana el cambio más reciente por nombre
   if (cloudData.renombres && typeof cloudData.renombres === 'object') {
     const rn = ligaData.renombres || (ligaData.renombres = {});

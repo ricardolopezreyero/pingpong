@@ -71,6 +71,18 @@ function fusionarFichas(guardado, entrante) {
     if ((g.fotoTs || 0) > (e.fotoTs || 0)) { if (g.foto) e.foto = g.foto; else delete e.foto; e.fotoTs = g.fotoTs; }
     if ((g.cumpleTs || 0) > (e.cumpleTs || 0)) { if (g.cumple) e.cumple = g.cumple; else delete e.cumple; e.cumpleTs = g.cumpleTs; }
   });
+  // Listas con sello por clave (archivados, renombres, sesiones borradas): una
+  // compu con la versión vieja de la app no las conoce y las mandaría vacías;
+  // aquí se conserva lo guardado y gana el sello más nuevo.
+  if (entrante && guardado) {
+    const ts = v => (v && typeof v === 'object') ? (+v.ts || 0) : (+v || 0);
+    ['archivados', 'renombres', 'sesionesBorradas'].forEach(k => {
+      const g = guardado[k];
+      if (!g || typeof g !== 'object') return;
+      const e = (entrante[k] && typeof entrante[k] === 'object') ? entrante[k] : (entrante[k] = {});
+      Object.entries(g).forEach(([n, v]) => { if (!tiene(e, n) || ts(v) > ts(e[n])) e[n] = v; });
+    });
+  }
   return entrante;
 }
 
@@ -244,7 +256,7 @@ async function manejar(request, env) {
       if (accion === 'jugadores' && request.method === 'GET') {
         const lista = Object.entries(jugadores)
           // quien ya jugó, quien ya llenó su ficha, o quien se agregó a una liga en las últimas 3 semanas
-          .filter(([n, j]) => j && !n.includes('/') && ((j.pj || 0) > 0 || j.perfil || (j.lastUsed || 0) > Date.now() - 21 * 86400000))
+          .filter(([n, j]) => j && !n.includes('/') && !((ligaData.archivados || {})[n] || {}).si && ((j.pj || 0) > 0 || j.perfil || (j.lastUsed || 0) > Date.now() - 21 * 86400000))
           .map(([n, j]) => ({ nombre: n, foto: !!j.foto, fotoTs: j.fotoTs || 0, listo: !!(j.perfil && j.perfil.correo) }))
           .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
         return json({ ok: true, jugadores: lista });
