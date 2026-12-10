@@ -201,7 +201,7 @@ function irA(i) {
   const hechas = p === 'listo' ? PREGUNTAS : paso;
   $('avance').style.width = Math.round(hechas / PREGUNTAS * 100) + '%';
   $('cuenta').textContent = p === 'listo' ? '¡Terminado!' : `Pregunta ${paso + 1} de ${PREGUNTAS}`;
-  $('pie').style.display = p === 'listo' ? 'none' : '';
+  $('pie').style.display = (p === 'listo' || p === 'jugador') ? 'none' : ''; // en la 1 se avanza tocando el nombre
   $('btnAtras').style.visibility = paso === 0 ? 'hidden' : '';
   $('btnSig').style.display = p === 'jugador' ? 'none' : '';
   $('btnSig').textContent = p === 'revisar' ? '✓ Finalizar y guardar' : (p === 'web' && !$('fWeb').value.trim() ? 'No tengo, seguir →' : (p === 'foto' && !ficha.fotoActual && !ficha.fotoNueva ? 'Después, seguir →' : 'Siguiente →'));
