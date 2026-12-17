@@ -48,6 +48,12 @@ Crea y guarda ligas por separado: Liga de la oficina del lunes, Liga del fin de 
 ### ⏱ Estadísticas de tiempo
 Al terminar cada torneo, en la Tabla aparecen stats de cada jugador: tiempo total en cancha, promedio por partido, partido más rápido y más lento.
 
+### 🏁 La Carrera (ranking por puntos de la temporada)
+Venir vale 50 puntos y no se le quitan a nadie. Por lugar en singles: 100 · 90 · 80 · 50 · 40 · 30 · 20 · 10 · 5 · 5. Los 3 primeros defienden la siguiente noche: si faltan pierden los puntos de su lugar; si vienen y quedan más abajo, pierden 50. La temporada es el año. Botón **🏆 Ranking**, en versión completa (noche por noche) y simple.
+
+### ⚔️ Eliminatorias (eliminación directa, con handicap opcional)
+Cuadro para 2 jugadores o más, sembrado con el ranking: el 1 y el 2 solo se pueden topar en la final. Se toca un partido para jugarlo o poner el marcador. Con **handicap**, la app analiza los partidos recientes de cada pareja y calcula con cuántos puntos empieza el que llega abajo (máximo 5, ajustable a mano).
+
 ### 👥 Dividir en 2 grupos (torneos grandes)
 Cuando son muchos jugadores, un round-robin de todos contra todos genera demasiados partidos y el torneo se alarga. Con **Dividir en 2 grupos**, cada quien juega solo dentro de su grupo (la mitad de partidos) y el torneo dura mucho menos.
 

@@ -240,6 +240,156 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
   footer{padding:7px 12px;gap:7px}
   .btn-sm{padding:6px 11px;font-size:12px}
 }
+/* LA CARRERA (ranking por puntos) */
+.rk-modo{display:inline-flex;border:2px solid #000;border-radius:8px;overflow:hidden}
+.rk-modo button{border:none;background:#fff;padding:7px 14px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.rk-modo button.on{background:#000;color:#FACC15}
+.cr-tabla td{padding:6px 8px}
+.cr-cel{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;min-width:46px;padding:3px 5px;border-radius:6px;background:#f5f5f5}
+.cr-cel b{font-size:13px}.cr-cel small{font-size:9.5px;color:#777;white-space:nowrap}
+.cr-oro{background:#FEF08A}.cr-plata{background:#E5E7EB}.cr-bronce{background:#F6D5B8}
+.cr-falto{background:#FEE2E2;color:#B91C1C}.cr-falto small{color:#B91C1C}
+.cr-fallo{background:#FFEDD5}.cr-fallo small{color:#9A3412}
+.cr-chip{background:#fff;border:1px solid #e5e5e5;border-radius:14px;padding:4px 10px;font-weight:600}
+.cr-mov{display:inline-block;min-width:38px;text-align:center;font-size:12px;font-weight:800;white-space:nowrap}
+.cr-nuevo{font-size:9px;color:#2563EB;letter-spacing:.3px}
+.cr-esc{display:inline-block;background:#FEF9C3;border:1px solid #FDE047;border-radius:10px;padding:1px 6px;font-size:10.5px;font-weight:800;color:#854D0E;white-space:nowrap;vertical-align:middle}
+.cr-defienden{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;width:100%;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px 14px;font-size:13px}
+.cr-def{display:inline-flex;align-items:center;gap:7px}.cr-def b{display:block;line-height:1.15}.cr-def small{color:#854D0E;font-size:11px}
+.cr-def-nota{color:#92400E;font-size:12px}
+.cr-simple{display:flex;flex-direction:column;gap:5px;max-width:860px;margin:0 auto}
+.cr-fila{display:flex;align-items:center;gap:12px;padding:7px 14px;border-radius:10px;background:#fafafa;cursor:pointer}
+.cr-fila:hover{background:#f0f0f0}
+.cr-p1{background:#FEF9C3}.cr-p2{background:#EEF0F3}.cr-p3{background:#FBE9DA}
+.cr-pos{width:34px;text-align:center;font-weight:900;font-size:18px;color:#555;flex-shrink:0}
+.cr-p1 .cr-pos,.cr-p2 .cr-pos,.cr-p3 .cr-pos{font-size:26px}
+.cr-nom{flex:1;min-width:0;font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-ult{font-size:14px;font-weight:800;width:54px;text-align:right;white-space:nowrap}
+.cr-pts{font-size:26px;font-weight:900;min-width:92px;text-align:right;white-space:nowrap}.cr-pts small{font-size:11px;color:#888;font-weight:700}
+.cr-simple.chico{gap:3px}.chico .cr-fila{padding:4px 8px;gap:7px}.chico .cr-pos{width:24px;font-size:13px}.chico .cr-nom{font-size:13px}.chico .cr-pts{font-size:16px;min-width:58px}.chico .cr-p1 .cr-pos,.chico .cr-p2 .cr-pos,.chico .cr-p3 .cr-pos{font-size:17px}.chico .cr-ult{width:auto;font-size:12px}
+/* Switch */
+.sw{display:inline-block;width:42px;height:24px;border-radius:14px;background:#ccc;position:relative;transition:.2s;flex-shrink:0;vertical-align:middle}
+.sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:#16A34A}.sw.on i{left:21px}
+/* ELIMINATORIAS: preparar */
+.pe-cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:760px){.pe-cols{grid-template-columns:1fr}}
+.pe-sub{font-size:11px;font-weight:800;color:#888;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.pe-lista{border:1px solid #eee;border-radius:8px;max-height:46vh;overflow-y:auto}
+.pe-fila{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid #f2f2f2;font-size:13px}
+.pe-num{width:22px;text-align:center;font-weight:900;color:#B45309}
+.pe-nom{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pe-dato{font-size:11px;color:#999;white-space:nowrap}
+.pe-fila button{border:1px solid #ddd;background:#fff;border-radius:5px;width:28px;height:26px;cursor:pointer;font-size:10px}.pe-fila button:disabled{opacity:.25;cursor:default}
+.pe-cruces{display:grid;gap:4px;max-height:34vh;overflow-y:auto}
+.pe-cruce{display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid #e5e5e5;border-radius:7px;padding:5px 8px;font-size:12px;font-weight:700}
+.pe-cruce.con-bye{background:#fafafa;border-style:dashed}
+.pe-j{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pe-j b{color:#B45309;margin-right:6px}.pe-j.bye{color:#aaa;font-weight:500}
+.pe-mitad{text-align:center;font-size:10px;color:#aaa}
+.pe-nota{font-size:12px;color:#666;margin:8px 0}
+.pe-switch{display:flex;gap:12px;align-items:center;border:2px solid #000;border-radius:10px;padding:10px 12px;cursor:pointer;user-select:none}.pe-switch small{display:block;color:#666;font-size:12px;font-weight:400}
+/* ELIMINATORIAS: el cuadro */
+.el-pagina{padding:10px 16px 90px}
+.el-barra{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:8px}
+.el-sw{border:none;background:none;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.el-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1}
+.el-chip{border:1.5px solid #000;background:#fff;border-radius:16px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.el-chip.jugando{background:#000;color:#fff}.el-chip.jugando b{color:#FACC15}.el-chip.pausado{background:#FEF3C7}
+.el-scroll{overflow-x:auto;padding:4px 0 10px}
+.el-cuadro{display:grid;grid-template-columns:repeat(var(--cols),minmax(150px,290px));gap:26px;justify-content:center;min-height:min(62vh,640px)}
+.el-col{display:flex;flex-direction:column;min-width:0}
+.el-tit{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#999;text-align:center;margin-bottom:6px;white-space:nowrap}
+.el-slots{flex:1;display:flex;flex-direction:column}
+.el-slot{flex:1;display:flex;align-items:center;position:relative;padding:5px 0}
+.el-slot>*{width:100%}
+.centro .el-slots{justify-content:center;gap:12px}.centro .el-slot{flex:none}
+.izq .el-slot::after,.der .el-slot::after{content:'';position:absolute;width:var(--m);border:0 solid #ccc;pointer-events:none}
+.izq .el-slot::after{right:calc(var(--m)*-1)}.der .el-slot::after{left:calc(var(--m)*-1)}
+.el-slot.arriba::after{top:50%;bottom:0;border-top-width:2px}.el-slot.abajo::after{top:0;bottom:50%;border-bottom-width:2px}
+.izq .el-slot.arriba::after,.izq .el-slot.abajo::after{border-right-width:2px}.der .el-slot.arriba::after,.der .el-slot.abajo::after{border-left-width:2px}
+.izq .el-slot.solo::after,.der .el-slot.solo::after{border-right-width:0;border-left-width:0;width:calc(var(--m)*2);bottom:auto}
+.izq .el-slot.solo::after{right:calc(var(--m)*-2)}.der .el-slot.solo::after{left:calc(var(--m)*-2)}
+.el-slot.ok::after{border-color:#16A34A}
+.izq .el-slot.recibe::before,.der .el-slot.recibe::before{content:'';position:absolute;top:50%;width:var(--m);border-top:2px solid #ccc}
+.izq .el-slot.recibe::before{left:calc(var(--m)*-1)}.der .el-slot.recibe::before{right:calc(var(--m)*-1)}
+.el-celda{border:1.5px solid #d5d5d5;border-radius:9px;background:#fff;overflow:hidden;position:relative;box-sizing:border-box}
+.el-celda[onclick]{cursor:pointer;transition:.12s}.el-celda[onclick]:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.el-celda.espera{border-style:dashed;background:#fcfcfc}
+.el-celda.por_jugar{border:2px solid #000}
+.el-celda.jugando{border:2px solid #000;background:#000;color:#fff;animation:elPulso 1.8s ease-in-out infinite}.el-celda.pausado{border:2px solid #F59E0B;background:#1a1200;color:#fff}
+@keyframes elPulso{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,.75)}50%{box-shadow:0 0 0 6px rgba(250,204,21,0)}}
+.el-celda.final{border-width:3px;border-color:#FACC15}
+.el-celda.recien{animation:slideInDone .5s ease}
+.el-j{display:flex;align-items:center;gap:6px;padding:4px 8px;min-height:34px;box-sizing:border-box}
+.el-j+.el-j{border-top:1px solid rgba(128,128,128,.22)}
+.el-j .avatar,.el-bye .avatar{width:24px;height:24px;font-size:11px}
+.el-seed{font-size:10px;font-weight:800;color:#B45309;width:14px;text-align:center;flex-shrink:0}
+.jugando .el-seed,.pausado .el-seed{color:#FACC15}
+.el-nom{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el-j.vacio .el-nom{color:#bbb;font-weight:500;font-size:12px}
+.el-j.gana .el-nom{font-weight:900}.el-j.gana .el-pts{color:#16A34A}.el-j.gana{background:#F0FDF4}
+.el-j.pierde{opacity:.5}
+.el-pts{font-size:17px;font-weight:900;white-space:nowrap}.el-pts small{font-size:10px;color:#9CA3AF}
+.el-hc{display:inline-block;background:#FACC15;color:#000;border-radius:8px;padding:0 6px;font-size:11px;font-weight:900;line-height:17px;flex-shrink:0}
+.el-vivo,.el-listo,.el-det{display:block;text-align:center;font-size:10px;font-weight:800;padding:2px 0 4px}
+.el-vivo{color:#FACC15}.el-listo{color:#16A34A}.el-det{color:#888;font-weight:600}
+.el-bye{display:flex;align-items:center;gap:6px;border:1px dashed #ddd;border-radius:8px;padding:6px 8px;background:#fcfcfc;box-sizing:border-box}.el-bye .el-nom{color:#777}.el-bye small{font-size:10px;color:#aaa;white-space:nowrap}
+.el-campeon{text-align:center;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}.el-campeon .copa{font-size:46px;filter:grayscale(1);opacity:.35}
+.el-campeon.ya b{font-size:20px;font-weight:900}.el-campeon.ya span:last-child{font-size:10px;font-weight:900;letter-spacing:2px;color:#B45309}
+.el-tercero{margin-top:14px}
+.el-pie{font-size:12px;color:#888;text-align:center;margin-top:6px}
+/* Con muchas columnas el nombre manda: primero se encoge la foto y luego se quita */
+.el-scroll{container-type:inline-size}
+.el-cuadro.grande{gap:20px}.el-cuadro.enorme{gap:18px;grid-template-columns:repeat(var(--cols),minmax(128px,250px))}
+.izq .el-slot::after,.der .el-slot::after,.izq .el-slot.recibe::before,.der .el-slot.recibe::before{--m:13px}
+.grande .izq .el-slot::after,.grande .der .el-slot::after,.grande .izq .el-slot.recibe::before,.grande .der .el-slot.recibe::before{--m:10px}
+.enorme .izq .el-slot::after,.enorme .der .el-slot::after,.enorme .izq .el-slot.recibe::before,.enorme .der .el-slot.recibe::before{--m:9px}
+@container (max-width:1650px){.grande .el-j,.grande .el-bye{padding-left:6px;padding-right:7px;gap:4px}.grande .el-j .avatar{width:20px;height:20px;font-size:10px}.grande .el-nom{font-size:12px;letter-spacing:-.35px}.grande .el-hc{padding:0 4px;font-size:10px}.grande .el-pts{font-size:15px}.grande .el-bye small{font-size:9px}
+}
+@container (max-width:2100px){.enorme .el-j .avatar{display:none}.enorme .el-j,.enorme .el-bye{padding:3px 6px;gap:4px;min-height:27px}.enorme .el-nom{font-size:11.5px;letter-spacing:-.35px}.enorme .el-hc{padding:0 4px;font-size:10px}.enorme .el-pts{font-size:14px}.enorme .el-bye small{display:none}.enorme .el-slot{padding:3px 0}}
+@container (max-width:760px){.el-cuadro .el-j .avatar,.el-cuadro .el-bye small{display:none}.el-cuadro .el-j{padding:4px 6px;gap:4px}.el-cuadro .el-nom{font-size:12px}}
+@container (max-width:1330px){.grande .el-j .avatar{display:none}.grande .el-bye small{display:none}}
+@container (max-width:2100px){.grande .el-nom.largo,.enorme .el-nom.largo{font-size:10.5px;letter-spacing:-.4px}}
+/* ELIMINATORIAS: un partido */
+.ep-x{margin-left:auto;border:none;background:#f2f2f2;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:14px;flex-shrink:0}
+.ep-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:14px;color:#999;font-weight:900}
+.ep-lado{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#000}.ep-lado b{font-size:17px}.ep-lado small{font-size:11px;color:#999;font-weight:500}.ep-lado.pierde{opacity:.45}
+.ep-hc{background:#FACC15;border-radius:14px;padding:3px 12px;font-size:13px;font-weight:700}.ep-hc b{font-size:17px}
+.ep-caja{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}.ep-caja ul{margin:8px 0 0;padding-left:18px;color:#666;font-size:12px;line-height:1.5}
+.ep-jugar{width:100%;padding:15px;border:none;border-radius:10px;background:#16A34A;color:#fff;font-size:18px;font-weight:900;cursor:pointer}.ep-jugar:disabled{background:#ddd;color:#888;cursor:default}
+/* HANDICAP: el show */
+#hcShow{position:fixed;inset:0;z-index:600;background:radial-gradient(circle at 50% 40%,#1f2937 0,#000 70%);color:#fff;display:flex;align-items:center;justify-content:center;overflow:auto;animation:hcEntra .25s ease}
+@keyframes hcEntra{from{opacity:0}to{opacity:1}}
+.hc-caja{width:min(620px,94vw);text-align:center;padding:20px 0;margin:auto;cursor:pointer}.hc-caja.ancha{width:min(900px,96vw)}
+.hc-ronda{font-size:13px;font-weight:800;color:#9CA3AF;letter-spacing:2px;text-transform:uppercase}
+.hc-tit{font-size:clamp(19px,3.4vw,30px);font-weight:900;color:#FACC15;letter-spacing:1px;margin:4px 0 22px}
+#hcShow:not(.listo):not(.revela) .hc-tit{animation:latido 1s ease-in-out infinite}
+.hc-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:20px}
+.hc-x{font-size:22px;font-weight:900;color:#6B7280}
+.hc-foto .avatar{width:104px;height:104px;font-size:40px;border:3px solid #374151;transition:.4s}
+.hc-nom{font-size:20px;font-weight:900;margin-top:8px}
+.hc-empieza{font-size:11px;color:#9CA3AF;opacity:0;margin-top:6px;transition:.3s}
+.hc-lado .hc-num{font-size:74px;line-height:1;font-weight:900;opacity:0;transform:scale(.4);transition:.35s}
+.revela .hc-num,.revela .hc-empieza{opacity:1!important;transform:none!important}
+.hc-num.cayo{animation:hcCae .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes hcCae{0%{transform:scale(2.1)}100%{transform:scale(1)}}
+.listo .hc-lado.gana .hc-num{color:#FACC15;text-shadow:0 0 34px rgba(250,204,21,.8)}.listo .hc-lado.gana .avatar{border-color:#FACC15;box-shadow:0 0 30px rgba(250,204,21,.55)}
+.hc-pasos{display:inline-grid;gap:7px;text-align:left;font-size:13.5px;min-height:78px}
+.hc-paso{opacity:0;transform:translateY(5px);transition:.3s;display:flex;gap:9px;align-items:center;color:#9CA3AF}.hc-paso.on{opacity:1;transform:none}
+.hc-paso i{width:12px;height:12px;border-radius:50%;border:2px solid #FACC15;border-right-color:transparent;animation:hcGira .7s linear infinite;flex-shrink:0}
+@keyframes hcGira{to{transform:rotate(360deg)}}
+.hc-paso .b{display:none}.hc-paso.ok .a{display:none}.hc-paso.ok .b{display:inline}.hc-paso.ok{color:#E5E7EB}.hc-paso.ok i{animation:none;border-color:#22C55E;background:#22C55E}
+.hc-final{font-size:clamp(17px,2.6vw,25px);font-weight:900;margin:18px 0 14px;opacity:0;transform:translateY(10px);transition:.35s}
+.hc-btn{border:none;border-radius:30px;background:#FACC15;color:#000;font-size:17px;font-weight:900;padding:12px 34px;cursor:pointer;opacity:0;pointer-events:none;transition:.35s}
+.listo .hc-final{opacity:1;transform:none}.listo .hc-btn{opacity:1;pointer-events:auto}
+.hc-lista{display:grid;gap:7px;max-height:62vh;overflow-y:auto}.hc-lista.dos{grid-template-columns:1fr 1fr}
+@media(max-width:760px){.hc-lista.dos{grid-template-columns:1fr}.hc-foto .avatar{width:74px;height:74px}}
+.hc-fila{display:grid;grid-template-columns:1fr 34px 12px 34px 1fr;align-items:center;gap:4px;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;opacity:.35;transition:.3s}
+.hc-fila.analiza{opacity:1;background:rgba(250,204,21,.14)}.hc-fila.listo{background:rgba(255,255,255,.1)}
+.hc-fila .hc-num{font-size:24px;font-weight:900;text-align:center;opacity:1}.hc-j{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-weight:800;font-size:13.5px;min-width:0}.hc-j.d{justify-content:flex-start}.hc-j span:not(.avatar){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-fila.listo .hc-j.gana{color:#FACC15}.hc-g{color:#6B7280}
+.hc-destello{position:fixed;inset:0;background:#fff;pointer-events:none;animation:hcFlash .5s ease forwards}
+@keyframes hcFlash{from{opacity:.7}to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#hcShow *,.el-celda{animation:none!important}}
 </style>
 </head>
 <body>
@@ -344,9 +494,10 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
     <button class="btn btn-primary" onclick="generarFixture()" style="font-size:16px;padding:14px 28px">GENERAR FIXTURE</button>
     <button class="btn" onclick="irDirectoAParejas()" style="font-size:16px;padding:14px 22px" title="Saltarse los individuales: armar parejas y jugar dobles desde el inicio">🤝 Directo a Parejas</button>
     <button class="btn" onclick="abrirDividirGrupos()" style="font-size:16px;padding:14px 22px" title="Para torneos con muchos jugadores: 2 grupos = la mitad de partidos por persona">👥 Dividir en 2 grupos</button>
+    <button class="btn" onclick="abrirEliminatorias()" style="font-size:16px;padding:14px 22px;border-color:#B45309;color:#B45309" title="Eliminación directa: el que pierde queda fuera. Los mejores del ranking se topan hasta las finales. Con handicap opcional">⚔️ Eliminatorias</button>
     <button class="btn" onclick="cargarDemo()">🎮 Cargar Demo</button>
   </div>
-  <p style="font-size:12px;color:#999;margin-top:8px">Con muchos jugadores, <strong>Dividir en 2 grupos</strong> reduce los partidos de cada quien. Luego semifinal y final definen 1°–4°.</p>
+  <p style="font-size:12px;color:#999;margin-top:8px">Con muchos jugadores, <strong>Dividir en 2 grupos</strong> reduce los partidos de cada quien. Luego semifinal y final definen 1°–4°. <strong>Eliminatorias</strong> arma un cuadro de eliminación directa con 2 jugadores o más.</p>
 </div>
 
 <!-- TAB 2: INDIVIDUALES -->
@@ -386,16 +537,38 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
 </footer>
 
 <!-- MODALS -->
+<!-- Eliminatorias: preparar el cuadro (siembra, handicap, formato) -->
+<div id="modalElimPrep" class="modal">
+  <div class="modal-box" style="max-width:900px;width:96%;max-height:92vh;display:flex;flex-direction:column;padding:0;overflow:hidden">
+    <div style="padding:18px 22px 12px;border-bottom:1px solid #eee;flex-shrink:0">
+      <h2 style="margin:0">⚔️ Eliminatorias</h2>
+      <p style="font-size:13px;color:#777;margin:4px 0 0">Eliminación directa: el que pierde queda fuera. Los mejores van lo más separados posible para que se topen hasta las finales.</p>
+    </div>
+    <div id="elimPrepBody" style="overflow-y:auto;padding:16px 22px;flex:1"></div>
+    <div style="padding:12px 22px 16px;border-top:1px solid #eee;flex-shrink:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span id="elimPrepResumen" style="font-size:13px;color:#555"></span>
+      <span style="margin-left:auto;display:flex;gap:8px"><button class="btn" onclick="closeModal('modalElimPrep')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarEliminatorias()">⚔️ ARMAR EL CUADRO</button></span>
+    </div>
+  </div>
+</div>
+
+<!-- Eliminatorias: un partido (jugarlo, poner el marcador, corregirlo) -->
+<div id="modalElimPartido" class="modal">
+  <div class="modal-box" style="max-width:520px;width:94%;max-height:92vh"><div id="elimPartidoBody"></div></div>
+</div>
+
 <!-- Ranking integral: tabla completa con todas las estadísticas -->
 <div id="modalRanking" class="modal">
   <div class="modal-box" style="max-width:1500px;width:97%;height:92vh;max-height:92vh;display:flex;flex-direction:column;padding:0;overflow:hidden">
     <div style="padding:16px 22px 12px;border-bottom:1px solid #eee;flex-shrink:0">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <h2 style="margin:0">🏆 Ranking integral</h2>
+        <span class="rk-modo"><button id="rkModoCarrera" onclick="setRkModo('carrera')">🏁 La Carrera</button><button id="rkModoIndice" onclick="setRkModo('indice')">⭐ Índice integral</button></span>
         <span id="rkResumen" style="font-size:12px;color:#777"></span>
         <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span id="crVistas" style="display:inline-flex;gap:4px"><button class="rk-per" id="crVistaC" onclick="setCrVista('completa')">Completa</button><button class="rk-per" id="crVistaS" onclick="setCrVista('simple')">Simple</button></span>
           <button class="btn btn-sm" onclick="openRankingInfoModal()">ℹ️ ¿Cómo se forma?</button>
-          <button class="btn btn-sm btn-primary" onclick="descargarRanking()" title="Imagen del ranking para el grupo de WhatsApp">📥 Descargar imagen</button>
+          <button class="btn btn-sm btn-primary" onclick="_rkModo==='carrera'?descargarCarrera():descargarRanking()" title="Imagen del ranking para el grupo de WhatsApp">📥 Descargar imagen</button>
           <button onclick="resetearEloConClave()" title="Reiniciar el ranking (pide contraseña)"
             style="background:none;border:none;cursor:pointer;font-size:20px;color:#ddd;transition:color .2s;line-height:1;padding:0 4px"
             onmouseover="this.style.color='#EF4444'" onmouseout="this.style.color='#ddd'">🗑</button>
@@ -403,7 +576,7 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
       </div>
       <div id="rkPeriodos" style="display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px"></div>
       <div id="rkPodio" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
-      <div style="font-size:11px;color:#999;margin-top:8px">Toca a un jugador para ver cómo se forma su índice · toca el título de una columna para ordenar por ella.</div>
+      <div id="rkAyuda" style="font-size:11px;color:#999;margin-top:8px"></div>
     </div>
     <div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:0 0 0 0">
       <div id="eloModalContent" style="flex:1;min-height:0;overflow:hidden"></div>
@@ -583,7 +756,16 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
         <li>Ganadores de semis → <strong>Final</strong> (define 1° y 2°). Perdedores → <strong>partido por el 3er lugar</strong> (define 3° y 4°).</li>
       </ul>
 
-      <h3 style="margin:0 0 8px;font-size:15px">🤝 5 · Parejas (dobles)</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">⚔️ 5 · Eliminatorias (eliminación directa)</h3>
+      <ul style="margin:0 0 16px;padding-left:20px;color:#333">
+        <li>El que pierde queda fuera. Se puede con <strong>cualquier número de jugadores</strong>, desde 2.</li>
+        <li>El cuadro se siembra con el ranking: el <strong>1 y el 2 solo se pueden encontrar en la final</strong>. Si no se llena el cuadro, los mejores sembrados pasan directo la primera ronda.</li>
+        <li>Los que pierden la semifinal juegan por el <strong>3.er lugar</strong>. Del 5.º en adelante cuenta en qué ronda cayó cada quien y, en la misma ronda, quién perdió más cerrado.</li>
+        <li><strong>Handicap (se prende o se apaga):</strong> la app analiza los partidos de los últimos 3 meses de cada pareja, entre ellos y contra los demás, y calcula con cuántos puntos debe empezar el que llega abajo para que el juego quede lo más cerca de 50–50. Máximo 5 puntos; se puede ajustar a mano antes de empezar.</li>
+        <li>La ventaja aplica en <strong>cada juego</strong> del partido. Para el ranking y las estadísticas cuentan los <strong>puntos que de verdad anotó</strong>, sin los regalados, y el ELO se mueve menos.</li>
+      </ul>
+
+      <h3 style="margin:0 0 8px;font-size:15px">🤝 6 · Parejas (dobles)</h3>
       <ul style="margin:0 0 16px;padding-left:20px;color:#333">
         <li>Se arman al terminar individuales, <strong>por ranking</strong>: el 1° con el último, el 2° con el penúltimo, y así — parejas parejas.</li>
         <li>Antes de generar se confirma quién juega (los que se van se desmarcan) y se pueden <strong>editar</strong> mientras no empiece el primer partido.</li>
@@ -591,7 +773,7 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
         <li>Round-robin entre parejas con la <strong>misma puntuación y desempates</strong> que individuales.</li>
       </ul>
 
-      <h3 style="margin:0 0 8px;font-size:15px">⭐ 6 · ELO (nivel de juego)</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">⭐ 7 · ELO (nivel de juego)</h3>
       <ul style="margin:0 0 6px;padding-left:20px;color:#333">
         <li>Todos empiezan en <strong>1000</strong>. Se acumula <strong>entre martes y entre ligas</strong>.</li>
         <li>Ganar a alguien con <strong>más ELO que tú</strong> te da más puntos; perder contra alguien con menos, te quita más.</li>
@@ -599,10 +781,17 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
         <li>El ELO sirve para sembrar grupos y es la base del ranking; <strong>el campeón de la sesión lo define la tabla</strong>, no el ELO.</li>
       </ul>
 
-      <h3 style="margin:0 0 8px;font-size:15px">🏆 7 · Ranking integral</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">🏁 8 · La Carrera (ranking por puntos)</h3>
+      <ul style="margin:0 0 16px;padding-left:20px;color:#333">
+        <li><strong>Venir vale 50 puntos</strong>, y esos no se le quitan a nadie.</li>
+        <li>Por lugar en singles: <strong>100 · 90 · 80 · 50 · 40 · 30 · 20 · 10 · 5 · 5</strong>.</li>
+        <li>Los <strong>3 primeros defienden</strong> su lugar la siguiente noche. Si faltan, pierden los puntos de ese lugar.</li>
+      </ul>
+
+      <h3 style="margin:0 0 8px;font-size:15px">🏆 9 · Índice integral</h3>
       <ul style="margin:0 0 10px;padding-left:20px;color:#333">
         <li>El mejor jugador no es solo el que más gana: el <strong>Índice (0 a 100)</strong> junta <strong>nivel de juego, asistencia, constancia, avance y rivales vencidos</strong>.</li>
-        <li>Arriba, en la barra, el botón <strong>🏆 Ranking</strong> abre la tabla completa con todas las estadísticas.</li>
+        <li>Arriba, en la barra, el botón <strong>🏆 Ranking</strong> abre las dos tablas: <strong>La Carrera</strong> y el <strong>Índice integral</strong>.</li>
         <li>Se puede descargar como imagen para el grupo.</li>
       </ul>
       <div style="background:#f5f5f5;border-radius:8px;padding:10px 14px;margin-bottom:6px;font-size:13px">
@@ -626,6 +815,27 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
       <p style="font-size:12px;color:#999;margin:4px 0 0">Todo lo que se toma en cuenta, transparente y a la mano.</p>
     </div>
     <div style="overflow-y:auto;padding:18px 24px;flex:1;font-size:14px;line-height:1.55">
+
+      <h3 style="margin:0 0 8px;font-size:15px">🏁 La Carrera: los puntos de la temporada</h3>
+      <ul style="margin:0 0 10px;padding-left:20px;color:#333">
+        <li><strong>Asistencia: 50 puntos</strong> por noche. No se le quitan a nadie.</li>
+        <li><strong>Por lugar en singles:</strong> 1.º 100 · 2.º 90 · 3.º 80 · 4.º 50 · 5.º 40 · 6.º 30 · 7.º 20 · 8.º 10 · 9.º 5 · 10.º 5. Del 11 en adelante, solo la asistencia.</li>
+      </ul>
+      <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:13px">
+        <strong>🛡 Los 3 primeros defienden su lugar la siguiente noche:</strong>
+        <ul style="margin:6px 0 0;padding-left:18px">
+          <li><strong>Queda igual o mejor:</strong> lo defendió y gana los puntos de esa noche completos.</li>
+          <li><strong>Vino, pero quedó más abajo:</strong> −50, y esa noche no suma por lugar. Con sus 50 de asistencia sale a mano, y la siguiente noche juega libre.</li>
+          <li><strong>No vino:</strong> pierde todos los puntos que ganó por ese lugar (100, 90 u 80).</li>
+        </ul>
+        Ejemplo: ganas el martes y llevas 100 + 50 = <strong>150</strong>. Si el siguiente no vienes, te quedas en <strong>50</strong>.
+      </div>
+      <ul style="margin:0 0 18px;padding-left:20px;color:#333">
+        <li><strong>Jugador nuevo</strong> a media temporada: arranca con los puntos del último lugar.</li>
+        <li><strong>La temporada es el año.</strong> En enero todos arrancan de cero.</li>
+        <li>Si un día se juegan dos vueltas de singles, se suman y cuentan como una sola noche. Si la noche no se terminó, solo cuenta la asistencia y nadie pierde lo que defendía.</li>
+        <li>Se calcula solo, con los marcadores guardados, en cuanto se cierran los singles.</li>
+      </ul>
 
       <h3 style="margin:0 0 8px;font-size:15px">🧮 1 · El Índice: quién es el jugador más completo</h3>
       <div style="background:#f5f5f5;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:13px;text-align:center;line-height:1.7">
@@ -719,7 +929,7 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
 <!-- Corregir marcador de un partido terminado (también con la liga cerrada) -->
 <div id="modalCorregir" class="modal">
   <div class="modal-box" style="max-width:470px">
-    <h2 style="margin-bottom:4px">✏️ Corregir marcador</h2>
+    <h2 id="corrTitulo" style="margin-bottom:4px">✏️ Corregir marcador</h2>
     <p id="corrLabel" style="font-size:13px;color:#666;margin-bottom:14px"></p>
     <div id="corrBody"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
@@ -791,7 +1001,7 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
 <div id="modalFinIndiv" class="modal">
   <div class="modal-box" style="max-width:1020px;width:94%;max-height:90vh;overflow-y:auto">
     <div style="display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start">
-      <div style="flex:0 0 250px;min-width:230px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:16px">
+      <div style="flex:0 0 310px;min-width:230px;max-width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:16px">
         <h2 id="finIndivTitulo" style="margin:0">🏆 ¡Individual Terminado!</h2>
         <div id="finIndivPodio"></div>
         <p id="finIndivMsg" style="display:none"></p>
@@ -812,6 +1022,7 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
         <div style="display:flex;gap:6px;margin-bottom:10px">
           <button class="btn btn-sm btn-primary" id="finVistaTabla" onclick="setFinVista('tabla')">📊 Tabla en vivo</button>
           <button class="btn btn-sm" id="finVistaCuadro" onclick="setFinVista('cuadro')">🔲 Cuadro</button>
+          <button class="btn btn-sm" id="finVistaCarrera" onclick="setFinVista('carrera')" title="Quién subió y quién bajó con esta noche">🏁 La Carrera</button>
         </div>
         <div id="finIndivTabla" style="max-height:66vh;overflow:auto"></div>
       </div>
@@ -959,8 +1170,11 @@ function _riNormalizar(id, c, st, u) {
     if (!a.length || !b.length) return;
     const g = (Array.isArray(m.ganador) ? m.ganador.join('/') : m.ganador) === a.join('/') ? 1 : 2;
     let p1 = 0, p2 = 0;
-    (m.juegos || []).forEach(x => { p1 += x.pts1 || 0; p2 += x.pts2 || 0; });
-    p.push({ t, a, b, g, p1, p2, n: (m.juegos || []).length, s: m.duracion || 0, wo: m.estado === 'walkover' ? 1 : 0 });
+    const hc = hcDe(m); // con handicap cuentan los puntos que de verdad anotó
+    (m.juegos || []).forEach(x => { p1 += Math.max(0, (x.pts1 || 0) - hc[0]); p2 += Math.max(0, (x.pts2 || 0) - hc[1]); });
+    const e = { t, a, b, g, p1, p2, n: (m.juegos || []).length, s: m.duracion || 0, wo: m.estado === 'walkover' ? 1 : 0 };
+    if (hc[0] || hc[1]) e.hc = 1;
+    p.push(e);
   };
   const indiv = [...(st.rondasIndiv || []).flatMap(r => r.partidos || []), ...(st.partidos || [])];
   indiv.forEach(m => add(m, 'i'));
@@ -975,6 +1189,17 @@ function _riNormalizar(id, c, st, u) {
   });
   const out = { id, c: c || 0, u: u || c || 0, lista: (st.jugadores || []).map(j => j && j.nombre).filter(Boolean), p };
   if (f) out.f = f;
+  // Para La Carrera: ¿ya se cerraron los singles?, quién se retiró y, en los
+  // modos con fase final, los lugares (ahí no salen de la pura tabla)
+  if (indiv.length) {
+    out.cer = indiv.every(m => m && (m.estado === 'jugado' || m.estado === 'walkover')) && !((st.modo === 'grupos' || st.modo === 'elim') && st.fase === 'individuales') ? 1 : 0;
+    const ret = (st.jugadores || []).filter(j => j && j.seFue).map(j => j.nombre);
+    if (ret.length) out.ret = ret;
+    if (out.cer && (st.modo === 'grupos' || st.modo === 'elim')) {
+      out.modo = st.modo;
+      try { out.lug = st.modo === 'elim' ? lugaresElim(st) : _conEstado(st, rankingGeneralGrupos); } catch (err) { console.warn('lugares', err); }
+    }
+  }
   return out;
 }
 // Cuándo cuenta una liga para el ranking: el día que se jugó
@@ -1015,9 +1240,10 @@ function calcularRankingIntegral(ligas, opciones = {}) {
         const a = m.a, b = m.b, ganaA = m.g === 1, esWO = !!m.wo;
         // ELO: promedio de cada lado (en individual es el jugador mismo)
         const prom = x => x.reduce((s, n) => s + de(n).elo, 0) / x.length;
-        const espA = 1 / (1 + Math.pow(10, (prom(b) - prom(a)) / 400));
+        // Con handicap el partido ya venía emparejado: 50–50 y cuenta la mitad
+        const espA = m.hc ? 0.5 : 1 / (1 + Math.pow(10, (prom(b) - prom(a)) / 400));
         let k = m.t === 'i' ? RI.K_IND : RI.K_DOB;
-        if (esWO) k = k / 2;
+        if (esWO || m.hc) k = k / 2;
         else k = k * Math.max(0.8, Math.min(1.3, 0.75 + 0.05 * Math.abs(mp1 - mp2))); // margen de victoria
         const dA = k * ((ganaA ? 1 : 0) - espA);
         a.forEach(n => { de(n).elo += dA; });
@@ -1125,7 +1351,8 @@ function archivarLigas() {
     const prev = arch[l.id];
     if (!n.p.length) return;
     if (prev && (prev.u || 0) > n.u) return; // el archivo trae una versión más nueva
-    if (!prev || (prev.f || 0) !== (n.f || 0) || JSON.stringify(prev.p) !== JSON.stringify(n.p) || JSON.stringify(prev.lista) !== JSON.stringify(n.lista)) {
+    if (!prev || (prev.f || 0) !== (n.f || 0) || JSON.stringify(prev.p) !== JSON.stringify(n.p) || JSON.stringify(prev.lista) !== JSON.stringify(n.lista)
+        || prev.cer !== n.cer || JSON.stringify(prev.lug) !== JSON.stringify(n.lug) || JSON.stringify(prev.ret) !== JSON.stringify(n.ret)) {
       arch[l.id] = n; cambio = true;
     }
   });
@@ -1229,6 +1456,339 @@ function rankingPeriodo() { return _rkPeriodo === 'total' ? rankingIntegral() : 
 function setPeriodoRanking(p) { _rkPeriodo = p; _rkAbierto = null; renderRankingModal(); }
 function filasRanking() { return rankingIntegral().filas; }
 
+// ===================== LA CARRERA XTMO (ranking por puntos) =====================
+// El ranking de la temporada, estilo ATP (idea de Eddy). Solo singles:
+//   · Asistencia: 50 puntos por venir a jugar. Esos no se le quitan a nadie.
+//   · Lugar de la noche: 100 · 90 · 80 · 50 · 40 · 30 · 20 · 10 · 5 · 5.
+//   · Los 3 primeros DEFIENDEN su lugar la siguiente noche:
+//       – queda igual o mejor → lo defendió: gana los puntos de la noche.
+//       – vino y no lo defendió → −50 y esa noche no suma por lugar (con su
+//         asistencia sale a mano) y la siguiente semana queda libre.
+//       – no vino → pierde TODOS los puntos que ganó por ese lugar.
+//   · Jugador nuevo a media temporada: arranca con los puntos del último lugar.
+//   · La temporada es el año: cada enero todos arrancan de cero.
+// Igual que el ranking integral, se recalcula siempre desde los partidos
+// guardados: corregir un marcador corrige La Carrera sola.
+const CR = { PTS: [100, 90, 80, 50, 40, 30, 20, 10, 5, 5], ASIST: 50, FALLO: 50, DEFIENDEN: 3 };
+
+// Corre fn con otro estado de liga puesto (para reutilizar las funciones que leen torneoState)
+function _conEstado(st, fn) {
+  if (st === torneoState) return fn();
+  const antes = torneoState;
+  torneoState = st;
+  try { return fn(); } finally { torneoState = antes; }
+}
+
+// Orden de llegada de una noche a partir de sus ligas de singles ya cerradas.
+// Si hubo eliminatorias, mandan ellas; luego los grupos; luego la tabla (dos
+// vueltas el mismo día se suman, igual que las rondas).
+function _ordenNoche(ligas) {
+  const orden = [];
+  const mete = n => { if (n && n.indexOf('/') < 0 && !orden.includes(n)) orden.push(n); };
+  ligas.filter(l => l.modo === 'elim').forEach(l => (l.lug || []).forEach(mete));
+  ligas.filter(l => l.modo === 'grupos').forEach(l => (l.lug || []).forEach(mete));
+  const simples = ligas.filter(l => l.modo !== 'elim' && l.modo !== 'grupos');
+  const ms = simples.flatMap(l => l.p.filter(m => m.t === 'i')).map(m => ({
+    estado: m.wo ? 'walkover' : 'jugado', jugador1: m.a[0], jugador2: m.b[0], ganador: m.g === 1 ? m.a[0] : m.b[0],
+    juegos: m.wo ? [] : [{ pts1: +m.p1 || 0, pts2: +m.p2 || 0 }]
+  }));
+  const retirados = new Set(simples.flatMap(l => l.ret || []));
+  getStandings(ms, []).forEach(s => { if (!retirados.has(s.nombre)) mete(s.nombre); });
+  return orden;
+}
+
+// ligas en formato compacto → la temporada completa, noche por noche
+function calcularCarrera(ligas, opciones = {}) {
+  const desde = opciones.desde || 0, hoy = opciones.hoy || _riFecha(Date.now());
+  const temporada = String(opciones.temporada || hoy.slice(0, 4));
+  const porNoche = {};
+  ligas.filter(l => l && Array.isArray(l.p) && l.p.length && _riCuando(l) >= desde).forEach(l => {
+    const f = _riFecha(_riCuando(l));
+    if (f.slice(0, 4) === temporada) (porNoche[f] = porNoche[f] || []).push(l);
+  });
+  const J = {};
+  let defienden = {};  // nombre → { lugar, pts }
+  let enCurso = false;
+  const noches = [];
+  Object.keys(porNoche).sort().forEach(fecha => {
+    const ls = porNoche[fecha];
+    const deSingles = l => l.p.some(m => m.t === 'i' && m.a[0].indexOf('/') < 0);
+    const cerradas = ls.filter(l => deSingles(l) && _ligaCerrada(l));
+    if (!cerradas.length && fecha >= hoy) { enCurso = true; return; } // la noche de hoy entra al cerrar los singles
+    const vino = new Set();
+    ls.forEach(l => l.p.forEach(m => { if (!m.wo) [...m.a, ...m.b].forEach(n => { if (n.indexOf('/') < 0) vino.add(n); }); }));
+    if (!vino.size) return;
+    const orden = _ordenNoche(cerradas).filter(n => vino.has(n));
+    const noche = { fecha, completa: orden.length > 0, orden, mov: {} };
+    const presentes = [...orden, ...[...vino].filter(n => !orden.includes(n)).sort()];
+    const enTabla = Object.values(J);
+    const piso = enTabla.length ? Math.max(0, Math.min(...enTabla.map(j => j.total))) : 0; // puntos del último lugar
+    const nuevos = {};
+    presentes.forEach(n => {
+      let j = J[n];
+      const m = { asist: CR.ASIST, lugar: 0, pts: 0, resta: 0, tipo: 'vino', entrada: 0 };
+      if (!j) {
+        j = J[n] = { nombre: n, total: piso, entrada: piso, asist: 0, pAsist: 0, pLugar: 0, perdidos: 0, oro: 0, plata: 0, bronce: 0, defendio: 0 };
+        m.entrada = piso;
+      }
+      const lugar = orden.indexOf(n) + 1, def = noche.completa ? defienden[n] : null;
+      m.lugar = lugar;
+      if (lugar === 1) j.oro++; else if (lugar === 2) j.plata++; else if (lugar === 3) j.bronce++;
+      if (def && (!lugar || lugar > def.lugar)) {
+        m.resta = CR.FALLO; m.tipo = 'fallo'; m.def = def.lugar;
+      } else if (lugar) {
+        m.pts = CR.PTS[lugar - 1] || 0;
+        if (def) { m.tipo = 'defendio'; m.def = def.lugar; j.defendio++; }
+        if (lugar <= CR.DEFIENDEN) nuevos[n] = { lugar, pts: m.pts };
+      }
+      j.asist++; j.pAsist += m.asist; j.pLugar += m.pts; j.perdidos += m.resta;
+      noche.mov[n] = m;
+    });
+    if (noche.completa) {
+      Object.entries(defienden).forEach(([n, d]) => {
+        if (vino.has(n) || !J[n]) return;
+        noche.mov[n] = { asist: 0, lugar: 0, pts: 0, resta: d.pts, tipo: 'falto', def: d.lugar, entrada: 0 };
+        J[n].perdidos += d.pts;
+      });
+      defienden = nuevos;
+    }
+    Object.entries(noche.mov).forEach(([n, m]) => {
+      m.neto = m.asist + m.pts - m.resta;
+      J[n].total = Math.max(0, J[n].total + m.neto);
+      m.total = J[n].total;
+    });
+    _ordenCarrera(J).forEach((j, i) => { if (noche.mov[j.nombre]) noche.mov[j.nombre].pos = i + 1; (j.posiciones = j.posiciones || {})[fecha] = i + 1; });
+    noches.push(noche);
+  });
+  const ultima = noches[noches.length - 1], previa = noches[noches.length - 2];
+  const filas = _ordenCarrera(J).map((j, i) => {
+    const antes = previa && j.posiciones[previa.fecha];
+    return Object.assign(j, {
+      pos: i + 1, nuevo: !!previa && !antes, sube: antes ? antes - (i + 1) : 0,
+      ultimo: ultima ? ultima.mov[j.nombre] || null : null, defiende: defienden[j.nombre] || null
+    });
+  });
+  return {
+    temporada, noches, filas, enCurso,
+    defienden: Object.entries(defienden).map(([nombre, d]) => ({ nombre, lugar: d.lugar, pts: d.pts })).sort((a, b) => a.lugar - b.lugar)
+  };
+}
+function _ordenCarrera(J) {
+  return Object.values(J).sort((a, b) => b.total - a.total || b.asist - a.asist || b.oro - a.oro || b.plata - a.plata || a.nombre.localeCompare(b.nombre, 'es'));
+}
+// Singles cerrados: lo dice la liga; en resúmenes viejos sin esa marca, si se jugaron todos contra todos
+function _ligaCerrada(l) {
+  if (l.cer != null) return !!l.cer;
+  const ind = l.p.filter(m => m.t === 'i'), n = new Set(ind.flatMap(m => [...m.a, ...m.b])).size;
+  return n > 1 && ind.length >= n * (n - 1) / 2;
+}
+
+function temporadasCarrera() {
+  const desde = ligaData.eloResetTs || 0;
+  const t = new Set(_fuentesRanking().filter(l => l.p.length && _riCuando(l) >= desde).map(l => _riFecha(_riCuando(l)).slice(0, 4)));
+  t.add(_riFecha(Date.now()).slice(0, 4));
+  return [...t].sort().reverse();
+}
+// Con la temporada nueva todavía vacía (enero), se enseña la anterior
+function _temporadaPorDefecto() {
+  return temporadasCarrera().find(t => carrera(t).filas.length) || temporadasCarrera()[0];
+}
+function carrera(temporada) {
+  rankingIntegral(); // deja listo (o renueva) el caché
+  const t = String(temporada || _temporadaPorDefecto());
+  const cache = _rankCache.carrera || (_rankCache.carrera = {});
+  if (cache[t]) return cache[t];
+  let r;
+  try { r = calcularCarrera(_fuentesRanking(), { temporada: t, desde: ligaData.eloResetTs || 0 }); }
+  catch (e) { console.warn('carrera', e); r = { temporada: t, noches: [], filas: [], defienden: [], enCurso: false }; }
+  return (cache[t] = r);
+}
+
+// ── Pantalla: pestaña "La Carrera" del ranking ──
+let _rkModo = 'carrera';      // 'carrera' | 'indice'
+let _crTemporada = null, _crMes = null, _crAbierto = null;
+let _crVista = (() => { try { return localStorage.getItem('pptorneo_crVista') === 'simple' ? 'simple' : 'completa'; } catch { return 'completa'; } })();
+function setRkModo(m) { _rkModo = m; renderRankingModal(); }
+function setCrVista(v) { _crVista = v; try { localStorage.setItem('pptorneo_crVista', v); } catch {} renderRankingModal(); }
+function setCrPeriodo(t, mes) { _crTemporada = t; _crMes = mes || null; _crAbierto = null; renderRankingModal(); }
+function detalleCarrera(n) { _crAbierto = _crAbierto === n ? null : n; renderRankingModal(); }
+
+const _ord = n => n + '.º';
+function _fechaCorta(f) { return `${+f.slice(8)} ${MESES_RK[+f.slice(5, 7) - 1].slice(0, 3)}`; }
+function _flechaPos(f) {
+  if (f.nuevo) return '<span class="cr-mov cr-nuevo">NUEVO</span>';
+  if (!f.sube) return '<span class="cr-mov" style="color:#bbb">＝</span>';
+  return f.sube > 0 ? `<span class="cr-mov" style="color:#16A34A">▲ ${f.sube}</span>` : `<span class="cr-mov" style="color:#DC2626">▼ ${-f.sube}</span>`;
+}
+function _netoHtml(v) { return `<span style="color:${v > 0 ? '#16A34A' : v < 0 ? '#DC2626' : '#888'}">${_signo(v)}</span>`; }
+
+// Filas del periodo: la temporada completa, o lo que cada quien ganó en un mes
+function _filasCarrera(c, mes) {
+  if (!mes) return c.filas;
+  const ns = c.noches.filter(n => n.fecha.slice(0, 7) === mes), J = {};
+  ns.forEach(n => Object.entries(n.mov).forEach(([nombre, m]) => {
+    const j = J[nombre] || (J[nombre] = { nombre, total: 0, asist: 0, pAsist: 0, pLugar: 0, perdidos: 0, oro: 0, plata: 0, bronce: 0, defendio: 0, entrada: 0, sube: 0, nuevo: false, sinFlecha: true });
+    j.total += m.neto; j.pAsist += m.asist; j.pLugar += m.pts; j.perdidos += m.resta;
+    if (m.asist) j.asist++;
+    if (m.lugar === 1) j.oro++; else if (m.lugar === 2) j.plata++; else if (m.lugar === 3) j.bronce++;
+    if (m.tipo === 'defendio') j.defendio++;
+  }));
+  const ult = ns[ns.length - 1];
+  return Object.values(J).sort((a, b) => b.total - a.total || b.asist - a.asist || b.oro - a.oro || a.nombre.localeCompare(b.nombre, 'es'))
+    .map((j, i) => Object.assign(j, { pos: i + 1, ultimo: ult ? ult.mov[j.nombre] || null : null, defiende: null }));
+}
+
+function _celdaNoche(m) {
+  if (!m) return '<span style="color:#ddd">·</span>';
+  if (m.tipo === 'falto') return `<span class="cr-cel cr-falto" title="Defendía el ${_ord(m.def)} y no vino: pierde esos ${m.resta} puntos"><b>−${m.resta}</b><small>faltó</small></span>`;
+  if (m.tipo === 'fallo') return `<span class="cr-cel cr-fallo" title="Defendía el ${_ord(m.def)} y quedó ${m.lugar ? _ord(m.lugar) : 'sin lugar'}: −50, más 50 de asistencia"><b>${m.neto}</b><small>🛡✗ ${m.lugar ? _ord(m.lugar) : ''}</small></span>`;
+  const cls = m.lugar === 1 ? 'cr-oro' : m.lugar === 2 ? 'cr-plata' : m.lugar === 3 ? 'cr-bronce' : '';
+  return `<span class="cr-cel ${cls}" title="${m.asist} de asistencia${m.pts ? ` + ${m.pts} por el ${_ord(m.lugar)} lugar` : ''}${m.tipo === 'defendio' ? ` · defendió su ${_ord(m.def)}` : ''}"><b>+${m.neto}</b><small>${m.tipo === 'defendio' ? '🛡 ' : ''}${m.lugar ? _ord(m.lugar) : 'vino'}</small></span>`;
+}
+
+function _detalleCarreraHtml(c, n) {
+  const j = c.filas.find(f => f.nombre === n);
+  if (!j) return '';
+  const explica = m => {
+    if (m.tipo === 'falto') return `No vino y defendía el ${_ord(m.def)}: pierde esos ${m.resta} puntos`;
+    if (m.tipo === 'fallo') return `Vino (+50), defendía el ${_ord(m.def)} y quedó ${m.lugar ? _ord(m.lugar) : 'sin lugar'} (−50): sale a mano. Queda libre la siguiente noche`;
+    let t = 'Vino (+50)';
+    if (m.lugar) t += m.pts ? ` y quedó ${_ord(m.lugar)} (+${m.pts})` : ` y quedó ${_ord(m.lugar)}`;
+    if (m.tipo === 'defendio') t += ` · 🛡 defendió su ${_ord(m.def)}`;
+    return t;
+  };
+  return `<div style="padding:12px 16px;background:#fafafa;border-top:1px dashed #ddd;text-align:left;white-space:normal">
+    <div style="font-size:13px;font-weight:800;margin-bottom:8px">Los ${j.total} puntos de ${n}, noche por noche</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:12px">
+      ${j.entrada ? `<span class="cr-chip">🚪 Entró con ${j.entrada} (los del último lugar)</span>` : ''}
+      <span class="cr-chip">🙋 ${j.pAsist} por asistencia</span><span class="cr-chip">🏅 ${j.pLugar} por lugares</span>
+      <span class="cr-chip" style="${j.perdidos ? 'color:#DC2626' : ''}">💸 ${j.perdidos ? '−' + j.perdidos : 0} perdidos</span>
+      ${j.defiende ? `<span class="cr-chip" style="background:#FEF9C3">🛡 La próxima noche defiende el ${_ord(j.defiende.lugar)}: ${j.defiende.pts} puntos</span>` : '<span class="cr-chip">La próxima noche juega libre</span>'}
+    </div>
+    ${[...c.noches].reverse().filter(x => x.mov[n]).map(x => { const m = x.mov[n]; return `<div style="display:flex;gap:10px;font-size:12px;padding:4px 0;border-top:1px solid #eee;align-items:baseline">
+      <span style="width:56px;color:#888;flex-shrink:0">${_fechaCorta(x.fecha)}</span><strong style="width:46px;text-align:right;flex-shrink:0">${_netoHtml(m.neto)}</strong>
+      <span style="flex:1;color:#444">${m.entrada ? `Primera noche: entró con ${m.entrada}. ` : ''}${explica(m)}</span><span style="color:#999;white-space:nowrap">${m.total} pts · ${_ord(m.pos)}</span></div>`; }).join('')}
+  </div>`;
+}
+
+function _simpleCarreraHtml(filas, { chico = false, limite = 0 } = {}) {
+  const ls = limite ? filas.slice(0, limite) : filas;
+  return `<div class="cr-simple${chico ? ' chico' : ''}">${ls.map(f => `
+    <div class="cr-fila cr-p${f.pos <= 3 ? f.pos : 0}" onclick="${chico ? `abrirRanking(${JSON.stringify(f.nombre).replace(/"/g, '&quot;')})` : `detalleCarrera(${JSON.stringify(f.nombre).replace(/"/g, '&quot;')})`}">
+      <span class="cr-pos">${f.pos <= 3 ? ['🥇', '🥈', '🥉'][f.pos - 1] : f.pos}</span>
+      ${f.sinFlecha ? '' : _flechaPos(f)}
+      ${avatarEl(f.nombre, null, chico ? '' : 'lg')}
+      <span class="cr-nom">${f.nombre}${f.defiende ? ` <span class="cr-esc" title="La próxima noche defiende ${f.defiende.pts} puntos">🛡 ${f.defiende.pts}</span>` : ''}</span>
+      <span class="cr-ult">${f.ultimo ? _netoHtml(f.ultimo.neto) : ''}</span>
+      <span class="cr-pts">${f.total}<small> pts</small></span>
+    </div>`).join('')}</div>`;
+}
+
+function renderCarreraModal() {
+  const temps = temporadasCarrera().filter(t => carrera(t).filas.length);
+  if (!_crTemporada || !temps.includes(_crTemporada)) { _crTemporada = _temporadaPorDefecto(); _crMes = null; }
+  const c = carrera(_crTemporada);
+  const meses = [...new Set(c.noches.map(n => n.fecha.slice(0, 7)))].reverse();
+  if (_crMes && !meses.includes(_crMes)) _crMes = null;
+  const filas = _filasCarrera(c, _crMes);
+  document.getElementById('rkPeriodos').innerHTML = temps.map(t => `<button class="rk-per${_crTemporada === t && !_crMes ? ' on' : ''}" onclick="setCrPeriodo('${t}')">🏁 Temporada ${t}</button>`).join('')
+    + meses.map(m => `<button class="rk-per${_crMes === m ? ' on' : ''}" onclick="setCrPeriodo('${_crTemporada}','${m}')" title="Puntos ganados solo en ese mes">📅 ${_nombreMes(m).replace(/^./, x => x.toUpperCase()).replace(/ \d+$/, '')}</button>`).join('');
+  const cont = document.getElementById('eloModalContent');
+  const nochesVista = _crMes ? c.noches.filter(n => n.fecha.slice(0, 7) === _crMes) : c.noches;
+  const ult = nochesVista[nochesVista.length - 1];
+  document.getElementById('rkResumen').textContent = !filas.length ? ''
+    : _crMes ? `Puntos ganados en ${_nombreMes(_crMes)} · ${nochesVista.length} noches` : `${filas.length} jugadores · ${c.noches.length} noches · al corte del ${_fechaCorta(ult.fecha)}`;
+  document.getElementById('rkPodio').innerHTML = _crMes || !c.defienden.length ? '' : `<div class="cr-defienden"><strong>🛡 La próxima noche defienden</strong>
+    ${c.defienden.map(d => `<span class="cr-def">${avatarEl(d.nombre, null)}<span><b>${d.nombre}</b><small>su ${_ord(d.lugar)} lugar · ${d.pts} pts</small></span></span>`).join('')}
+    <span class="cr-def-nota">Si faltan, los pierden.${c.enCurso ? ' La noche de hoy entra al cerrar los singles.' : ''}</span></div>`;
+  if (!filas.length) { cont.innerHTML = '<p style="color:#666;padding:20px">La temporada arranca con la primera noche que se termine de jugar.</p>'; return; }
+  if (_crVista === 'simple') {
+    cont.innerHTML = `<div style="overflow-y:auto;height:100%;padding:12px 22px">${_crAbierto ? `<div style="border:1px solid #eee;border-radius:10px;overflow:hidden;margin-bottom:12px">${_detalleCarreraHtml(c, _crAbierto)}</div>` : ''}${_simpleCarreraHtml(filas)}</div>`;
+    return;
+  }
+  const noches = [...nochesVista].reverse();
+  const num = (v, color) => v ? `<span style="color:${color}">${v}</span>` : '<span style="color:#ccc">—</span>';
+  cont.innerHTML = `<div class="rk-wrap"><table class="rk-table cr-tabla">
+    <thead>
+      <tr><th class="rk-fija rk-pos"></th><th class="rk-fija rk-jug"></th>
+        <th colspan="${_crMes ? 1 : 2}" style="background:#1c1c1c;border-left:3px solid #555;font-size:10px;color:#FACC15">🏁 LA CARRERA</th>
+        <th colspan="5" style="background:#1c1c1c;border-left:3px solid #555;font-size:10px;color:#9CA3AF">🧮 DE DÓNDE SALEN</th>
+        <th colspan="${noches.length}" style="background:#1c1c1c;border-left:3px solid #555;font-size:10px;color:#9CA3AF">📅 NOCHE POR NOCHE (la más reciente primero)</th></tr>
+      <tr><th class="rk-fija rk-pos">#</th><th class="rk-fija rk-jug" style="text-align:left">Jugador</th>
+        <th style="border-left:3px solid #555;color:#FACC15">Puntos</th>${_crMes ? '' : '<th title="Lugares que subió o bajó con la última noche">Mov.</th>'}
+        <th style="border-left:3px solid #555" title="Noches que ha venido">Vino</th><th title="50 puntos por noche">Asistencia</th><th title="Puntos por el lugar en que quedó">Lugares</th><th title="Puntos perdidos por no defender">Perdidos</th><th title="Noches en 1.º, 2.º y 3.er lugar">🥇 🥈 🥉</th>
+        ${noches.map((n, i) => `<th style="${i ? '' : 'border-left:3px solid #555;color:#FACC15'}" ${n.completa ? '' : 'title="Esa noche no se terminó: solo contó la asistencia"'}>${_fechaCorta(n.fecha)}${n.completa ? '' : '*'}</th>`).join('')}</tr>
+    </thead>
+    <tbody>${filas.map(f => {
+      const tinte = f.pos === 1 ? '#fffbeb' : f.pos === 2 ? '#f6f6f8' : f.pos === 3 ? '#fdf4ec' : '#fff';
+      const nom = JSON.stringify(f.nombre).replace(/"/g, '&quot;');
+      return `<tr style="background:${tinte};cursor:pointer" onclick="detalleCarrera(${nom})" title="Toca para ver de dónde sale cada punto">
+        <td class="rk-fija rk-pos" style="background:${tinte}">${f.pos <= 3 ? ['🥇', '🥈', '🥉'][f.pos - 1] : f.pos}</td>
+        <td class="rk-fija rk-jug" style="background:${tinte}"><div style="display:flex;align-items:center;gap:8px">${avatarEl(f.nombre, null)}<span style="font-weight:800;white-space:nowrap">${f.nombre}</span>${f.defiende ? `<span class="cr-esc" title="La próxima noche defiende ${f.defiende.pts} puntos">🛡 ${f.defiende.pts}</span>` : ''}</div></td>
+        <td style="border-left:3px solid #e2e2e2;background:rgba(250,204,21,.16)"><strong style="font-size:16px">${f.total}</strong></td>${_crMes ? '' : `<td>${_flechaPos(f)}</td>`}
+        <td style="border-left:3px solid #e2e2e2">${f.asist}<span style="color:#aaa"> / ${nochesVista.length}</span></td><td>${f.pAsist}</td><td>${num(f.pLugar, '#000')}</td><td>${num(f.perdidos ? '−' + f.perdidos : 0, '#DC2626')}</td>
+        <td style="color:#666">${f.oro || '·'} ${f.plata || '·'} ${f.bronce || '·'}</td>
+        ${noches.map((n, i) => `<td style="${i ? '' : 'border-left:3px solid #e2e2e2;'}padding:3px 4px">${_celdaNoche(n.mov[f.nombre])}</td>`).join('')}
+      </tr>` + (_crAbierto === f.nombre ? `<tr><td colspan="${(_crMes ? 8 : 9) + noches.length}" style="padding:0"><div style="position:sticky;left:0;max-width:min(1100px,90vw)">${_detalleCarreraHtml(c, f.nombre)}</div></td></tr>` : '');
+    }).join('')}</tbody></table></div>`;
+}
+
+// Imagen de La Carrera para el grupo (versión simple, dos columnas si hay muchos)
+async function descargarCarrera() {
+  const c = carrera(_crTemporada), filas = _filasCarrera(c, _crMes);
+  if (!filas.length) { alert('Todavía no hay noches terminadas en esta temporada.'); return; }
+  const fotos = await _cargarFotos(filas.map(f => f.nombre));
+  const ult = c.noches[c.noches.length - 1];
+  const W = 1200, PAD = 48, HEAD = 190, ROW = 74, PIE = 120;
+  const defs = _crMes ? [] : c.defienden;
+  const H = HEAD + (defs.length ? 74 : 24) + filas.length * ROW + PIE;
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const T = (t, x, y, font, color, al = 'left', max) => { ctx.font = font + ' system-ui, sans-serif'; ctx.fillStyle = color; ctx.textAlign = al; max ? ctx.fillText(t, x, y, max) : ctx.fillText(t, x, y); };
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0A0A0A'; ctx.fillRect(0, 0, W, HEAD); ctx.fillStyle = '#FACC15'; ctx.fillRect(0, HEAD - 5, W, 5);
+  T('🏁 LA CARRERA XTMO', PAD, 84, '900 56px', '#fff');
+  T(_crMes ? `Puntos de ${_nombreMes(_crMes)}` : `Temporada ${c.temporada} · al corte del ${_fechaCorta(ult.fecha)}`, PAD, 136, '26px', '#bbb');
+  let y = HEAD + 24;
+  if (defs.length) { T('🛡 La próxima noche defienden:  ' + defs.map(d => `${d.nombre} ${d.pts}`).join('  ·  '), PAD, y + 24, 'bold 23px', '#92400E', 'left', W - PAD * 2); y += 50; }
+  filas.forEach((f, i) => {
+    ctx.fillStyle = ['#FFFBEB', '#F6F6F8', '#FDF4EC'][i] || (i % 2 ? '#fff' : '#FAFAFA'); ctx.fillRect(PAD, y, W - PAD * 2, ROW - 4);
+    const cy = y + ROW / 2 + 8;
+    T(i < 3 ? ['🥇', '🥈', '🥉'][i] : String(i + 1), PAD + 40, cy, i < 3 ? '36px' : 'bold 28px', '#555', 'center');
+    if (!f.sinFlecha) T(f.nuevo ? 'nuevo' : f.sube > 0 ? '▲ ' + f.sube : f.sube < 0 ? '▼ ' + -f.sube : '＝', PAD + 112, cy, 'bold 20px', f.nuevo ? '#2563EB' : f.sube > 0 ? '#16A34A' : f.sube < 0 ? '#DC2626' : '#bbb', 'center');
+    _avatarCanvas(ctx, fotos[i], f.nombre, PAD + 186, y + ROW / 2 - 2, 27);
+    T(f.nombre, PAD + 230, cy, '800 28px', '#0A0A0A', 'left', 470);
+    if (f.ultimo) T(_signo(f.ultimo.neto), W - PAD - 220, cy, 'bold 24px', f.ultimo.neto > 0 ? '#16A34A' : f.ultimo.neto < 0 ? '#DC2626' : '#888', 'right');
+    T(String(f.total), W - PAD - 24, cy + 2, '900 36px', '#0A0A0A', 'right');
+    y += ROW;
+  });
+  T('Venir = 50 puntos. Lugares: 100 · 90 · 80 · 50 · 40 · 30 · 20 · 10 · 5 · 5.', W / 2, y + 40, '20px', '#666', 'center');
+  T('Los 3 primeros defienden: si faltan, pierden los puntos de su lugar.', W / 2, y + 70, '20px', '#666', 'center');
+  _bajarCanvas(canvas, `LA_CARRERA_XTMO_${(_crMes || c.temporada).replace('-', '_')}`);
+}
+function _cargarFotos(nombres) {
+  return Promise.all(nombres.map(n => new Promise(res => {
+    const src = ((ligaData.jugadores || {})[n] || {}).foto;
+    if (!src) return res(null);
+    const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
+  })));
+}
+function _avatarCanvas(ctx, im, nombre, x, y, r) {
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (im) { ctx.clip(); ctx.drawImage(im, x - r, y - r, r * 2, r * 2); }
+  else {
+    ctx.fillStyle = '#555'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `bold ${Math.round(r)}px system-ui, sans-serif`; ctx.fillText((nombre || '?').charAt(0), x, y + 1);
+  }
+  ctx.restore();
+}
+function _bajarCanvas(canvas, nombre) {
+  const link = document.createElement('a');
+  link.download = `${nombre}_${_riFecha(Date.now()).replace(/-/g, '_')}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
 function _mmss(seg) {
   if (!seg) return '—';
   return `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`;
@@ -1240,63 +1800,23 @@ function _flechaAvance(n) { return n > 5 ? '▲' : n < -5 ? '▼' : '•'; }
 // Botón «🏆 Ranking» de la barra de arriba: es fijo, no hay nada que pintar.
 function renderTopRank() {}
 
-// ── Panel lateral (junto a Tabla en vivo y Cuadro): versión corta ──
+// ── Panel lateral (junto a Tabla en vivo y Cuadro): La Carrera, versión simple ──
 function renderRankingPanel(containerId) {
   const el = document.getElementById(containerId);
   if (!el) return;
-  const filas = filasRanking();
-  const medalla = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1;
-  const tinte = i => i === 0 ? 'background:#fffbeb;font-weight:bold' : i === 1 ? 'background:#f6f6f8' : i === 2 ? 'background:#fdf4ec' : '';
-  let nProv = 0;
+  const c = carrera(), ult = c.noches[c.noches.length - 1];
   el.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;gap:6px;flex-wrap:wrap">
-      <h3 style="margin:0;font-size:15px">🏆 Ranking integral</h3>
+      <h3 style="margin:0;font-size:15px">🏁 La Carrera ${c.temporada}</h3>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="btn btn-sm btn-primary" onclick="abrirRanking()" title="Todas las estadísticas de cada jugador">🔍 Ver completo</button>
-        <button class="btn btn-sm" onclick="openRankingInfoModal()" title="Cómo se forma el ranking: todo lo que se toma en cuenta">ℹ️ ¿Cómo se forma?</button>
+        <button class="btn btn-sm btn-primary" onclick="abrirRanking()" title="Noche por noche, y el índice integral con todas las estadísticas">🔍 Ver completo</button>
+        <button class="btn btn-sm" onclick="openRankingInfoModal()" title="Cómo se ganan y se pierden los puntos">ℹ️ ¿Cómo se forma?</button>
       </div>
     </div>
-    <div style="font-size:11px;color:#999;margin-bottom:8px">Nivel de juego + asistencia + constancia + avance + rivales vencidos. Toca un jugador para ver su historial.</div>
-    <div style="overflow-x:auto">
-    <table style="font-size:11px">
-      <thead><tr>
-        <th>#</th><th>Jugador</th>
-        <th style="border-left:3px solid #555"><span class="elo-tip" style="color:#FACC15" data-tip="Índice integral, de 0 a 100. Es el orden de esta tabla.">Índice</span></th>
-        <th><span class="elo-tip" style="color:#fff" data-tip="Nivel de juego. Sube al vencer rivales mejor rankeados, en individuales y en dobles.">ELO</span></th>
-        <th><span class="elo-tip" style="color:#fff" data-tip="Avance: cuánto ELO ganó o perdió en los últimos ${RI.VENTANA_AVANCE} martes">Avance</span></th>
-        <th style="border-left:3px solid #555"><span class="elo-tip" style="color:#fff" data-tip="Martes a los que ha venido (de los que hay registro)">Asist</span></th>
-        <th><span class="elo-tip" style="color:#fff" data-tip="Partidos jugados">PJ</span></th>
-        <th><span class="elo-tip" style="color:#fff" data-tip="Partidos ganados">PG</span></th>
-        <th><span class="elo-tip" style="color:#fff" data-tip="Porcentaje de partidos ganados">%</span></th>
-      </tr></thead>
-      <tbody>
-        ${filas.map((f, i) => {
-          const sep = f.provisional && !nProv++ ? `<tr><td colspan="9" style="background:#f5f5f5;font-size:10px;color:#888;text-align:center;letter-spacing:.5px">POCOS PARTIDOS TODAVÍA · PROVISIONAL</td></tr>` : '';
-          const pos = f.provisional ? '·' : medalla(i);
-          return sep + `
-          <tr style="${f.provisional ? 'color:#999' : tinte(i)}">
-            <td style="width:24px;text-align:center;font-weight:bold;color:${i === 0 ? '#D4AF37' : i === 1 ? '#A8A9AD' : i === 2 ? '#CD7F32' : '#666'}">${pos}</td>
-            <td onclick="openH2HModal('${f.nombre.replace(/'/g, "\\'")}');" style="cursor:pointer">
-              <div style="display:flex;align-items:center;gap:5px">
-                ${avatarEl(f.nombre, null)}
-                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px">${f.nombre}</span>
-              </div>
-            </td>
-            <td style="text-align:center;border-left:3px solid #e2e2e2;background:rgba(250,204,21,0.12)"><strong>${f.score.toFixed(1)}</strong></td>
-            <td style="text-align:center;color:#666">${f.elo}</td>
-            <td style="text-align:center;color:${_colorAvance(f.avanceElo)};white-space:nowrap">${_flechaAvance(f.avanceElo)} ${_signo(f.avanceElo)}</td>
-            <td style="text-align:center;border-left:3px solid #e2e2e2">${f.asist}</td>
-            <td style="text-align:center;color:#666">${f.pj}</td>
-            <td style="text-align:center">${f.pg}</td>
-            <td style="text-align:center;color:#666">${f.pct}%</td>
-          </tr>`;
-        }).join('')}
-      </tbody>
-    </table>
-    </div>`;
+    <div style="font-size:11px;color:#999;margin-bottom:8px">${ult ? `Al corte del ${_fechaCorta(ult.fecha)}. ` : ''}🛡 = puntos que defiende la próxima noche. Toca a un jugador para ver de dónde salen.</div>
+    ${c.filas.length ? _simpleCarreraHtml(c.filas, { chico: true }) : '<p style="font-size:13px;color:#999">La temporada arranca con la primera noche que se termine.</p>'}`;
 }
 
-// ── Modal del ranking completo: todas las estadísticas ──
 const RK_COLS = [
   { k: 'score',  g: '⭐ ÍNDICE',      t: 'Índice',     tip: 'Índice integral de 0 a 100: nivel 40 % · asistencia 20 % · constancia 15 % · avance 15 % · rivales 10 %', f: r => `<strong style="font-size:15px">${r.score.toFixed(1)}</strong>`, fondo: 'rgba(250,204,21,0.16)' },
   { k: 'elo',    g: '🧮 DE QUÉ SE FORMA', t: 'ELO',  tip: 'Nivel de juego: todos empiezan en 1000. Sube al ganar (más si el rival es mejor), en individuales y en dobles.', f: r => r.elo },
@@ -1324,8 +1844,9 @@ const RK_COLS = [
 ];
 let _rkOrden = { k: 'score', dir: -1 }, _rkAbierto = null;
 
-function abrirRanking() {
+function abrirRanking(nombre) {
   _rkAbierto = null; _rkPeriodo = 'total';
+  _rkModo = 'carrera'; _crTemporada = null; _crMes = null; _crAbierto = typeof nombre === 'string' ? nombre : null;
   renderRankingModal();
   document.getElementById('modalRanking').classList.add('open');
 }
@@ -1366,6 +1887,15 @@ function _detalleRankingHtml(r) {
 }
 
 function renderRankingModal() {
+  const esCarrera = _rkModo === 'carrera';
+  document.getElementById('rkModoCarrera').className = esCarrera ? 'on' : '';
+  document.getElementById('rkModoIndice').className = esCarrera ? '' : 'on';
+  document.getElementById('crVistas').style.display = esCarrera ? 'inline-flex' : 'none';
+  document.getElementById('crVistaC').className = 'rk-per' + (_crVista === 'completa' ? ' on' : '');
+  document.getElementById('crVistaS').className = 'rk-per' + (_crVista === 'simple' ? ' on' : '');
+  document.getElementById('rkAyuda').textContent = esCarrera ? 'Venir vale 50 · los 10 primeros lugares suman · los 3 primeros defienden la siguiente noche. Toca a un jugador para ver sus puntos noche por noche.'
+    : 'Toca a un jugador para ver cómo se forma su índice · toca el título de una columna para ordenar por ella.';
+  if (esCarrera) { renderCarreraModal(); return; }
   const meses = mesesRanking();
   if (_rkPeriodo !== 'total' && !meses.includes(_rkPeriodo)) _rkPeriodo = 'total';
   const hoyMes = _riFecha(Date.now()).slice(0, 7);
@@ -1738,20 +2268,20 @@ function ensurePlayer(nombre) {
   }
 }
 
-function calcEloChange(rWinner, rLoser, k) {
-  const expected = 1 / (1 + Math.pow(10, (rLoser - rWinner) / 400));
+function calcEloChange(rWinner, rLoser, k, parejo) {
+  const expected = parejo ? 0.5 : 1 / (1 + Math.pow(10, (rLoser - rWinner) / 400));
   return {
     winner: Math.round(k * (1 - expected)),
     loser: Math.round(k * (0 - expected))
   };
 }
 
-function updateEloMatch(ganadorNombre, perdedorNombre, k = K_SINGLES) {
+function updateEloMatch(ganadorNombre, perdedorNombre, k = K_SINGLES, parejo = false) {
   ensurePlayer(ganadorNombre);
   ensurePlayer(perdedorNombre);
   const rW = ligaData.jugadores[ganadorNombre].elo;
   const rL = ligaData.jugadores[perdedorNombre].elo;
-  const delta = calcEloChange(rW, rL, k);
+  const delta = calcEloChange(rW, rL, k, parejo);
   ligaData.jugadores[ganadorNombre].elo += delta.winner;
   ligaData.jugadores[perdedorNombre].elo += delta.loser;
   ligaData.jugadores[ganadorNombre].pj++;
@@ -2030,8 +2560,9 @@ function subPt(matchId, player, tipo) {
   const partidos = tipo === 'individuales' ? torneoState.partidos : torneoState.partidosParejas;
   const match = partidos.find(p => p.id === matchId);
   if (!match || match.estado !== 'jugando') return;
-  if (player === 1) match.juegoActual.pts1 = Math.max(0, match.juegoActual.pts1 - 1);
-  else match.juegoActual.pts2 = Math.max(0, match.juegoActual.pts2 - 1);
+  const [min1, min2] = hcDe(match); // nadie baja de donde empezó
+  if (player === 1) match.juegoActual.pts1 = Math.max(min1, match.juegoActual.pts1 - 1);
+  else match.juegoActual.pts2 = Math.max(min2, match.juegoActual.pts2 - 1);
   saveState();
   renderTab(currentTab);
 }
@@ -2094,7 +2625,7 @@ function iniciarPartido(matchId, tipo) {
 
   match.estado = 'jugando';
   match.mesa = mesa;
-  match.juegoActual = { pts1: 0, pts2: 0 };
+  match.juegoActual = _marcadorInicial(match); // con handicap, el marcador ya arranca con la ventaja
   match.juegos = [];
   match.formato = torneoState.formato; // el partido conserva el formato con que empezó
   match.startTime = Date.now();
@@ -2153,6 +2684,8 @@ function confirmarJuego(matchId, tipo) {
   const { pts1, pts2 } = match.juegoActual;
   const winner = gameWinner(pts1, pts2);
   if (!winner) return;
+  const [vent1, vent2] = hcDe(match);
+  if (pts1 < vent1 || pts2 < vent2) { alert(`El marcador incluye la ventaja: ${textoHandicap(match)}. Ninguno puede quedar abajo de donde empezó.`); return; }
 
   match.juegos.push({ pts1, pts2, ganador: winner });
 
@@ -2172,7 +2705,7 @@ function confirmarJuego(matchId, tipo) {
     }
     checkPhaseComplete(partidos, tipo);
   } else {
-    match.juegoActual = { pts1: 0, pts2: 0 };
+    match.juegoActual = _marcadorInicial(match);
   }
 
   saveState();
@@ -2194,7 +2727,7 @@ function _eloAplicar(m, tipo) {
   if (tipo === 'individuales') {
     const g = Array.isArray(win) ? win.join('/') : win;
     const l = Array.isArray(los) ? los.join('/') : los;
-    const delta = updateEloMatch(g, l, K_SINGLES);
+    const delta = tieneHc(m) ? updateEloMatch(g, l, K_SINGLES / 2, true) : updateEloMatch(g, l, K_SINGLES);
     m._elo = { g, l, dw: delta.winner, dl: delta.loser };
   } else {
     const d = Math.round(K_DOUBLES * 0.5);
@@ -2254,11 +2787,13 @@ function abrirCorregirMarcador(matchId, tipo) {
   const partidos = _listaDePartido(matchId, tipo);
   const m = partidos.find(p => p.id === matchId);
   if (!m || m.estado !== 'jugado') return;
-  _corr = { matchId, tipo, fmt: formatoDe(m), juegos: (m.juegos.length ? m.juegos : [{ pts1: 0, pts2: 0 }]).map(g => ({ pts1: g.pts1, pts2: g.pts2 })) };
+  _corr = { matchId, tipo, fmt: formatoDe(m), h: hcDe(m), juegos: (m.juegos.length ? m.juegos : [{ pts1: 0, pts2: 0 }]).map(g => ({ pts1: g.pts1, pts2: g.pts2 })) };
   const n1 = m.pareja1Nombre || getName(m.jugador1);
   const n2 = m.pareja2Nombre || getName(m.jugador2);
   document.getElementById('corrLabel').innerHTML = `Partido #${matchNum(m, partidos)} · ${tipo === 'individuales' ? 'Individual' : 'Dobles'}`
     + (torneoState.fase === 'done' || (tipo === 'individuales' && torneoState.fase !== 'individuales') ? ' · <strong>la tabla y el podio se recalculan</strong>' : '');
+  document.getElementById('corrTitulo').textContent = '✏️ Corregir marcador';
+  document.getElementById('btnGuardarCorr').textContent = '✓ Guardar corrección';
   _renderCorr(n1, n2);
   document.getElementById('modalCorregir').classList.add('open');
   setTimeout(() => { const i = document.querySelector('#corrBody input'); if (i) { i.focus(); i.select(); } }, 60);
@@ -2301,7 +2836,7 @@ function _corrInput(i, lado, v) {
 }
 
 function _corrJuegos(d) {
-  if (d > 0 && _corr.juegos.length < _corr.fmt) _corr.juegos.push({ pts1: 0, pts2: 0 });
+  if (d > 0 && _corr.juegos.length < _corr.fmt) _corr.juegos.push({ pts1: (_corr.h || [0, 0])[0], pts2: (_corr.h || [0, 0])[1] });
   if (d < 0 && _corr.juegos.length > 1) _corr.juegos.pop();
   const [n1, n2] = _corrNombres();
   _renderCorr(n1, n2);
@@ -2315,6 +2850,7 @@ function _evalCorr() {
   for (let i = 0; i < _corr.juegos.length; i++) {
     const g = _corr.juegos[i];
     const w = gameWinner(g.pts1, g.pts2);
+    if (_corr.h && (g.pts1 < _corr.h[0] || g.pts2 < _corr.h[1])) return { ok: false, msg: `El marcador lleva la ventaja incluida: empezaron ${_corr.h[0]}–${_corr.h[1]}.` };
     if (!w) return { ok: false, msg: `${_corr.juegos.length > 1 ? 'Juego ' + (i + 1) + ': ' : ''}a 11 puntos con ventaja de 2 (ej. 11–7, 12–10).` };
     if (w1 >= need || w2 >= need) return { ok: false, msg: `Sobra el juego ${i + 1}: el partido ya estaba decidido. Quítalo.` };
     if (w === 1) w1++; else w2++;
@@ -2345,6 +2881,8 @@ function campeonesActuales() {
   const huboIndiv = (torneoState.partidos || []).some(p => p.estado === 'jugado' || p.estado === 'walkover');
   if (torneoState.modo === 'grupos') {
     campeonIndiv = lugaresFinales()[1] || null;
+  } else if (esElim()) {
+    campeonIndiv = ganadorElim(_rondasElim() - 1, 0);
   } else if (huboIndiv) {
     const st = standingsIndivFinal(); // con varias rondas: la suma de todas
     campeonIndiv = st[0] ? st[0].nombre : null;
@@ -2389,9 +2927,23 @@ function guardarCorreccion() {
   const { matchId, tipo } = _corr;
   const partidos = _listaDePartido(matchId, tipo);
   const m = partidos.find(p => p.id === matchId);
-  if (!m || m.estado !== 'jugado') { closeModal('modalCorregir'); return; }
+  if (!m || m.estado !== (_corr.directo ? 'por_jugar' : 'jugado')) { closeModal('modalCorregir'); return; }
   const r = _evalCorr();
   if (!r.ok) return;
+  if (_corr.directo) { // partido de eliminatorias que se jugó sin cronómetro
+    m.juegos = _corr.juegos.map(g => ({ pts1: g.pts1, pts2: g.pts2, ganador: gameWinner(g.pts1, g.pts2) }));
+    m.formato = _corr.fmt;
+    m.estado = 'jugado';
+    m.ganador = r.lado === 1 ? m.jugador1 : m.jugador2;
+    m.finTs = Date.now();
+    window._justFinishedId = matchId;
+    if (!m.eloActualizado) { _eloAplicar(m, tipo); m.eloActualizado = true; }
+    checkPhaseComplete(partidos, tipo);
+    saveState();
+    closeModal('modalCorregir');
+    renderTab(currentTab);
+    return;
+  }
 
   const nuevos = _corr.juegos.map(g => ({ pts1: g.pts1, pts2: g.pts2, ganador: gameWinner(g.pts1, g.pts2) }));
   const iguales = nuevos.length === m.juegos.length && nuevos.every((g, i) => g.pts1 === m.juegos[i].pts1 && g.pts2 === m.juegos[i].pts2);
@@ -2419,6 +2971,16 @@ function guardarCorreccion() {
     }
   }
 
+  // Eliminatorias: el ganador ya pasó al siguiente cruce
+  let derivadosElim = [];
+  if (tipo === 'individuales' && esElim() && cambiaGanador) {
+    derivadosElim = _hijosElim(m);
+    if (derivadosElim.some(p => p.estado !== 'por_jugar')) {
+      alert('El que ganó este partido ya jugó (o está jugando) su siguiente cruce.\nSolo puedes corregir los puntos sin cambiar al ganador.');
+      return;
+    }
+  }
+
   const antes = campeonesActuales();
   const marcadorAntes = m.juegos.map(g => `${g.pts1}–${g.pts2}`).join(' · ');
 
@@ -2432,6 +2994,10 @@ function guardarCorreccion() {
     if (!m.etapa) torneoState.partidos = torneoState.partidos.filter(p => !p.etapa);
     else torneoState.partidos = torneoState.partidos.filter(p => p.etapa !== 'final' && p.etapa !== 'tercer');
     progresarGrupos();
+  }
+  if (derivadosElim.length) { // nadie lo ha jugado: el cruce se vuelve a armar con el ganador correcto
+    torneoState.partidos = torneoState.partidos.filter(p => !derivadosElim.includes(p));
+    progresarElim();
   }
 
   actualizarSesionRegistrada(antes);
@@ -2475,11 +3041,12 @@ function mostrarShowCorreccion(tipo, antes, ahora, marcadorAntes, marcadorAhora,
 }
 
 function resetJuego(matchId, tipo) {
-  if (!confirm('¿Resetear el marcador de este juego a 0 – 0?')) return;
   const partidos = tipo === 'individuales' ? torneoState.partidos : torneoState.partidosParejas;
   const match = partidos.find(p => p.id === matchId);
   if (!match) return;
-  match.juegoActual = { pts1: 0, pts2: 0 };
+  const ini = _marcadorInicial(match);
+  if (!confirm(`¿Resetear el marcador de este juego a ${ini.pts1} – ${ini.pts2}?`)) return;
+  match.juegoActual = ini;
   saveState();
   renderTab(currentTab);
 }
@@ -2621,6 +3188,13 @@ function deshacerWalkover(matchId, tipo) {
     }
   }
 
+  if (tipo === 'individuales' && esElim()) {
+    const hijos = _hijosElim(match);
+    if (hijos.some(p => p.estado !== 'por_jugar')) { alert('El siguiente cruce ya empezó; no se puede deshacer este W.O.'); return; }
+    if (hijos.length && !confirm('Deshacer este W.O. quita el siguiente cruce (se vuelve a armar cuando haya ganador). ¿Continuar?')) return;
+    torneoState.partidos = torneoState.partidos.filter(p => !hijos.includes(p));
+  }
+
   // Revertir ELO con los deltas guardados (rachas no se recalculan)
   if (match.eloActualizado && match._woElo) {
     const { g, l, dw, dl } = match._woElo;
@@ -2662,6 +3236,7 @@ function checkPhaseComplete(partidos, tipo) {
     progresarGrupos();
     return;
   }
+  if (tipo === 'individuales' && esElim()) { progresarElim(); return; }
   const active = partidos.filter(p => p.estado !== 'jugado' && p.estado !== 'walkover');
   // Solo cierra la fase que está en curso: nunca regresa una liga que ya va
   // en dobles (o terminada) a "individuales terminados".
@@ -2726,6 +3301,13 @@ function renderFinIndivTabla() {
   const bC = document.getElementById('finVistaCuadro');
   if (bT) bT.className = 'btn btn-sm' + (_finVista === 'tabla' ? ' btn-primary' : '');
   if (bC) bC.className = 'btn btn-sm' + (_finVista === 'cuadro' ? ' btn-primary' : '');
+  const bR = document.getElementById('finVistaCarrera');
+  if (bR) bR.className = 'btn btn-sm' + (_finVista === 'carrera' ? ' btn-primary' : '');
+  if (_finVista === 'carrera') { // quién subió y quién bajó con esta noche
+    cont.innerHTML = `<div style="font-size:12px;color:#888;margin-bottom:8px">Así queda la temporada con los resultados de hoy. El número de en medio es lo que ganó o perdió cada quien.</div>${_simpleCarreraHtml(carrera(_riFecha(Date.now()).slice(0, 4)).filas, { chico: true })}`;
+    return;
+  }
+  if (esElim()) { cont.innerHTML = _finVista === 'cuadro' ? cuadroElimHtml() : lugaresElimHtml(); return; }
 
   if (torneoState.modo === 'grupos') {
     cont.innerHTML = `
@@ -2776,7 +3358,7 @@ function standingsIndivFinal() {
   return getStandings(partidosIndivTodos(), jugadoresIndivActivos());
 }
 function puedeOtraRonda() {
-  return torneoState.modo !== 'grupos' && torneoState.fase === 'individuales_done'
+  return torneoState.modo !== 'grupos' && !esElim() && torneoState.fase === 'individuales_done'
     && (torneoState.partidos || []).length > 0 && rondaIndivActual() < MAX_RONDAS_INDIV;
 }
 function otraRondaIndividuales() {
@@ -3172,6 +3754,9 @@ function calcularParejasSugeridas(jugadoresActivos, comodinNombre = null) {
     // Ranking combinado (1°-4° de la fase final + resto por puntos de grupo)
     lista = rankingGeneralGrupos().filter(n => jugadoresActivos.includes(n));
     jugadoresActivos.forEach(n => { if (!lista.includes(n)) lista.push(n); });
+  } else if (esElim()) {
+    lista = _ordenCompletoElim().filter(n => jugadoresActivos.includes(n));
+    jugadoresActivos.forEach(n => { if (!lista.includes(n)) lista.push(n); });
   } else if (!(torneoState.partidos || []).some(p => p.estado === 'jugado' || p.estado === 'walkover')) {
     // Directo a dobles (sin individuales jugados): ranking por ELO histórico
     lista = [...jugadoresActivos].sort((a, b) => getElo(b) - getElo(a));
@@ -3355,6 +3940,12 @@ function renderTab(idx) {
     case 3: renderParejas(); break;
     case 4: renderTabla(); break;
   }
+  // La ventana de un partido de eliminatorias sigue el marcador en vivo
+  const mEl = document.getElementById('modalElimPartido');
+  if (mEl && mEl.classList.contains('open')) {
+    const p = (torneoState.partidos || []).find(x => x.id === _elimAbierto);
+    if (idx !== 2 || !p || _hecho(p)) closeModal('modalElimPartido'); else renderPartidoElim();
+  }
   try { renderTopRank(); } catch (e) { console.warn('renderTopRank', e); }
 }
 
@@ -3453,7 +4044,8 @@ function togglePresente(idx) {
 
 // Jugador con nombre protegido: NO se puede editar su nombre ni renombrar a
 // nadie más con este nombre. Todos los demás jugadores siguen siendo editables.
-const JUGADOR_BLOQUEADO = 'DON RICARDO';
+const JUGADOR_BLOQUEADO = 'ING. RICARDO';
+const NOMBRES_VIEJOS_BLOQUEADO = ['RICARDO', 'DON RICARDO']; // así se llamaba antes (se migran solos)
 
 function editarNombre(idx) {
   const j = torneoState.jugadores[idx];
@@ -3491,7 +4083,7 @@ function guardarNombre(idx) {
     alert(`El nombre de ${JUGADOR_BLOQUEADO} está bloqueado y no se puede editar.`);
     cancelarNombre(idx); return;
   }
-  if (nuevo === JUGADOR_BLOQUEADO) {
+  if (nuevo === JUGADOR_BLOQUEADO || NOMBRES_VIEJOS_BLOQUEADO.includes(nuevo)) {
     alert(`"${JUGADOR_BLOQUEADO}" es un nombre reservado. Elige otro.`);
     return;
   }
@@ -3540,6 +4132,8 @@ function _renombrarEnArchivo(e, viejo, nuevo) {
   const ren = arr => (arr || []).map(n => { if (n === viejo) { cambio = true; return nuevo; } return n; });
   e.lista = [...new Set(ren(e.lista))];
   (e.p || []).forEach(m => { m.a = ren(m.a); m.b = ren(m.b); });
+  if (e.lug) e.lug = ren(e.lug);
+  if (e.ret) e.ret = ren(e.ret);
   return cambio;
 }
 // Renombra a un jugador en TODO: la base, el historial de sesiones, todas las
@@ -4397,11 +4991,11 @@ function renderEstimador() {
 }
 
 // ===================== FIXTURE ANIMATION =====================
-function showFixtureAnimation(nJugadores, callback) {
-  const totalPartidos = Math.floor(nJugadores * (nJugadores - 1) / 2);
+function showFixtureAnimation(nJugadores, callback, opciones = {}) {
+  const totalPartidos = opciones.partidos || Math.floor(nJugadores * (nJugadores - 1) / 2);
   const steps = [
     { icon: '👥', text: 'Agregando jugadores',  detail: `${nJugadores} confirmados` },
-    { icon: '🎲', text: 'Sorteando orden',       detail: 'randomizando matchups...' },
+    { icon: '🎲', text: 'Sorteando orden',       detail: opciones.orden || 'randomizando matchups...' },
     { icon: '🏓', text: 'Haciendo matchs',       detail: `${totalPartidos} partidos generados` },
     { icon: '🔍', text: 'Revisando fixture',     detail: 'sin conflictos detectados' },
     { icon: '✅', text: 'Auditando',             detail: 'todo en orden' },
@@ -4420,7 +5014,7 @@ function showFixtureAnimation(nJugadores, callback) {
 
   overlay.innerHTML = `
     <div style="color:#fff;font-size:36px;font-weight:900;letter-spacing:-1px;margin-bottom:8px">🏓 PING PONG XTMO</div>
-    <div style="color:#666;font-size:14px;margin-bottom:48px;letter-spacing:2px;text-transform:uppercase">Generando fixture</div>
+    <div style="color:#666;font-size:14px;margin-bottom:48px;letter-spacing:2px;text-transform:uppercase">${opciones.titulo || 'Generando fixture'}</div>
     <div id="animSteps" style="width:340px"></div>
     <div style="margin-top:36px;width:340px;height:3px;background:#222;border-radius:2px;overflow:hidden">
       <div id="animBar" style="height:100%;background:#FACC15;width:0%;transition:width .4s ease"></div>
@@ -4496,6 +5090,7 @@ function volverAConfig() {
   torneoState.partidosParejas = [];
   torneoState.parejas = [];
   torneoState.modo = 'simple';
+  delete torneoState.elim;
   torneoState.sinDobles = false;
   torneoState.sesionRegistrada = false;
   torneoState.jugadores.forEach(j => { delete j.grupo; });
@@ -4530,6 +5125,7 @@ function generarFixture() {
     torneoState.rondaIndiv = 1;
     _vistaRonda = 'actual';
     torneoState.modo = 'simple';
+    delete torneoState.elim;
     torneoState.sinDobles = false;
     torneoState.sesionRegistrada = false;
     torneoState.fase = 'individuales';
@@ -4550,7 +5146,7 @@ function cargarDemo() {
   if (torneoState.fase !== 'config' || _hayPartidos) { alert('La liga ya empezó: la demo solo se carga en una liga nueva, antes de generar el fixture.'); return; }
   if (torneoState.jugadores.length && !confirm('Cargar la demo reemplaza la lista de jugadores de esta liga por 10 de ejemplo. ¿Continuar?')) return;
   torneoState.jugadores = [
-    'EDDY','DON RICARDO','JOSE ANGEL','GERARDO HZD','FER SADA',
+    'EDDY','ING. RICARDO','JOSE ANGEL','GERARDO HZD','FER SADA',
     'CHUY','CHALO','JEAN POUL','ALEXX','DANIEL'
   ].map(n => ({ nombre: n, foto: null, seFue: false, presente: true }));
   torneoState.mesas = 3;
@@ -4642,6 +5238,7 @@ function generarGruposFixture(g1, g2) {
   });
 
   torneoState.modo = 'grupos';
+  delete torneoState.elim;
   torneoState.partidos = todos;
   torneoState.partidosParejas = [];
   torneoState.parejas = [];
@@ -4789,6 +5386,651 @@ function _btnTerminarSinDobles() {
           title="Cierra la liga con el campeón individual y la guarda en el historial">✅ Terminar la liga aquí</button>`;
 }
 
+// ===================== ELIMINATORIAS (eliminación directa) =====================
+// Cuadro tipo tenis para cualquier número de jugadores (2 en adelante). Se
+// siembra con el ranking: el 1 y el 2 solo se pueden topar en la final, el 1–4
+// en semifinales… Si faltan jugadores para llenar el cuadro, los mejores
+// sembrados pasan directo la primera ronda.
+//   torneoState.modo = 'elim'
+//   torneoState.elim = { tam, siembra: [nombres, del 1 al n], handicap, orden }
+// Un partido se crea SOLO cuando ya se saben sus dos jugadores
+// (etapa 'r0','r1'…, llave = su lugar en la ronda; y etapa 'tercer').
+function esElim(st = torneoState) { return st.modo === 'elim' && !!st.elim; }
+function _rondasElim(st = torneoState) { return Math.round(Math.log2(st.elim.tam)); }
+
+// Orden de los sembrados en el cuadro: [1,8,4,5 | 3,6,7,2]. El 1 arriba, el 2 abajo.
+function ordenSiembra(tam) {
+  let o = [1];
+  while (o.length < tam) { const s = o.length * 2 + 1; o = o.flatMap(x => [x, s - x]); }
+  const mitad = tam / 2;
+  return tam < 4 ? o : [...o.slice(0, mitad), ...o.slice(mitad).reverse()];
+}
+function _tamCuadro(n) { let t = 2; while (t < n) t *= 2; return t; }
+const _hecho = p => !!p && (p.estado === 'jugado' || p.estado === 'walkover');
+
+function partidoElim(r, i, st = torneoState) { return (st.partidos || []).find(p => p.etapa === 'r' + r && p.llave === i) || null; }
+function _tercerElim(st = torneoState) { return (st.partidos || []).find(p => p.etapa === 'tercer') || null; }
+// Los dos lugares de un cruce: { nombre, seed } | { bye } | { de: 'r-i' } (todavía por definirse)
+function ladosElim(r, i, st = torneoState) {
+  if (r === 0) {
+    const o = ordenSiembra(st.elim.tam);
+    return [o[2 * i], o[2 * i + 1]].map(s => st.elim.siembra[s - 1] ? { nombre: st.elim.siembra[s - 1] } : { bye: true });
+  }
+  return [0, 1].map(k => {
+    const g = ganadorElim(r - 1, 2 * i + k, st);
+    return g ? { nombre: g } : { pend: true };
+  });
+}
+// Quién sale de ese cruce: el ganador del partido, o el que pasó directo
+function ganadorElim(r, i, st = torneoState) {
+  const m = partidoElim(r, i, st);
+  if (m) return _hecho(m) ? m.ganador : null;
+  if (r > 0) return null;
+  const [a, b] = ladosElim(0, i, st);
+  return a.bye ? b.nombre : b.bye ? a.nombre : null;
+}
+function seedDe(nombre, st = torneoState) { return st.elim ? st.elim.siembra.indexOf(nombre) + 1 : 0; }
+function nombreRondaElim(r, st = torneoState) {
+  const faltan = _rondasElim(st) - r;
+  return faltan === 1 ? 'Final' : faltan === 2 ? 'Semifinal' : faltan === 3 ? 'Cuartos de final' : faltan === 4 ? 'Octavos de final' : faltan === 5 ? 'Dieciseisavos' : `Ronda ${r + 1}`;
+}
+function nombrePartidoElim(m) { return m.etapa === 'tercer' ? 'Partido por el 3.er lugar' : nombreRondaElim(+m.etapa.slice(1)); }
+
+// Orden final: 1.º y 2.º (final), 3.º y 4.º (su partido), y los demás por la
+// ronda en que cayeron; en la misma ronda va primero quien perdió más cerrado.
+function lugaresElim(st = torneoState) {
+  if (!esElim(st)) return [];
+  const R = _rondasElim(st), out = [], mete = n => { if (n && !out.includes(n)) out.push(n); };
+  const perd = m => (m.ganador === m.jugador1 ? m.jugador2 : m.jugador1);
+  const final = partidoElim(R - 1, 0, st), ter = _tercerElim(st);
+  if (_hecho(final)) { mete(final.ganador); mete(perd(final)); }
+  if (_hecho(ter)) { mete(ter.ganador); mete(perd(ter)); }
+  for (let r = R - 2; r >= 0; r--) {
+    if (r === R - 2 && st.elim.siembra.length >= 4 && !_hecho(ter)) continue; // su lugar sale del partido por el 3.º
+    (st.partidos || []).filter(p => p.etapa === 'r' + r && _hecho(p)).map(p => {
+      const l = p.ganador === p.jugador1 ? 2 : 1;
+      const dif = p.estado === 'walkover' ? -999 : p.juegos.reduce((s, g) => s + (l === 1 ? g.pts1 - g.pts2 : g.pts2 - g.pts1), 0) / (p.juegos.length || 1);
+      return { n: perd(p), dif };
+    }).sort((a, b) => b.dif - a.dif || seedDe(a.n, st) - seedDe(b.n, st)).forEach(x => mete(x.n));
+  }
+  return out;
+}
+// Para armar parejas y exportar: todos, también los que siguen vivos (por siembra)
+function _ordenCompletoElim(st = torneoState) {
+  const l = lugaresElim(st), vivos = st.elim.siembra.filter(n => !l.includes(n));
+  return [...vivos, ...l];
+}
+
+// Partidos que dependen del resultado de este
+function _hijosElim(m) {
+  if (m.etapa === 'tercer') return [];
+  const r = +m.etapa.slice(1), hijos = [partidoElim(r + 1, m.llave >> 1)];
+  if (r === _rondasElim() - 2) hijos.push(_tercerElim());
+  return hijos.filter(Boolean);
+}
+
+function _nuevoPartidoElim(etapa, llave, j1, j2) {
+  return {
+    id: `el_${etapa}_${llave}`, ronda: etapa === 'tercer' ? 99 : +etapa.slice(1) + 1, jugador1: j1, jugador2: j2, estado: 'por_jugar',
+    juegos: [], juegoActual: { pts1: 0, pts2: 0 }, mesa: null, ganador: null,
+    duracion: 0, eloActualizado: false, tipo: 'individuales', etapa, llave, grupo: null
+  };
+}
+
+// Avanza el cuadro: crea los cruces que ya tienen a sus dos jugadores, les
+// calcula el handicap (si está prendido) y cierra el torneo al terminar.
+function progresarElim(opciones = {}) {
+  if (!esElim()) return;
+  const R = _rondasElim(), nuevos = [];
+  let niveles = null;
+  const crear = (etapa, llave, j1, j2) => {
+    const m = _nuevoPartidoElim(etapa, llave, j1, j2);
+    if (esRetirado(j1) || esRetirado(j2)) { // se fue antes de jugar este cruce
+      const fuera = esRetirado(j1) ? 1 : 2;
+      m.estado = 'walkover'; m.ganador = fuera === 1 ? j2 : j1; m.motivoWO = 'Se retiró del torneo'; m.finTs = Date.now(); m.eloActualizado = true;
+    } else if (torneoState.elim.handicap) {
+      niveles = niveles || nivelesHandicap();
+      m.hc = calcularHandicap(j1, j2, niveles);
+    }
+    torneoState.partidos.push(m);
+    nuevos.push(m);
+  };
+  for (let r = 0; r < R; r++) {
+    for (let i = 0; i < torneoState.elim.tam / Math.pow(2, r + 1); i++) {
+      if (partidoElim(r, i)) continue;
+      const [a, b] = ladosElim(r, i);
+      if (a.nombre && b.nombre) crear('r' + r, i, a.nombre, b.nombre);
+    }
+    if (r === R - 2 && !_tercerElim()) { // ya hay dos perdedores de semifinal → 3.er lugar
+      const s = [partidoElim(r, 0), partidoElim(r, 1)];
+      if (s.every(_hecho)) crear('tercer', 0, perdedorDe(s[0]), perdedorDe(s[1]));
+    }
+  }
+  const porJugar = nuevos.filter(m => m.estado === 'por_jugar');
+  if (porJugar.length) setTimeout(() => _anunciarCruces(porJugar.map(m => m.id), !!opciones.inicio), opciones.inicio ? 250 : 450);
+  const final = partidoElim(R - 1, 0), ter = _tercerElim();
+  if (_hecho(final) && (torneoState.elim.siembra.length < 4 || _hecho(ter)) && torneoState.fase === 'individuales') cerrarElim();
+}
+
+function cerrarElim() {
+  torneoState.fase = 'individuales_done';
+  document.getElementById('tab3').disabled = false;
+  updateFooterBtns();
+  saveState();
+  const liga = ligasContainer.activeId;
+  setTimeout(() => {
+    if (ligasContainer.activeId !== liga || !esElim()) return;
+    closeModal('modalElimPartido');
+    const l = lugaresElim();
+    document.getElementById('finIndivMsg').textContent = l[0] ? `Campeón de las eliminatorias: ${l[0]}` : '¡Eliminatorias terminadas!';
+    document.getElementById('finIndivPodio').innerHTML = podioHtml(podioIndividuales());
+    prepararModalFinIndiv();
+    renderFinIndivTabla();
+    document.getElementById('modalFinIndiv').classList.add('open');
+  }, 350);
+}
+
+// ── Handicap (como en el golf, pero para ping pong) ──
+// Para cada cruce se calcula con cuántos puntos tiene que empezar el que llega
+// abajo para que el juego quede lo más cerca posible de 50–50:
+//  1. La muestra: los singles de los últimos 3 meses (a quien jugó poco se le
+//     completan sus últimos 15 partidos, aunque sean más viejos).
+//  2. El nivel de cada quien se mide PUNTO POR PUNTO, contra todos sus rivales
+//     (no es lo mismo perder 11–9 con el campeón que con el último) y pesan
+//     más los partidos recientes.
+//  3. Se ajusta con sus últimos 15 partidos entre ellos (de cualquier fecha).
+//  4. Con eso se sabe cuántos de cada 100 puntos gana cada quien y se busca la
+//     ventaja que empareja el juego a 11. Tope: 5 puntos.
+// Probado con los 700+ partidos del club: con esta ventaja, el que recibe
+// hubiera ganado cerca de la mitad de las veces.
+const HC = { DIAS: 90, MINIMO: 15, ENTRE_ELLOS: 15, TOPE: 5, TOPE_MANUAL: 8, PESO_NIVEL: 60, MIN_PARTIDOS: 4 };
+
+// Probabilidad de ganar un juego a 11 (ventaja de 2) si gana cada punto con
+// probabilidad q y el marcador arranca h1–h2
+function probJuego(q, h1 = 0, h2 = 0) {
+  const d = q * q / (q * q + (1 - q) * (1 - q)), memo = {};
+  const f = (i, j) => {
+    if (i >= 10 && j >= 10) return i === j ? d : i > j ? q + (1 - q) * d : q * d;
+    if (i >= 11) return 1;
+    if (j >= 11) return 0;
+    const k = i * 20 + j;
+    return memo[k] != null ? memo[k] : (memo[k] = q * f(i + 1, j) + (1 - q) * f(i, j + 1));
+  };
+  return f(h1, h2);
+}
+
+function nivelesHandicap(ahora = Date.now(), ligas = null) {
+  const ms = [];
+  (ligas || _fuentesRanking()).forEach(l => {
+    const t = _riCuando(l);
+    (l.p || []).forEach(m => {
+      if (!m || m.t !== 'i' || m.wo || !m.a || !m.b) return;
+      const a = m.a[0], b = m.b[0], n = m.n || 1, p1 = Math.max(0, +m.p1 || 0), p2 = Math.max(0, +m.p2 || 0);
+      if (!a || !b || a.includes('/') || b.includes('/') || p1 + p2 === 0 || Math.max(p1, p2) / n > 30) return; // marcadores imposibles (99–0) fuera
+      ms.push({ t, a, b, p1, p2, n });
+    });
+  });
+  ms.sort((x, y) => x.t - y.t);
+  const desde = ahora - HC.DIAS * 864e5, cuenta = {}, dentro = new Set();
+  for (let i = ms.length - 1; i >= 0; i--) {
+    const m = ms[i], poco = n => (cuenta[n] || 0) < HC.MINIMO;
+    if (m.t >= desde || poco(m.a) || poco(m.b)) { dentro.add(m); cuenta[m.a] = (cuenta[m.a] || 0) + 1; cuenta[m.b] = (cuenta[m.b] || 0) + 1; }
+  }
+  const muestra = ms.filter(m => dentro.has(m));
+  // Nivel por puntos: el que mejor explica TODOS los marcadores a la vez
+  const r = {}, j = {};
+  muestra.forEach(m => [[m.a, m.p1, m.p2, m.b], [m.b, m.p2, m.p1, m.a]].forEach(([n, pf, pc, riv]) => {
+    r[n] = 0;
+    const x = j[n] || (j[n] = { pj: 0, juegos: 0, pf: 0, pc: 0, l: [] });
+    x.pj++; x.juegos += m.n; x.pf += pf; x.pc += pc;
+    x.l.push({ riv, pf, n: pf + pc, w: 0.55 * Math.exp(-Math.max(0, ahora - m.t) / (45 * 864e5)) });
+  }));
+  const nombres = Object.keys(r);
+  for (let it = 0; it < 60; it++) nombres.forEach(n => {
+    let g = -1.5 * r[n], h = 1.5;
+    j[n].l.forEach(x => { const p = 1 / (1 + Math.exp(r[x.riv] - r[n])); g += x.w * (x.pf - x.n * p); h += x.w * x.n * p * (1 - p); });
+    r[n] += g / h;
+  });
+  return { r, j, todos: ms };
+}
+
+function calcularHandicap(a, b, niveles) {
+  const N = niveles || nivelesHandicap();
+  const ja = N.j[a], jb = N.j[b];
+  const entre = N.todos.filter(m => (m.a === a && m.b === b) || (m.a === b && m.b === a)).slice(-HC.ENTRE_ELLOS);
+  let x = 0, tot = 0, juegos = 0, ga = 0;
+  entre.forEach(m => { const pa = m.a === a ? m.p1 : m.p2, pb = m.a === a ? m.p2 : m.p1; x += pa; tot += pa + pb; juegos += m.n; if (pa > pb) ga++; });
+  const pr = v => Math.round(v * 10) / 10;
+  const det = {
+    n: entre.length, pa: juegos ? pr(x / juegos) : 0, pb: juegos ? pr((tot - x) / juegos) : 0, ga, gb: entre.length - ga,
+    na: ja ? ja.pj : 0, nb: jb ? jb.pj : 0, la: ja ? pr(ja.pf / ja.juegos) : 0, lb: jb ? pr(jb.pf / jb.juegos) : 0
+  };
+  if (det.na < HC.MIN_PARTIDOS || det.nb < HC.MIN_PARTIDOS) return Object.assign({ h1: 0, h2: 0, sinDatos: true }, det);
+  const base = 1 / (1 + Math.exp(N.r[b] - N.r[a]));
+  const q = Math.max(0.2, Math.min(0.8, (x + HC.PESO_NIVEL * base) / (tot + HC.PESO_NIVEL)));
+  const debil = q <= 0.5 ? 1 : 2, qd = Math.min(q, 1 - q);
+  let h = 0, mejor = 9;
+  for (let k = 0; k <= HC.TOPE; k++) { const e = Math.abs(probJuego(qd, k, 0) - 0.5); if (e < mejor - 1e-9) { mejor = e; h = k; } }
+  const h1 = debil === 1 ? h : 0, h2 = debil === 2 ? h : 0;
+  return Object.assign({ h1, h2, q: Math.round(q * 1000) / 1000 }, det);
+}
+// Ventaja con la que empieza cada lado: [h1, h2]
+function hcDe(m) { return m && m.hc ? [m.hc.h1 || 0, m.hc.h2 || 0] : [0, 0]; }
+function _marcadorInicial(m) { const [a, b] = hcDe(m); return { pts1: a, pts2: b }; }
+function tieneHc(m) { const [a, b] = hcDe(m); return a + b > 0; }
+function _pronostico(m) {
+  if (!m.hc || m.hc.q == null) return null;
+  return { sin: Math.round(probJuego(m.hc.q) * 100), con: Math.round(probJuego(m.hc.q, m.hc.h1, m.hc.h2) * 100) };
+}
+function textoHandicap(m) {
+  const [a, b] = hcDe(m);
+  return a ? `${m.jugador1} empieza en ${a}` : b ? `${m.jugador2} empieza en ${b}` : 'Parejos: empiezan 0 – 0';
+}
+function ajustarHandicap(id, d) {
+  const m = torneoState.partidos.find(p => p.id === id);
+  if (!m || m.estado !== 'por_jugar' || !torneoState.elim.handicap) return;
+  if (!m.hc) m.hc = calcularHandicap(m.jugador1, m.jugador2);
+  const s = Math.max(-HC.TOPE_MANUAL, Math.min(HC.TOPE_MANUAL, (m.hc.h1 || 0) - (m.hc.h2 || 0) + d));
+  m.hc.h1 = Math.max(0, s); m.hc.h2 = Math.max(0, -s); m.hc.manual = true;
+  saveState();
+  renderTab(currentTab);
+}
+// Prender o apagar a medio torneo: solo cambia los partidos que no han empezado
+function toggleHandicapElim() {
+  if (!esElim() || torneoState.fase !== 'individuales') return;
+  torneoState.elim.handicap = !torneoState.elim.handicap;
+  const ps = torneoState.partidos.filter(p => p.estado === 'por_jugar');
+  if (torneoState.elim.handicap) {
+    const N = nivelesHandicap();
+    ps.forEach(p => { p.hc = calcularHandicap(p.jugador1, p.jugador2, N); });
+  } else ps.forEach(p => { delete p.hc; });
+  saveState();
+  renderTab(currentTab);
+  if (torneoState.elim.handicap && ps.length) mostrarHandicapShow(ps.map(p => p.id));
+  else aviso('Handicap apagado: los partidos que faltan empiezan 0 – 0');
+}
+
+// ── El show: "generando handicap… analizando…" y se revela ──
+// El handicap YA está calculado y guardado: esto es puro espectáculo. Si se
+// recarga la página o se le pica para saltarlo, no se pierde nada.
+let _hcCola = [], _hcTimers = [];
+function _anunciarCruces(ids, inicio) {
+  if (!esElim()) return;
+  const ps = ids.map(id => torneoState.partidos.find(p => p.id === id)).filter(p => p && p.estado === 'por_jugar');
+  if (!ps.length) return;
+  if (torneoState.elim.handicap) { mostrarHandicapShow(ps.map(p => p.id)); return; }
+  if (!inicio) ps.forEach(p => aviso(`⚔️ ${nombrePartidoElim(p)}: ${p.jugador1} vs ${p.jugador2}`));
+}
+function mostrarHandicapShow(ids) {
+  if (document.getElementById('hcShow')) { _hcCola.push(ids); return; }
+  const ps = ids.map(id => (torneoState.partidos || []).find(p => p.id === id)).filter(p => p && p.hc);
+  if (!ps.length) return;
+  const el = document.createElement('div');
+  el.id = 'hcShow';
+  el.innerHTML = ps.length === 1 ? _hcShowUno(ps[0]) : _hcShowVarios(ps);
+  document.body.appendChild(el);
+  const en = (ms, fn) => _hcTimers.push(setTimeout(() => { if (el.isConnected) fn(); }, ms));
+  const rueda = (nodo, fin, dur) => { // los números giran y caen en el bueno
+    const t0 = Date.now(), iv = setInterval(() => {
+      if (!el.isConnected || Date.now() - t0 > dur) { clearInterval(iv); nodo.textContent = fin; nodo.classList.add('cayo'); return; }
+      nodo.textContent = Math.floor(Math.random() * 6);
+    }, 70);
+    _hcTimers.push(iv);
+  };
+  if (ps.length === 1) {
+    const pasos = [...el.querySelectorAll('.hc-paso')];
+    pasos.forEach((p, i) => { en(300 + i * 950, () => p.classList.add('on')); en(300 + i * 950 + 750, () => p.classList.add('ok')); });
+    const t = 300 + pasos.length * 950 + 150;
+    en(t, () => { el.querySelector('.hc-tit').textContent = 'HANDICAP DEL MATCH'; el.classList.add('revela'); el.querySelectorAll('.hc-num').forEach(n => rueda(n, n.dataset.v, 1100)); });
+    en(t + 1250, () => { el.classList.add('listo'); _destelloHc(el); });
+  } else {
+    const filas = [...el.querySelectorAll('.hc-fila')], paso = Math.max(260, Math.min(650, 5200 / filas.length));
+    filas.forEach((f, i) => {
+      en(700 + i * paso, () => { f.classList.add('analiza'); f.querySelectorAll('.hc-num').forEach(n => rueda(n, n.dataset.v, 650)); });
+      en(700 + i * paso + 720, () => f.classList.add('listo'));
+    });
+    en(700 + filas.length * paso + 800, () => { el.querySelector('.hc-tit').textContent = 'HANDICAPS LISTOS'; el.classList.add('listo'); _destelloHc(el); });
+  }
+}
+function _destelloHc(el) { const d = document.createElement('div'); d.className = 'hc-destello'; el.appendChild(d); }
+// Primer toque: se adelanta al resultado. Segundo toque (o el botón): se cierra.
+function cerrarHandicapShow(forzar) {
+  const el = document.getElementById('hcShow');
+  if (!el) return;
+  if (!forzar && !el.classList.contains('listo')) {
+    _hcTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); _hcTimers = [];
+    el.querySelectorAll('.hc-num').forEach(n => { n.textContent = n.dataset.v; n.classList.add('cayo'); });
+    el.querySelectorAll('.hc-paso').forEach(p => p.classList.add('on', 'ok'));
+    el.querySelectorAll('.hc-fila').forEach(p => p.classList.add('analiza', 'listo'));
+    el.querySelector('.hc-tit').textContent = el.querySelector('.hc-fila') ? 'HANDICAPS LISTOS' : 'HANDICAP DEL MATCH';
+    el.classList.add('revela', 'listo');
+    return;
+  }
+  _hcTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); _hcTimers = [];
+  el.remove();
+  if (_hcCola.length) mostrarHandicapShow(_hcCola.shift());
+}
+function _lineasHandicap(m) {
+  const h = m.hc, l = [];
+  l.push(h.n ? `Entre ellos: ${h.n} partido${h.n > 1 ? 's' : ''} (${h.ga}–${h.gb}) · promedio ${h.pa} – ${h.pb} puntos` : 'Nunca se han enfrentado: se comparan contra los mismos rivales');
+  l.push(`Partidos recientes: ${m.jugador1} ${h.na} (${h.la} puntos por juego) · ${m.jugador2} ${h.nb} (${h.lb})`);
+  const p = _pronostico(m);
+  if (h.sinDatos) l.push('Todavía no hay suficientes partidos para darle ventaja a alguien');
+  else if (p) l.push(tieneHc(m) ? `Sin ventaja sería ${p.sin} – ${100 - p.sin} % · con ventaja queda ${p.con} – ${100 - p.con} %` : `Están muy parejos: ${p.sin} – ${100 - p.sin} %`);
+  return l;
+}
+function _hcShowUno(m) {
+  const lado = (n, h) => `<div class="hc-lado${h ? ' gana' : ''}"><div class="hc-foto">${avatarEl(n, null, 'lg')}</div><div class="hc-nom">${n}</div><div class="hc-empieza">empieza en</div><div class="hc-num" data-v="${h}">0</div></div>`;
+  const [a, b] = hcDe(m);
+  return `<div class="hc-caja" onclick="cerrarHandicapShow()">
+    <div class="hc-ronda">${nombrePartidoElim(m)}</div><div class="hc-tit">GENERANDO HANDICAP DEL MATCH</div>
+    <div class="hc-vs">${lado(m.jugador1, a)}<div class="hc-x">VS</div>${lado(m.jugador2, b)}</div>
+    <div class="hc-pasos">${_lineasHandicap(m).map((t, i) => `<div class="hc-paso"><i></i><span class="a">${['Buscando sus partidos entre ellos…', 'Analizando los últimos 3 meses…', 'Emparejando el juego…'][i]}</span><span class="b">${t}</span></div>`).join('')}</div>
+    <div class="hc-final">${a || b ? `🎯 ${textoHandicap(m).toUpperCase()}` : '🤝 PAREJOS: EMPIEZAN 0 – 0'}</div>
+    <button class="hc-btn" onclick="event.stopPropagation();cerrarHandicapShow(true)">¡A jugar!</button></div>`;
+}
+function _hcShowVarios(ps) {
+  return `<div class="hc-caja ancha" onclick="cerrarHandicapShow()">
+    <div class="hc-ronda">${ps.length} partidos</div><div class="hc-tit">GENERANDO HANDICAPS…</div>
+    <div class="hc-lista${ps.length > 5 ? ' dos' : ''}">${ps.map(m => { const [a, b] = hcDe(m); return `<div class="hc-fila">
+      <span class="hc-j${a ? ' gana' : ''}"><span>${m.jugador1}</span>${avatarEl(m.jugador1, null)}</span><span class="hc-num" data-v="${a}">·</span><span class="hc-g">–</span><span class="hc-num" data-v="${b}">·</span><span class="hc-j d${b ? ' gana' : ''}">${avatarEl(m.jugador2, null)}<span>${m.jugador2}</span></span></div>`; }).join('')}</div>
+    <div class="hc-final">Así arranca cada marcador</div>
+    <button class="hc-btn" onclick="event.stopPropagation();cerrarHandicapShow(true)">¡A jugar!</button></div>`;
+}
+
+// ── Preparar las eliminatorias (botón en la pestaña Jugadores) ──
+let _elimPrep = { orden: 'carrera', lista: [], handicap: true };
+function _ordenarSiembra(nombres, por) {
+  if (por === 'sorteo') return [...nombres].sort(() => Math.random() - 0.5);
+  const idx = {};
+  if (por === 'carrera') carrera().filas.forEach((f, i) => { idx[f.nombre] = i; });
+  return [...nombres].sort((a, b) => (idx[a] != null ? idx[a] : 999) - (idx[b] != null ? idx[b] : 999) || getElo(b) - getElo(a) || a.localeCompare(b, 'es'));
+}
+function abrirEliminatorias() {
+  const activos = torneoState.jugadores.filter(j => j.presente === true).map(j => j.nombre);
+  if (activos.length < 2) { alert('Palomea al menos a 2 jugadores para armar las eliminatorias.'); return; }
+  if (!_okRehacerFixture()) return;
+  _elimPrep.lista = _ordenarSiembra(activos, _elimPrep.orden);
+  renderPrepElim();
+  document.getElementById('modalElimPrep').classList.add('open');
+}
+function setOrdenElim(o) { _elimPrep.orden = o; _elimPrep.lista = _ordenarSiembra(_elimPrep.lista, o); renderPrepElim(); }
+function moverSiembra(i, d) {
+  const l = _elimPrep.lista, k = i + d;
+  if (k < 0 || k >= l.length) return;
+  [l[i], l[k]] = [l[k], l[i]];
+  renderPrepElim();
+}
+function setHandicapPrep() { _elimPrep.handicap = !_elimPrep.handicap; renderPrepElim(); }
+function setFormatoElim(f) { setFormato(f); renderPrepElim(); }
+function renderPrepElim() {
+  const l = _elimPrep.lista, n = l.length, tam = _tamCuadro(n), o = ordenSiembra(tam);
+  const total = n - 1 + (n >= 4 ? 1 : 0), byes = tam - n;
+  const min = parseFloat((document.getElementById('minPorJuego') || {}).value) || 7, prom = { 1: 1, 3: 2.25, 5: 3.6 }[torneoState.formato] || 1;
+  let turnos = 0; // rondas una tras otra, con las mesas que hay
+  for (let t = tam, r = 0; t > 1; t /= 2, r++) { const p = r === 0 ? t / 2 - byes : t === 2 && n >= 4 ? 2 : t / 2; turnos += Math.ceil(p / Math.max(1, torneoState.mesas)); }
+  const carr = {}; carrera().filas.forEach(f => { carr[f.nombre] = f; });
+  const tab = (k, t, tip) => `<button class="rk-per${_elimPrep.orden === k ? ' on' : ''}" onclick="setOrdenElim('${k}')" title="${tip}">${t}</button>`;
+  const cruces = []; for (let i = 0; i < tam / 2; i++) cruces.push([o[2 * i], o[2 * i + 1]]);
+  const uno = s => l[s - 1] ? `<span class="pe-j"><b>${s}</b>${l[s - 1]}</span>` : '<span class="pe-j bye">pasa directo</span>';
+  document.getElementById('elimPrepBody').innerHTML = `
+    <div class="pe-cols">
+      <div>
+        <div class="pe-sub">Quién es el mejor sembrado</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${tab('carrera', '🏁 La Carrera', 'Ranking por puntos de la temporada')}${tab('elo', '⭐ Nivel de juego', 'ELO: quién juega mejor, sin contar la asistencia')}${tab('sorteo', '🎲 Sorteo', 'Al azar; pícale otra vez para volver a sortear')}</div>
+        <div class="pe-lista">${l.map((x, i) => `<div class="pe-fila"><span class="pe-num">${i + 1}</span>${avatarEl(x, null)}<span class="pe-nom">${x}</span><span class="pe-dato">${_elimPrep.orden === 'elo' ? 'ELO ' + getElo(x) : carr[x] ? carr[x].total + ' pts' : 'sin puntos'}</span>
+          <button onclick="moverSiembra(${i},-1)" ${i ? '' : 'disabled'} title="Subir">▲</button><button onclick="moverSiembra(${i},1)" ${i < n - 1 ? '' : 'disabled'} title="Bajar">▼</button></div>`).join('')}</div>
+      </div>
+      <div>
+        <div class="pe-sub">Así queda la primera ronda</div>
+        <div class="pe-cruces">${cruces.map((c, i) => `${i === tam / 4 && tam > 2 ? '<div class="pe-mitad">— el otro lado del cuadro —</div>' : ''}<div class="pe-cruce${l[c[0] - 1] && l[c[1] - 1] ? '' : ' con-bye'}">${uno(c[0])}${uno(c[1])}</div>`).join('')}</div>
+        <div class="pe-nota">El <b>1</b> y el <b>2</b> solo se pueden encontrar en la <b>final</b>.${byes ? ` Como son ${n}, ${byes === 1 ? 'el mejor sembrado pasa directo' : `los ${byes} mejores sembrados pasan directo`} la primera ronda.` : ''}</div>
+        <div class="pe-switch" onclick="setHandicapPrep()" role="switch" aria-checked="${_elimPrep.handicap}"><span class="sw${_elimPrep.handicap ? ' on' : ''}"><i></i></span>
+          <span><b>⚖️ Handicap: ${_elimPrep.handicap ? 'SÍ' : 'NO'}</b><small>${_elimPrep.handicap ? 'La app analiza a cada pareja y le da puntos de ventaja al que llega abajo, para que cualquiera pueda ganar.' : 'Todos los partidos empiezan 0 – 0.'}</small></span></div>
+        <div class="pe-sub" style="margin-top:12px">Cada partido</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${[[1, '1 juego a 11'], [3, 'Mejor de 3'], [5, 'Mejor de 5']].map(([f, t]) => `<button class="rk-per${torneoState.formato === f ? ' on' : ''}" onclick="setFormatoElim(${f})">${t}</button>`).join('')}</div>
+      </div>
+    </div>`;
+  document.getElementById('elimPrepResumen').innerHTML = `<b>${n}</b> jugadores · <b>${total}</b> partido${total > 1 ? 's' : ''} · <b>${torneoState.mesas}</b> mesa${torneoState.mesas > 1 ? 's' : ''} · unos <b>${fmtDuracion(Math.max(5, Math.round(turnos * (min * prom + 1))))}</b>`;
+}
+function confirmarEliminatorias() {
+  const l = [..._elimPrep.lista];
+  if (l.length < 2) return;
+  closeModal('modalElimPrep');
+  showFixtureAnimation(l.length, () => generarElimFixture(l, { handicap: _elimPrep.handicap, orden: _elimPrep.orden }),
+    { titulo: 'Armando las eliminatorias', partidos: l.length - 1 + (l.length >= 4 ? 1 : 0), orden: _elimPrep.orden === 'sorteo' ? 'al azar' : 'los mejores, lo más lejos posible' });
+}
+function generarElimFixture(siembra, { handicap = false, orden = 'carrera' } = {}) {
+  Object.values(timers).forEach(t => { if (t.interval) clearInterval(t.interval); });
+  timers = {};
+  torneoState.modo = 'elim';
+  torneoState.elim = { tam: _tamCuadro(siembra.length), siembra: [...siembra], handicap: !!handicap, orden };
+  torneoState.partidos = [];
+  torneoState.partidosParejas = [];
+  torneoState.parejas = [];
+  torneoState.rondasIndiv = [];
+  torneoState.rondaIndiv = 1;
+  torneoState.sinDobles = false;
+  torneoState.sesionRegistrada = false;
+  torneoState.fase = 'individuales';
+  torneoState.jugadores.forEach(j => { j.seFue = false; delete j.grupo; });
+  torneoState.startDate = _riFecha(Date.now());
+  _vistaRonda = 'actual';
+  filtroJugador = null;
+  document.getElementById('tab3').disabled = true;
+  progresarElim({ inicio: true });
+  saveState();
+  updateFooterBtns();
+  switchTab(2);
+  window.scrollTo(0, 0);
+}
+
+// ── El cuadro ──
+function _celdaElim(r, i, opc = {}) {
+  const tercer = opc.tercer, m = tercer ? _tercerElim() : partidoElim(r, i);
+  let lados;
+  if (m) lados = [{ nombre: m.jugador1 }, { nombre: m.jugador2 }];
+  else if (tercer) lados = [0, 1].map(k => { const s = partidoElim(_rondasElim() - 2, k); return _hecho(s) ? { nombre: perdedorDe(s) } : { pend: true }; });
+  else lados = ladosElim(r, i);
+  if (!m && lados.some(l => l.bye)) {
+    const n = (lados.find(l => l.nombre) || {}).nombre;
+    return `<div class="el-bye"><span class="el-seed">${seedDe(n)}</span><span class="el-nom${String(n).length > 10 ? " largo" : ""}">${n}</span><small>pasa directo</small></div>`;
+  }
+  const est = m ? m.estado : 'espera', fin = _hecho(m), vivo = est === 'jugando' || est === 'pausado';
+  const [h1, h2] = hcDe(m), g = fin ? _ladoGanador(m) : 0, fmt = m ? formatoDe(m) : 1;
+  const marcador = k => {
+    if (!m) return '';
+    if (est === 'walkover') return g === k ? 'W.O.' : '';
+    if (fin) return fmt > 1 ? countWins(m.juegos, k) : m.juegos[0]['pts' + k];
+    if (vivo) return (fmt > 1 ? `<small>${countWins(m.juegos, k)}</small> ` : '') + m.juegoActual['pts' + k];
+    return '';
+  };
+  const fila = (l, k) => {
+    const h = k === 1 ? h1 : h2;
+    const cls = fin ? (g === k ? ' gana' : ' pierde') : '';
+    if (!l.nombre) return `<div class="el-j vacio"><span class="el-seed"></span><span class="el-nom">${tercer ? 'pierde semifinal' : 'por definir'}</span></div>`;
+    return `<div class="el-j${cls}"><span class="el-seed">${seedDe(l.nombre)}</span>${avatarEl(l.nombre, null)}<span class="el-nom${String(l.nombre).length > 10 ? " largo" : ""}">${l.nombre}</span>${h ? `<span class="el-hc" title="Empieza en ${h}">+${h}</span>` : ''}<span class="el-pts">${marcador(k)}</span></div>`;
+  };
+  const listo = est === 'por_jugar';
+  const pie = vivo ? `<span class="el-vivo">${est === 'pausado' ? '⏸ pausado' : '● en juego'}${m.mesa ? ' · mesa ' + m.mesa : ''}</span>`
+    : listo ? '<span class="el-listo">Toca para jugar ▶</span>'
+    : fin && est === 'jugado' && fmt > 1 ? `<span class="el-det">${m.juegos.map(x => x.pts1 + '–' + x.pts2).join(' · ')}</span>` : '';
+  return `<div class="el-celda ${est}${opc.final ? ' final' : ''}${window._justFinishedId && m && m.id === window._justFinishedId ? ' recien' : ''}" ${m ? `onclick="abrirPartidoElim('${m.id}')" title="${fin ? 'Ver o corregir el marcador' : 'Abrir el partido'}"` : ''}>
+    ${fila(lados[0], 1)}${fila(lados[1], 2)}${pie}</div>`;
+}
+function cuadroElimHtml() {
+  const R = _rondasElim(), tam = torneoState.elim.tam;
+  const col = (r, desde, hasta, lado) => `<div class="el-col ${lado}"><div class="el-tit">${nombreRondaElim(r)}</div><div class="el-slots">${
+    Array.from({ length: hasta - desde }, (_, k) => {
+      const i = desde + k, listo = !!ganadorElim(r, i);
+      return `<div class="el-slot ${k % 2 ? 'abajo' : 'arriba'}${hasta - desde === 1 ? ' solo' : ''}${r > 0 ? ' recibe' : ''}${listo ? ' ok' : ''}">${_celdaElim(r, i)}</div>`;
+    }).join('')}</div></div>`;
+  let izq = '', der = '';
+  for (let r = 0; r < R - 1; r++) {
+    const n = tam / Math.pow(2, r + 1);
+    izq += col(r, 0, n / 2, 'izq');
+    der = col(r, n / 2, n, 'der') + der;
+  }
+  const campeon = ganadorElim(R - 1, 0);
+  const hayTercero = torneoState.elim.siembra.length >= 4;
+  return `<div class="el-scroll"><div class="el-cuadro${R >= 5 ? ' enorme' : R >= 4 ? ' grande' : ''}" style="--cols:${(R - 1) * 2 + 1}">
+    ${izq}
+    <div class="el-col centro"><div class="el-tit" style="color:#B45309">🏆 Final</div><div class="el-slots">
+      <div class="el-campeon${campeon ? ' ya' : ''}">${campeon ? `${avatarEl(campeon, null, 'lg')}<b>${campeon}</b><span>CAMPEÓN</span>` : '<span class="copa">🏆</span>'}</div>
+      <div class="el-slot${R > 1 ? ' recibe doble' : ''}">${_celdaElim(R - 1, 0, { final: true })}</div>
+      ${hayTercero ? `<div class="el-tercero"><div class="el-tit">🥉 3.er lugar</div>${_celdaElim(0, 0, { tercer: true })}</div>` : ''}
+    </div></div>
+    ${der}</div></div>`;
+}
+function renderElim() {
+  const c = document.getElementById('individualesContent');
+  if (!c) return;
+  const ps = torneoState.partidos, enJuego = torneoState.fase === 'individuales';
+  const vivos = ps.filter(p => p.estado === 'jugando' || p.estado === 'pausado'), listos = ps.filter(p => p.estado === 'por_jugar');
+  const n = torneoState.elim.siembra.length, total = n - 1 + (n >= 4 ? 1 : 0), hechos = ps.filter(_hecho).length;
+  let banner = '';
+  if (!enJuego) {
+    banner = `<div class="champion-banner">${podioHtml(podioIndividuales(), true)}
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        ${_puedeGenerarParejas() ? `<button onclick="mostrarPreParejas()" style="padding:9px 18px;border:2px solid #fff;border-radius:6px;background:#fff;color:#000;cursor:pointer;font-size:14px;font-weight:700">🎉 GENERAR PAREJAS</button>` : ''}
+        <button onclick="descargarElim()" style="padding:9px 18px;border:2px solid #fff;border-radius:6px;background:transparent;color:#fff;cursor:pointer;font-size:14px;font-weight:700">📥 Descargar cuadro</button>
+        <button onclick="abrirRanking()" style="padding:9px 18px;border:2px solid #fff;border-radius:6px;background:transparent;color:#fff;cursor:pointer;font-size:14px;font-weight:700">🏁 Ver La Carrera</button>
+        ${_btnTerminarSinDobles()}${widgetGanadorHtml(true)}</div></div>`;
+  }
+  const chip = m => `<button class="el-chip ${m.estado}" onclick="abrirPartidoElim('${m.id}')">${m.mesa && m.estado !== 'por_jugar' ? `<b>Mesa ${m.mesa}</b>` : '<b>▶</b>'} ${m.jugador1} ${m.estado === 'por_jugar' ? 'vs' : `${m.juegoActual.pts1}–${m.juegoActual.pts2}`} ${m.jugador2}</button>`;
+  c.innerHTML = `<div class="el-pagina">${banner}
+    <div class="el-barra"><strong>⚔️ Eliminatorias</strong><span style="color:#777;font-size:13px">${hechos} de ${total} partidos</span>
+      ${enJuego ? `<button class="el-sw" onclick="toggleHandicapElim()" title="Prender o apagar la ventaja en los partidos que faltan"><span class="sw${torneoState.elim.handicap ? ' on' : ''}"><i></i></span> Handicap</button>` : torneoState.elim.handicap ? '<span style="font-size:13px;color:#777">⚖️ con handicap</span>' : ''}
+      <span class="el-chips">${vivos.map(chip).join('')}${enJuego && listos.length ? `<span style="font-size:12px;color:#888">Siguientes:</span>${listos.slice(0, 4).map(chip).join('')}${listos.length > 4 ? `<span style="font-size:12px;color:#888">+${listos.length - 4}</span>` : ''}` : ''}</span>
+      ${enJuego && !ps.some(p => p.estado !== 'por_jugar') ? '<button class="btn btn-sm" onclick="volverAConfig()" title="¿Llegó alguien? Vuelve a la lista y arma el cuadro de nuevo">✏️ Editar jugadores</button>' : ''}</div>
+    ${cuadroElimHtml()}
+    <div class="el-pie">Toca un partido para jugarlo, poner el marcador o corregirlo. El número chiquito es la siembra${torneoState.elim.handicap ? '; el <span class="el-hc">+3</span> es la ventaja con la que empieza' : ''}.</div>
+    ${cumpleStripHtml()}</div>`;
+  window._justFinishedId = null;
+  vivos.forEach(m => { if (m.estado === 'jugando' && !timers[m.id]) startMatchTimer(m.id); });
+}
+
+// ── Ventana de un partido ──
+let _elimAbierto = null;
+function abrirPartidoElim(id) {
+  _elimAbierto = id;
+  renderPartidoElim();
+  document.getElementById('modalElimPartido').classList.add('open');
+}
+function renderPartidoElim() {
+  const cont = document.getElementById('elimPartidoBody'), m = (torneoState.partidos || []).find(p => p.id === _elimAbierto);
+  if (!cont) return;
+  if (!m || !esElim()) { closeModal('modalElimPartido'); return; }
+  const [h1, h2] = hcDe(m), est = m.estado, mesa = getMesaLibre(torneoState.partidos), busy = getJugadoresOcupados(torneoState.partidos);
+  const ocupado = [m.jugador1, m.jugador2].find(j => busy.has(j));
+  const g = _hecho(m) ? _ladoGanador(m) : 0;
+  const lado = (n, h, k) => `<div class="ep-lado${g === k ? ' gana' : g ? ' pierde' : ''}">${avatarEl(n, null, 'lg')}<b>${n}</b><small>sembrado ${seedDe(n)}</small>${h && !g ? `<span class="ep-hc">empieza en <b>${h}</b></span>` : ''}</div>`;
+  let cuerpo = '';
+  if (est === 'por_jugar') {
+    cuerpo = `
+      ${torneoState.elim.handicap && m.hc ? `<div class="ep-caja"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>⚖️ ${textoHandicap(m)}</b>${m.hc.manual ? '<small style="color:#B45309">ajustado a mano</small>' : ''}
+        <span style="margin-left:auto;display:flex;gap:4px;align-items:center"><button class="btn btn-sm" onclick="ajustarHandicap('${m.id}',1)" title="Un punto más para ${m.jugador1}">◀ +1</button><button class="btn btn-sm" onclick="ajustarHandicap('${m.id}',-1)" title="Un punto más para ${m.jugador2}">+1 ▶</button></span></div>
+        <ul>${_lineasHandicap(m).map(t => `<li>${t}</li>`).join('')}</ul></div>` : ''}
+      <button class="ep-jugar" onclick="iniciarPartido('${m.id}','individuales')" ${mesa && !ocupado ? '' : 'disabled'}>${ocupado ? `${ocupado} está jugando` : mesa ? `▶ Empezar en la mesa ${mesa}` : 'No hay mesa libre'}</button>
+      <div style="display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="ponerMarcadorDirecto('${m.id}')">✍️ Ya se jugó: poner el marcador</button>
+        <button class="btn btn-sm" onclick="abrirWOModal('${m.id}','individuales')" style="color:#b45309">⚑ W.O.</button></div>`;
+  } else if (est === 'jugando' || est === 'pausado') {
+    cuerpo = renderPlayingCard(m, 'individuales', '');
+  } else {
+    cuerpo = renderDoneCard(m, 'individuales', '') + (h1 || h2 ? `<div style="font-size:12px;color:#888;text-align:center">El marcador ya incluye la ventaja: ${textoHandicap(m)}.</div>` : '');
+  }
+  cont.innerHTML = `<div style="display:flex;align-items:center;margin-bottom:12px"><h2 style="margin:0;font-size:18px">${nombrePartidoElim(m)}</h2><button onclick="closeModal('modalElimPartido')" class="ep-x" title="Cerrar (el partido sigue)">✕</button></div>
+    ${est === 'jugando' || est === 'pausado' ? '' : `<div class="ep-vs">${lado(m.jugador1, h1, 1)}<span>VS</span>${lado(m.jugador2, h2, 2)}</div>`}${cuerpo}`;
+}
+// Partido que se jugó sin cronómetro: se captura el marcador final y avanza
+function ponerMarcadorDirecto(id) {
+  const m = (torneoState.partidos || []).find(p => p.id === id);
+  if (!m || m.estado !== 'por_jugar') return;
+  const ini = _marcadorInicial(m);
+  _corr = { matchId: id, tipo: 'individuales', directo: true, fmt: torneoState.formato, h: hcDe(m), juegos: [ini] };
+  document.getElementById('corrLabel').innerHTML = `${nombrePartidoElim(m)}${tieneHc(m) ? ` · <strong>${textoHandicap(m)}</strong> (pon el marcador completo, con la ventaja incluida)` : ''}`;
+  document.getElementById('corrTitulo').textContent = '✍️ Poner el marcador';
+  document.getElementById('btnGuardarCorr').textContent = '✓ Guardar';
+  _renderCorr(m.jugador1, m.jugador2);
+  document.getElementById('modalCorregir').classList.add('open');
+  setTimeout(() => { const i = document.querySelector('#corrBody input'); if (i) { i.focus(); i.select(); } }, 60);
+}
+
+// ── Lista de lugares (modal final y pestaña Tabla) ──
+function lugaresElimHtml() {
+  const l = lugaresElim(), med = ['🥇', '🥈', '🥉'];
+  if (!l.length) return '<p style="color:#999;font-size:13px">Los lugares salen conforme se van jugando los partidos.</p>';
+  const n = torneoState.elim.siembra.length, base = n - l.length;
+  return `<div class="cr-simple chico">${l.map((x, i) => { const p = base + i + 1; return `<div class="cr-fila cr-p${p <= 3 ? p : 0}" style="cursor:default"><span class="cr-pos">${med[p - 1] || p}</span>${avatarEl(x, null)}<span class="cr-nom">${x}</span><span class="cr-ult" style="color:#999;font-weight:500">sembrado ${seedDe(x)}</span></div>`; }).join('')}</div>`;
+}
+
+// ── Imagen del cuadro ──
+async function _canvasElim() {
+  const R = _rondasElim(), tam = torneoState.elim.tam, porLado = Math.max(1, tam / 4);
+  const fotos = {}, fs = await _cargarFotos(torneoState.elim.siembra);
+  torneoState.elim.siembra.forEach((n, i) => { fotos[n] = fs[i]; });
+  const CW = 250, GAP = 44, CH = 84, PAD = 50, HEAD = 170, TIT = 46, cols = (R - 1) * 2 + 1;
+  const alto = Math.max(porLado * (CH + 26), 470), W = Math.max(1200, PAD * 2 + cols * CW + (cols - 1) * GAP), H = HEAD + TIT + alto + 90;
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d'), x0 = (W - (cols * CW + (cols - 1) * GAP)) / 2, y0 = HEAD + TIT;
+  const T = (t, x, y, font, color, al = 'left', max) => { ctx.font = font + ' system-ui, sans-serif'; ctx.fillStyle = color; ctx.textAlign = al; max ? ctx.fillText(t, x, y, max) : ctx.fillText(t, x, y); };
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0A0A0A'; ctx.fillRect(0, 0, W, HEAD - 20); ctx.fillStyle = '#FACC15'; ctx.fillRect(0, HEAD - 24, W, 4);
+  T('⚔️ ELIMINATORIAS', PAD, 74, '900 50px', '#fff');
+  T(`Ping Pong XTMO · ${new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}${torneoState.elim.handicap ? ' · con handicap' : ''}`, PAD, 116, '22px', '#aaa');
+  const campeon = ganadorElim(R - 1, 0);
+  if (campeon) T(`🏆 ${campeon}`, W - PAD, 88, '900 42px', '#FACC15', 'right', W / 2 - 60);
+  const celda = (m, lados, x, y, w = CW) => {
+    const bye = !m && lados.some(l => l.bye);
+    ctx.fillStyle = bye ? '#FAFAFA' : '#fff'; ctx.strokeStyle = bye ? '#ddd' : '#0A0A0A'; ctx.lineWidth = bye ? 1 : 2;
+    ctx.beginPath(); ctx.roundRect(x, y - (bye ? 21 : CH / 2), w, bye ? 42 : CH, 8); ctx.fill(); ctx.stroke();
+    const fila = (n, cy, k) => {
+      const fin = _hecho(m), g = fin ? _ladoGanador(m) : 0, col = !n ? '#bbb' : g && g !== k ? '#999' : '#0A0A0A';
+      if (!n) { T('por definir', x + 14, cy + 6, '16px', '#bbb'); return; }
+      T(String(seedDe(n)), x + 18, cy + 5, 'bold 14px', '#B45309', 'center');
+      _avatarCanvas(ctx, fotos[n], n, x + 46, cy, 14);
+      const h = m ? hcDe(m)[k - 1] : 0;
+      T(n + (h ? `  +${h}` : ''), x + 68, cy + 6, `${g === k ? '900' : '600'} 18px`, col, 'left', w - 122);
+      if (bye) T('directo', x + w - 10, cy + 5, '13px', '#999', 'right');
+      else if (m && m.estado === 'walkover') { if (g === k) T('W.O.', x + w - 12, cy + 6, 'bold 15px', '#B45309', 'right'); }
+      else if (fin) T(String(formatoDe(m) > 1 ? countWins(m.juegos, k) : m.juegos[0]['pts' + k]), x + w - 12, cy + 7, '900 22px', g === k ? '#16A34A' : '#999', 'right');
+    };
+    if (bye) { fila((lados.find(l => l.nombre) || {}).nombre, y, 1); return; }
+    ctx.strokeStyle = '#eee'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 8, y); ctx.lineTo(x + w - 8, y); ctx.stroke();
+    fila(m ? m.jugador1 : lados[0].nombre, y - CH / 4, 1); fila(m ? m.jugador2 : lados[1].nombre, y + CH / 4, 2);
+  };
+  const linea = (x1, y1, x2, y2) => { const mx = (x1 + x2) / 2; ctx.strokeStyle = '#999'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(mx, y1); ctx.lineTo(mx, y2); ctx.lineTo(x2, y2); ctx.stroke(); };
+  const cxFinal = x0 + (R - 1) * (CW + GAP), yMed = y0 + alto / 2;
+  for (let r = 0; r < R - 1; r++) {
+    const n = tam / Math.pow(2, r + 2);
+    [0, 1].forEach(l => {
+      const x = l ? x0 + (cols - 1 - r) * (CW + GAP) : x0 + r * (CW + GAP);
+      T(nombreRondaElim(r), x + CW / 2, HEAD + 22, 'bold 17px', '#777', 'center');
+      for (let k = 0; k < n; k++) {
+        const y = y0 + alto * (k + 0.5) / n, sig = r === R - 2 ? yMed : y0 + alto * ((k >> 1) + 0.5) / (n / 2);
+        l ? linea(x, y, x - GAP, sig) : linea(x + CW, y, x + CW + GAP, sig);
+        const i = l * n + k;
+        celda(partidoElim(r, i), ladosElim(r, i), x, y);
+      }
+    });
+  }
+  T('Final', cxFinal + CW / 2, HEAD + 22, 'bold 17px', '#B45309', 'center');
+  celda(partidoElim(R - 1, 0), ladosElim(R - 1, 0), cxFinal, yMed);
+  const ter = _tercerElim();
+  if (ter) { T('🥉 3.er lugar', cxFinal + CW / 2, yMed + 122, 'bold 17px', '#777', 'center'); celda(ter, [], cxFinal, yMed + 178); }
+  T('Generado con Ping Pong XTMO App', W / 2, H - 28, '16px', '#aaa', 'center');
+  return canvas;
+}
+async function descargarElim() { _bajarCanvas(await _canvasElim(), 'ELIMINATORIAS_XTMO'); }
+async function imprimirElim() {
+  const win = window.open('', '_blank'); // se abre antes de esperar: si no, el navegador la bloquea
+  if (!win) { alert('Habilita ventanas emergentes para generar el PDF.'); return; }
+  const url = (await _canvasElim()).toDataURL('image/png');
+  win.document.write('<!DOCTYPE html><html><head><title>Ping Pong XTMO - ELIMINATORIAS</title><style>*{margin:0}img{width:100%;display:block}@media print{@page{margin:.3cm;size:A4 landscape}}</style></head><body><img src="' + url + '" onload="setTimeout(()=>print(),200)"></bo' + 'dy></html>');
+  win.document.close();
+}
+
 // ===================== TAB 2: INDIVIDUALES =====================
 function renderIndividualesGrupos() {
   const container = document.getElementById('individualesContent');
@@ -4884,6 +6126,7 @@ function renderPlayoffs(containerId) {
 
 function renderIndividuales() {
   if (torneoState.modo === 'grupos' && torneoState.fase !== 'config') { renderIndividualesGrupos(); return; }
+  if (esElim() && torneoState.fase !== 'config') { renderElim(); return; }
   const container = document.getElementById('individualesContent');
   if (!container) return;
 
@@ -5246,6 +6489,7 @@ function renderPlayingCard(m, tipo, num) {
           ${avatarEl(n2, p2.foto)}
         </div>
       </div>
+      ${tieneHc(m) ? `<div style="text-align:center;margin:-2px 0 8px"><span class="el-hc" style="padding:2px 12px;line-height:18px">⚖️ ${textoHandicap(m)}</span></div>` : ''}
 
       <!-- BOTONES + MARCADOR (compacto: caben 4 tarjetas en cuadrícula) -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;${isPaused ? 'opacity:.45;pointer-events:none' : ''}">
@@ -5596,6 +6840,9 @@ function renderTabla() {
     renderFullMatrix('mtxG1', g1, jugadoresDeGrupo(1), 'individuales', 'GRUPO 1');
     renderFullMatrix('mtxG2', g2, jugadoresDeGrupo(2), 'individuales', 'GRUPO 2');
     renderTimeStats('timeStatsIndiv', torneoState.partidos, torneoState.jugadores.filter(j => (j.grupo===1||j.grupo===2) && !j.seFue).map(j => j.nombre));
+  } else if (hasIndiv && esElim()) {
+    document.getElementById('tablaIndiv').innerHTML = `${cuadroElimHtml()}<h3 style="margin:20px 0 8px">Lugares</h3>${lugaresElimHtml()}`;
+    renderTimeStats('timeStatsIndiv', torneoState.partidos, torneoState.elim.siembra);
   } else if (hasIndiv && hayRondasIndiv()) {
     // Varias rondas: marcador final sumado + el cuadro de cada ronda
     const jugadores = torneoState.jugadores.filter(j => j.presente === true && !j.seFue).map(j => j.nombre);
@@ -5847,6 +7094,13 @@ function renderTimeStats(containerId, partidos, jugadoresList) {
 }
 
 function copiarTabla() {
+  if (esElim()) {
+    const l = lugaresElim(), base = torneoState.elim.siembra.length - l.length;
+    const txt = '⚔️ Eliminatorias XTMO\n' + l.map((n, i) => `${base + i + 1}. ${n}`).join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => alert('Tabla copiada al portapapeles'), () => prompt('Copia la tabla:', txt));
+    else prompt('Copia la tabla:', txt);
+    return;
+  }
   const standings = getStandings(partidosIndivTodos(), jugadoresIndivActivos().map(j => j.nombre));
   const text = standings.map((s, i) => `${i+1}. ${s.nombre} — ${s.pg}PG ${s.pp}PP ${s.pts}pts ELO:${getElo(s.nombre)}`).join('\n');
   const listo = () => alert('Tabla copiada al portapapeles');
@@ -5863,6 +7117,7 @@ function exportarCanvas(tipo) {
     ? (torneoState.partidos || []).length > 0
     : (torneoState.partidosParejas || []).length > 0;
   if (!hayPartidos) { alert('No hay partidos de ' + tipo + ' en esta liga.'); return; }
+  if (tipo === 'individuales' && esElim()) { descargarElim(); return; }
   const canvas = generarCanvasExport(tipo);
   const tituloSeccion = tipo === 'individuales' ? 'INDIVIDUALES' : 'PAREJAS';
   const date = (() => { const n = new Date(); return _riFecha(n.getTime()).replace(/-/g,'_') + '_' + String(n.getHours()).padStart(2,'0') + String(n.getMinutes()).padStart(2,'0'); })();
@@ -5873,6 +7128,7 @@ function exportarCanvas(tipo) {
 }
 
 function exportarPDF(tipo) {
+  if (tipo === 'individuales' && esElim()) { imprimirElim(); return; }
   const canvas = generarCanvasExport(tipo);
   const tituloSeccion = tipo === 'individuales' ? 'INDIVIDUALES' : 'PAREJAS';
   const dataURL = canvas.toDataURL('image/png');
@@ -6109,6 +7365,8 @@ function exportarCuadroReg(containerId) {
 function descargarCuadroTipo(tipo) {
   if (tipo === 'parejas') {
     descargarCuadro(torneoState.partidosParejas, (torneoState.parejas || []).map(p => p.nombre), 'parejas', 'PAREJAS');
+  } else if (esElim()) {
+    descargarElim();
   } else if (torneoState.modo === 'grupos') {
     descargarCuadro(torneoState.partidos.filter(p => p.grupo === 1), jugadoresDeGrupo(1), 'individuales', 'GRUPO 1');
     descargarCuadro(torneoState.partidos.filter(p => p.grupo === 2), jugadoresDeGrupo(2), 'individuales', 'GRUPO 2');
@@ -6826,6 +8084,7 @@ function podioIndividuales() {
     const lug = lugaresFinales();
     return [1, 2, 3].filter(k => lug[k]).map(k => ({ nombre: lug[k], sub: '' }));
   }
+  if (esElim()) return lugaresElim().slice(0, 3).map(n => ({ nombre: n, sub: `sembrado ${seedDe(n)}` }));
   const st = standingsIndivFinal(); // con varias rondas: marcador final sumado
   return st.slice(0, 3).map(s => ({ nombre: s.nombre, sub: hayRondasIndiv() ? `${s.pts} pts · ${(torneoState.rondasIndiv || []).length + 1} rondas` : `${s.pg} victorias` }));
 }
@@ -7101,7 +8360,7 @@ function cargarJugadoresHistorico() {
   if (conocidos.length > 0) return conocidos;
 
   // No history — use hardcoded defaults (also unchecked)
-  return ['EDDY','DON RICARDO','JOSE ANGEL','GERARDO HZD','FER SADA',
+  return ['EDDY','ING. RICARDO','JOSE ANGEL','GERARDO HZD','FER SADA',
     'CHUY','CHALO','JEAN POUL','ALEXX','DANIEL','JUGADOR 11','JUGADOR 12'
   ].map(n => ({ nombre: n, foto: null, seFue: false, presente: false }));
 }
@@ -7120,6 +8379,7 @@ function _renombrarEnState(st, viejo, nuevo) {
     if (p.jugador2 === viejo) p.jugador2 = nuevo;
     if (p.ganador === viejo) p.ganador = nuevo;
   });
+  if (st.elim && st.elim.siembra) st.elim.siembra = st.elim.siembra.map(n => n === viejo ? nuevo : n);
   (st.parejas || []).forEach(pa => {
     pa.jugadores = (pa.jugadores || []).map(n => n === viejo ? nuevo : n);
     if (pa.nombre) pa.nombre = _renEnPareja(pa.nombre, viejo, nuevo);
@@ -7134,34 +8394,41 @@ function _renombrarEnState(st, viejo, nuevo) {
   });
 }
 
-// Migración única e idempotente: RICARDO → DON RICARDO en la base ELO, el
-// historial de sesiones y todas las ligas. Si ambos nombres existen en la
-// base, conserva el registro con más partidos jugados.
-function _migrarDonRicardo() {
-  const V = 'RICARDO', N = JUGADOR_BLOQUEADO; // 'DON RICARDO'
-  const base = ligaData.jugadores || {};
-  const statesConViejo = (ligasContainer.ligas || []).some(l => {
-    const st = l.id === ligasContainer.activeId ? torneoState : l.state;
-    return st && (st.jugadores || []).some(j => j.nombre === V);
+// RICARDO / DON RICARDO → ING. RICARDO (así dice su camisa). Corre al abrir la
+// app y después de cada bajada de la nube, en todos lados: base, historial,
+// ligas y archivo del ranking. Es siempre el mismo cambio en todas las compus,
+// así que NO sella las ligas como recién editadas: una compu con una copia
+// vieja no le gana a la nube solo por haber cambiado el nombre.
+const TS_ING_RICARDO = 1797465600000; // 16-dic-2026
+function _migrarNombreRicardo() {
+  const N = JUGADOR_BLOQUEADO, base = ligaData.jugadores || (ligaData.jugadores = {});
+  let cambioBase = false, cambioLigas = false;
+  NOMBRES_VIEJOS_BLOQUEADO.forEach(V => {
+    if (base[V]) {
+      if (base[N]) { const pj = Math.max(base[N].pj || 0, base[V].pj || 0), pg = Math.max(base[N].pg || 0, base[V].pg || 0); _fundirFicha(base[N], base[V]); base[N].pj = pj; base[N].pg = pg; }
+      else base[N] = base[V];
+      delete base[V];
+      cambioBase = true;
+    }
+    (ligaData.sesiones || []).forEach(s => {
+      if (s.campeonIndiv === V) { s.clavesPrevias = [...new Set([...(s.clavesPrevias || []), s.fecha + '|' + V])]; s.campeonIndiv = N; cambioBase = true; }
+      if (s.campeonParejas) { const cp = _renEnPareja(s.campeonParejas, V, N); if (cp !== s.campeonParejas) { s.campeonParejas = cp; cambioBase = true; } }
+    });
+    Object.values(ligaData.archivo || {}).forEach(e => { if (_renombrarEnArchivo(e, V, N)) cambioBase = true; });
+    const tiene = st => !!st && (JSON.stringify(st).includes(`"${V}"`) || (st.parejas || []).some(p => String(p.nombre).split(/ \/ | \(\+|\)/).includes(V)));
+    (ligasContainer.ligas || []).forEach(l => { if (tiene(l.state)) { _renombrarEnState(l.state, V, N); cambioLigas = true; } });
+    if (tiene(torneoState)) { _renombrarEnState(torneoState, V, N); cambioLigas = true; }
+    if (filtroJugador === V) filtroJugador = N;
   });
-  if (!base[V] && !statesConViejo) return; // nada que migrar
-
-  if (base[V]) {
-    if (!base[N] || (base[N].pj || 0) <= (base[V].pj || 0)) base[N] = base[V];
-    delete base[V];
+  if (cambioBase || cambioLigas) {
+    // La nota para las compus que todavía traen la versión anterior de la app
+    const ren = ligaData.renombres || (ligaData.renombres = {}), arc = ligaData.archivados || (ligaData.archivados = {});
+    delete ren[N];
+    ren['DON RICARDO'] = { a: N, ts: TS_ING_RICARDO };
+    arc['DON RICARDO'] = { si: true, ts: TS_ING_RICARDO };
+    saveLiga();
   }
-  (ligaData.sesiones || []).forEach(s => {
-    if (s.campeonIndiv === V) s.campeonIndiv = N;
-    if (s.campeonParejas) s.campeonParejas = s.campeonParejas.split(' / ').map(n => n === V ? N : n).join(' / ');
-  });
-  saveLiga();
-
-  (ligasContainer.ligas || []).forEach(l => {
-    const st = l.id === ligasContainer.activeId ? torneoState : l.state;
-    _renombrarEnState(st, V, N);
-  });
-  saveState();
-  console.info('Migración aplicada: RICARDO → DON RICARDO');
+  if (cambioLigas) saveLigas();
 }
 
 // Mueve las fotos guardadas en rosters de ligas hacia la base de jugadores y
@@ -7220,14 +8487,14 @@ function init() {
   // Migrate old states: ensure all players have presente field
   torneoState.jugadores.forEach(j => { if (j.presente === undefined) j.presente = true; });
 
-  // Migración única: RICARDO pasa a llamarse DON RICARDO en TODOS los datos
-  _migrarDonRicardo();
+  // Ricardo aparece como ING. RICARDO en TODOS los datos
+  _migrarNombreRicardo();
 
   // Migración: mover fotos que vivían en rosters de ligas hacia la base
   // (la foto solo debe existir en ligaData; los rosters quedan ligeros)
   _migrarFotosABase();
 
-  // Foto precargada de DON RICARDO (una sola vez, desde fotos/ del repo)
+  // Foto precargada de ING. RICARDO (una sola vez, desde fotos/ del repo)
   try {
     const dr = ligaData.jugadores[JUGADOR_BLOQUEADO];
     if (dr && !dr.foto && !localStorage.getItem('pptorneo_fotoDR_v1')) {
@@ -7519,7 +8786,7 @@ let _bajando = false;
 function _fusionarNube(data) {
   if (data.ligaData) mergeLigaData(data.ligaData);
   if (data.ligasData) mergeLigas(data.ligasData);
-  try { _aplicarRenombres(); } catch (e) { console.warn('renombres', e); }
+  try { _aplicarRenombres(); _migrarNombreRicardo(); } catch (e) { console.warn('renombres', e); }
   _bajadaOk = true;
   _ultimaBajada = Date.now();
 }
