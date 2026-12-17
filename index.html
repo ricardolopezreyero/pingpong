@@ -413,7 +413,7 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
 .ms-juegos{display:flex;gap:6px;align-items:center}.ms-juegos i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;display:inline-block}.ms-juegos i.on{background:#FACC15;border-color:#FACC15}
 .ms-pie{padding:14px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:64px}
 .ms-ok{border:none;border-radius:14px;background:#16A34A;color:#fff;font-size:clamp(18px,3vh,28px);font-weight:900;padding:14px 38px;cursor:pointer;font-family:inherit;animation:msLat 1.3s ease-in-out infinite}
-@keyframes msLat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes msLat{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.75)}50%{box-shadow:0 0 0 14px rgba(22,163,74,0)}}
 .ms-msg{font-size:15px;color:#9CA3AF;font-weight:700}
 .ms-ayuda{font-size:12px;color:#666}.ms-ayuda kbd{border:1px solid #444;border-radius:4px;padding:0 5px;color:#999;font-family:inherit}
 .ms-pausa{position:absolute;inset:0 20px;border-radius:22px;background:rgba(0,0,0,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2}
@@ -5604,6 +5604,7 @@ function progresarElim(opciones = {}) {
   if (_hecho(final) && (torneoState.elim.siembra.length < 4 || _hecho(ter)) && torneoState.fase === 'individuales') cerrarElim();
 }
 
+let _finElimPend = null;
 function cerrarElim() {
   torneoState.fase = 'individuales_done';
   document.getElementById('tab3').disabled = false;
@@ -5612,7 +5613,8 @@ function cerrarElim() {
   programarCorreos('indiv');
   const liga = ligasContainer.activeId;
   const abrirFin = () => {
-    if (Date.now() < _celebraHasta) { setTimeout(abrirFin, _celebraHasta - Date.now() + 200); return; } // primero el festejo del campeón
+    if (Date.now() < _celebraHasta) { _finElimPend = abrirFin; return; } // primero el festejo del campeón; sale al cerrarlo
+    _finElimPend = null;
     if (ligasContainer.activeId !== liga || !esElim()) return;
     closeModal('modalElimPartido');
     const l = lugaresElim();
@@ -6173,6 +6175,8 @@ function _alCerrarPartidoElim() {
   clearTimeout(_epTimer);
   _epGana = null; _epEnJuego = null; _celebraHasta = 0;
   const el = document.getElementById('modalElimPartido'); if (el) el.classList.remove('ep-show');
+  const cu = document.getElementById('elimPartidoBody'); if (cu) cu.innerHTML = ''; // que no quede nada escondido del festejo o del marcador
+  if (_finElimPend) { const f = _finElimPend; _finElimPend = null; setTimeout(f, 250); }
   _anuncioPend.splice(0).forEach(([ids, ini], i) => setTimeout(() => _anunciarCruces(ids, ini), 250 + i * 50));
 }
 document.addEventListener('keydown', e => {
@@ -8463,6 +8467,14 @@ function deleteLiga(id) {
   // Lápida: el borrado también aplica en las otras compus al sincronizar
   ligasContainer.borradas = ligasContainer.borradas || {};
   ligasContainer.borradas[id] = Date.now();
+  // Su noche sale también del historial de sesiones (lápida solo por esta liga,
+  // para que no regrese desde la nube y sin tocar otra noche de la misma fecha)
+  if ((ligaData.sesiones || []).some(s => s.ligaId === id)) {
+    ligaData.sesionesBorradas = ligaData.sesionesBorradas || {};
+    ligaData.sesionesBorradas[id] = Date.now();
+    ligaData.sesiones = ligaData.sesiones.filter(s => s.ligaId !== id);
+    saveLiga();
+  }
   programarSyncNube();
   if (eraActiva) {
     // La liga borrada era la activa: cambiar a otra sin guardar su estado
