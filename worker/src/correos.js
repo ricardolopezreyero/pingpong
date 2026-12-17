@@ -183,11 +183,12 @@ function cierre(ctx, yo, encabezado, cards, grito, lineas) {
     ${lineas.filter(Boolean).map(x => `<div style="font-size:17px;line-height:1.45;color:#ffffff;padding-top:8px">${x}</div>`).join('')}</div></td></tr></table>`, '26px 18px 0');
 }
 
-function tusNumeros(ctx, d, yo) {
+const datosCierre = (enc, cards, grito, lineas) => ({ enc, cards, grito, lineas });
+function numerosNoche(d, yo) {
   const anio = esc(String(d.fecha).slice(0, 4)), T = lista((d.temp || {})[yo]), que = d.tipo === 'dobles' ? 'dobles' : 'singles';
   const temporada = num(T[0]) ? `En ${anio} llevas <strong>${num(T[0]) === 1 ? '1 partido ganado' : `${num(T[0])} partidos ganados`}</strong> en ${que}${num(T[2]) >= 3600 ? ` y <strong>${tiempo(num(T[2]))}</strong> en la mesa` : ''}.` : '';
   const todos = misPartidos(d, yo), mios = todos.filter(p => !p.wo);
-  if (!mios.length) return todos.length ? '' : cierre(ctx, yo, `Te esperamos, ${esc(yo)}`, [], '¡Haces falta en la mesa! 🏓', [d.tipo === 'dobles' ? '' : 'Solo por venir sumas <strong>50 puntos</strong> en La Carrera.']);
+  if (!mios.length) return todos.length ? '' : datosCierre(`Te esperamos, ${esc(yo)}`, [], '¡Haces falta en la mesa! 🏓', [d.tipo === 'dobles' ? '' : 'Solo por venir sumas <strong>50 puntos</strong> en La Carrera.']);
   const orden = d.tipo === 'eliminatoria' ? lista(d.lugares) : lista(d.tabla).map(f => f.n);
   const lugar = n => orden.findIndex(x => etiqueta(x) === etiqueta(n)), miLugar = orden.findIndex(n => quienes(n).includes(yo));
   const x = mios.map(p => {
@@ -211,11 +212,11 @@ function tusNumeros(ctx, d, yo) {
   if (cerca) L.push(`Contra ${esc(juntos(quienes(cerca.rival)))} ${con ? 'estuvieron' : 'estuviste'} a nada: <strong>${marc(cerca)}</strong>.`);
   if (!L.length) L.push('Cada partido cuenta, y la próxima es la buena.');
   const grito = miLugar === 0 ? '¡Qué noche, el primer lugar es tuyo! 🏆' : miLugar < 3 ? '¡Al podio, qué noche! 💪' : gano.length * 2 >= x.length ? '¡Muy buena noche! 💪' : '¡Así se compite! 💪';
-  return cierre(ctx, yo, `Tu noche en números`, cards, grito, [...L.slice(0, 2), temporada]);
+  return datosCierre(`Tu noche en números`, cards, grito, [...L.slice(0, 2), temporada]);
 }
 
 const PUNTOS = [100, 90, 80, 50, 40, 30, 20, 10, 5, 5]; // por lugar; venir da 50
-function tuCarrera(ctx, d, yo) {
+function numerosCarrera(d, yo) {
   const l = lista(d.filas), i = l.findIndex(f => f.n === yo);
   if (i < 0) return '';
   const f = l[i], arriba = l[i - 1], abajo = l[i + 1], m = lista(f.m).map(num), mejor = m.indexOf(Math.max(...m)), o = lista(f.o).map(num);
@@ -232,8 +233,12 @@ function tuCarrera(ctx, d, yo) {
     else if (k >= 0) meta = `Está a <strong>${falta} puntos</strong>. Quedando en ${ord(k + 1)} lugar${k ? ' o mejor' : ''} la próxima noche sumas ${50 + PUNTOS[k]}${k ? ' o más' : ''} y, si ${esc(arriba.n)} no suma, te pones arriba.`;
     else meta = `Está a <strong>${falta} puntos</strong>. Ganar una noche vale 150: con ${Math.floor(falta / 150) + 1} noches así te pones arriba.`;
   }
-  return cierre(ctx, yo, 'Tu Carrera en números', cards, grito, [meta, arriba && abajo && num(f.total) > num(abajo.total) ? `Y ojo: ${esc(abajo.n)} viene ${num(f.total) - num(abajo.total)} puntos atrás.` : '']);
+  return datosCierre('Tu Carrera en números', cards, grito, [meta, arriba && abajo && num(f.total) > num(abajo.total) ? `Y ojo: ${esc(abajo.n)} viene ${num(f.total) - num(abajo.total)} puntos atrás.` : '']);
 }
+
+function conCierre(ctx, yo, x) { return x ? cierre(ctx, yo, x.enc, x.cards, x.grito, x.lineas) : ''; }
+const tusNumeros = (ctx, d, yo) => conCierre(ctx, yo, numerosNoche(d, yo));
+const tuCarrera = (ctx, d, yo) => conCierre(ctx, yo, numerosCarrera(d, yo));
 
 // ---------- el correo de cada quien ----------
 function mensajePersonal(ctx, d, yo) {
@@ -294,6 +299,72 @@ export function htmlCorreo(d, yo, ctx) {
 </table></td></tr></table></body></html>`;
 }
 
+// ---------- versión sencilla (Yahoo, Prodigy y correos viejos) y texto llano ----------
+// Los mismos datos, sin fotos ni tablas: lo esencial para cada quien. Va como
+// parte de texto en TODOS los correos (el programa que no lee lo completo lo usa)
+// y como el correo mismo para los proveedores que muestran mal lo completo.
+const SENCILLO = /(^|\.)(yahoo\.[a-z]{2,3}(?:\.[a-z]{2})?|ymail\.com|rocketmail\.com|prodigy\.net\.mx|prodigymovil\.com|infinitummail\.com|telmexmail\.com|terra\.com(\.mx)?|aol\.com|att\.net|sbcglobal\.net|bellsouth\.net|netscape\.net|compuserve\.com)$/i;
+export const esSencillo = correo => SENCILLO.test(String(correo || '').split('@').pop());
+const llano = s => String(s == null ? '' : s).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const marcador = (p, k) => (p.wo ? 'W.O.' : lista(p.j).map(x => `${num(x[k])}-${num(x[1 - k])}`).join(', '));
+
+// [{ t: título, l: [renglones] }]
+function piezasSencillas(d, yo) {
+  const S = [], add = (t, l) => { l = l.filter(Boolean); if (l.length) S.push({ t, l }); };
+  if (d.tipo === 'ranking') {
+    const l = lista(d.filas), i = l.findIndex(f => f.n === yo), f = l[i];
+    add('', i < 0 ? [`${yo}: todavía no tienes puntos esta temporada. Con venir ya sumas 50.`]
+      : [`${yo}: vas en ${ord(i + 1)} lugar con ${num(f.total)} puntos.`, f.ult == null ? '' : `Esta noche: ${signo(f.ult)} puntos.`, num(f.def) ? `La próxima noche defiendes ${num(f.def)} puntos. Si faltas, los pierdes.` : '']);
+    const ver = new Set([0, 1, 2, 3, 4, i - 1, i, i + 1]);
+    add(`La tabla · temporada ${d.temporada}`, l.map((x, k) => (ver.has(k) ? `${ord(k + 1)}  ${x.n}${k === i ? ' (TÚ)' : ''} · ${num(x.total)} puntos` : k === 5 && i > 6 ? '…' : '')));
+    const x = numerosCarrera(d, yo);
+    if (x) add(llano(x.enc), [...x.cards.map(c => `${llano(c[0])} ${llano(c[1])}`), llano(x.grito), ...x.lineas.map(llano)]);
+    return S;
+  }
+  const orden = d.tipo === 'eliminatoria' ? lista(d.lugares) : lista(d.tabla).map(f => f.n);
+  const i = orden.findIndex(n => quienes(n).includes(yo)), f = lista(d.tabla)[i], con = i < 0 ? [] : quienes(orden[i]).filter(n => n !== yo);
+  add('', i < 0 ? [`${yo}: esta vez no jugaste. Así quedó la noche.`]
+    : [`${yo}: ${i === 0 ? `¡${con.length ? 'ganaron' : 'ganaste'}! Primer lugar.` : `${ord(i + 1)} lugar.`}`, con.length ? `Jugaste con ${juntos(con)}.` : '',
+      f ? `${con.length ? 'Ganaron' : 'Ganaste'} ${num(f.g)} de ${plural(num(f.g) + num(f.p), 'partido')}.` : '']);
+  add('El podio', lista(d.podio).map((n, k) => `${ord(k + 1)}  ${juntos(quienes(n))}`));
+  if (d.tipo === 'eliminatoria') { const fin = lista(d.partidos).find(p => p.r === 'Final'); if (fin) add('La final', [`${etiqueta(num(fin.g) === 1 ? fin.a : fin.b)} le ganó a ${etiqueta(num(fin.g) === 1 ? fin.b : fin.a)}: ${marcador(fin, num(fin.g) === 1 ? 0 : 1)}`]); }
+  const mios = misPartidos(d, yo);
+  if (d.tipo === 'eliminatoria') mios.reverse();
+  add(d.tipo === 'eliminatoria' ? 'Tu camino' : 'Tus partidos', mios.map(p => { const k = quienes(p.a).includes(yo) ? 0 : 1, gane = num(p.g) === k + 1;
+    return `${gane ? 'Ganaste' : 'Perdiste'} ${marcador(p, k)} vs ${etiqueta(k ? p.a : p.b)}${p.r && d.tipo === 'eliminatoria' ? ` (${p.r})` : ''}`; }));
+  const x = numerosNoche(d, yo);
+  if (x) add(llano(x.enc), [...x.cards.map(c => `${llano(c[0])} ${llano(c[1])}`), llano(x.grito), ...x.lineas.map(llano)]);
+  return S;
+}
+function cabezaSencilla(d) {
+  const extra = d.tipo === 'eliminatoria' ? (d.handicap ? 'CON HANDICAP' : 'SIN HANDICAP') : String(d.modalidad || '').toUpperCase();
+  return ['PING PONG EXTREMO', mayus(fechaLarga(d.fecha)), `${NOMBRE[d.tipo]}${extra ? ` · ${extra}` : ''}`];
+}
+const LEYENDA = ['Te llegó la versión sencilla.', 'El formato se escoge según varios factores, sobre todo tu proveedor de correo: algunos, como Yahoo o Prodigy, no muestran bien las fotos ni las tablas.', 'Si quieres que el correo mejore, cámbiate a Gmail y cambia tu correo en tu ficha. Ahí te llega completo, con fotos, tablas y el cuadro.'];
+
+export function textoCorreo(d, yo, ctx, sencillo) {
+  const pref = `${ctx.form}?l=${ctx.token}&j=${encodeURIComponent((ctx.alias || {})[yo] || yo)}&correos=1`;
+  const out = [...cabezaSencilla(d), d.detalle || '', ''];
+  piezasSencillas(d, yo).forEach(s => { if (s.t) out.push(s.t.toUpperCase()); out.push(...s.l, ''); });
+  if (ctx.conPdf) out.push('En el PDF adjunto van las tablas completas, listas para guardarse o imprimirse.', '');
+  if (sencillo) out.push(...LEYENDA, '');
+  out.push(`Cambia tu correo o elige qué correos quieres recibir: ${pref}`);
+  return out.join('\n');
+}
+export function htmlSencillo(d, yo, ctx) {
+  const pref = `${ctx.form}?l=${ctx.token}&j=${encodeURIComponent((ctx.alias || {})[yo] || yo)}&correos=1`, [a, b, c] = cabezaSencilla(d);
+  const P = (x, s = '') => `<p style="margin:0 0 8px;font-size:17px;line-height:1.5;color:#111111${s}">${x}</p>`;
+  const cuerpo = piezasSencillas(d, yo).map((s, k) => (s.t ? `<p style="margin:22px 0 8px;font-size:14px;font-weight:bold;letter-spacing:1px;color:#8a5a00">${esc(s.t.toUpperCase())}</p>` : '')
+    + s.l.map((x, q) => P(esc(x).replace(/\(TÚ\)/, '<b>(TÚ)</b>'), k === 0 && q === 0 ? ';font-size:21px;font-weight:bold' : '')).join('')).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(asunto(d, yo))}</title></head>
+<body style="margin:0;padding:0;background:#ffffff"><div style="max-width:600px;margin:0 auto;padding:18px 16px;font-family:Arial,Helvetica,sans-serif">
+${P(`<b>${a}</b>`, ';font-size:22px;letter-spacing:1px')}${P(esc(b), ';color:#444444')}${P(`<b>${esc(c)}</b>`)}${d.detalle ? P(esc(d.detalle), ';font-size:15px;color:#666666') : ''}
+<hr style="border:0;border-top:2px solid #111111;margin:14px 0 18px">${cuerpo}
+${ctx.conPdf ? P('📎 En el PDF adjunto van las tablas completas, listas para guardarse o imprimirse.', ';margin-top:22px') : ''}
+<div style="margin-top:24px;padding:14px 16px;border:2px solid #111111;font-size:16px;line-height:1.5;color:#111111">${LEYENDA.map((x, k) => `<p style="margin:0 0 8px">${k === 2 ? `<b>${esc(x)}</b>` : esc(x)}</p>`).join('')}<p style="margin:0"><a href="${esc(pref)}" style="color:#111111;font-weight:bold">Cambiar mi correo o elegir qué correos recibo</a></p></div>
+</div></body></html>`;
+}
+
 // ---------- validación y envío ----------
 export function datosValidos(d) {
   if (!d || typeof d !== 'object' || !TIPOS.includes(d.tipo) || !fechaLarga(d.fecha)) return false;
@@ -301,14 +372,16 @@ export function datosValidos(d) {
   return lista(d.podio).length > 0 && lista(d.partidos).length > 0;
 }
 
-export async function enviarUno(llave, { para, nombre, d, pdf, ctx, responderA, prueba, idem }) {
-  const baja = `${ctx.base}/api/perfil/${ctx.token}/baja/${encodeURIComponent(nombre)}?tipo=${d.tipo}`;
+export async function enviarUno(llave, { para, nombre, llaveNombre, d, pdf, ctx, responderA, prueba, idem, formato }) {
+  const baja = `${ctx.base}/api/perfil/${ctx.token}/baja/${encodeURIComponent(llaveNombre || nombre)}?tipo=${d.tipo}`;
+  const sencillo = formato ? formato === 'sencillo' : esSencillo(para), c = { ...ctx, conPdf: !!pdf };
   const cuerpo = {
-    from: 'Ping Pong XTMO <pingpong@superleads.mx>',
+    from: 'Ping Pong XTMO <pingpong@capitaltorreon.com>',
     to: [para],
     reply_to: responderA || undefined,
     subject: (prueba ? '[MUESTRA] ' : '') + asunto(d, nombre),
-    html: htmlCorreo(d, nombre, { ...ctx, conPdf: !!pdf }),
+    html: sencillo ? htmlSencillo(d, nombre, c) : htmlCorreo(d, nombre, c),
+    text: textoCorreo(d, nombre, c, sencillo),
     headers: { 'List-Unsubscribe': `<${baja}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
     attachments: pdf ? [{ filename: nombrePdf(d), content: pdf }] : undefined,
   };

@@ -1,6 +1,11 @@
 name = "pingpong-worker"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
+
+# Fotos y ligas de los correos en el mismo dominio que los manda (capitaltorreon.com)
+routes = [{ pattern = "pingpong.capitaltorreon.com", custom_domain = true }]
+# La app sincroniza por workers.dev: tiene que seguir prendido
+workers_dev = true
 account_id = "93695b987a7460c681c06ca4df901ef4"
 
 [[d1_databases]]

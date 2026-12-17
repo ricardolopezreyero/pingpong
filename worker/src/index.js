@@ -124,7 +124,7 @@ async function mandarConfirmacion(env, d) {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${llave}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: 'Ping Pong XTMO <pingpong@superleads.mx>',
+      from: 'Ping Pong XTMO <pingpong@capitaltorreon.com>',
       to: [d.perfil.correo],
       reply_to: d.responderA || undefined,
       subject: `🏓 ${d.nombre}: recibimos tu ficha del Ping Pong`,
@@ -160,6 +160,8 @@ async function correosActivos(env, sub) {
   try { const r = await env.DB.prepare('SELECT correos_activos FROM ajustes WHERE google_sub = ?').bind(sub).first(); return !!(r && r.correos_activos); }
   catch (e) { console.warn('ajustes', e); return false; }
 }
+// Fotos y ligas de los correos: el mismo dominio que los manda
+const BASE_CORREO = 'https://pingpong.capitaltorreon.com';
 const FORM_FICHA = 'https://ricardolopezreyero.github.io/pingpong/perfil.html';
 
 // Manda un correo de torneo a todos los que lo quieren. La bitácora
@@ -178,12 +180,16 @@ async function mandarTorneo(env, { sub, email, ligaData, token, base, clave, d, 
   const J = ligaData.jugadores || {}, arch = ligaData.archivados || {};
   const para = Object.entries(J).filter(([n, j]) => j && !n.includes('/') && !((arch[n] || {}).si) && j.perfil && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(j.perfil.correo || '') && prefsCorreo(j.perfil)[d.tipo]);
   const llave = await llaveResend(env);
-  const ctx = { base, token, form: FORM_FICHA, fotos: fotosDe(J) };
+  const ctx = { base, token, form: FORM_FICHA, fotos: fotosDe(J), alias: {} };
+  // Si cambió de nombre y la nube todavía trae el anterior, se le habla por el nuevo
+  const ren = ligaData.renombres || {};
   for (const [nombre, j] of para) {
     if (enviados.includes(nombre)) continue;
     const t0 = Date.now();
     let ok = false; // null = el correo está mal escrito: no tiene caso insistir
-    try { ok = !!llave && await enviarUno(llave, { para: j.perfil.correo, nombre, d, pdf, ctx, responderA: email, idem: `pp-${clave}-${nombre}`.replace(/[^\w-]/g, '_').slice(0, 250) }); }
+    const como = ren[nombre] && ren[nombre].a ? String(ren[nombre].a) : nombre;
+    if (como !== nombre) ctx.alias[como] = nombre;
+    try { ok = !!llave && await enviarUno(llave, { para: j.perfil.correo, nombre: como, llaveNombre: nombre, d, pdf, ctx, responderA: email, idem: `pp-${clave}-${nombre}`.replace(/[^\w-]/g, '_').slice(0, 250) }); }
     catch (e) { console.warn('correo torneo', e); }
     if (ok) enviados.push(nombre); else if (ok === false) fallidos.push(nombre);
     // Cada 5 basta: si se corta, Resend no repite los que ya salieron (Idempotency-Key)
@@ -296,7 +302,7 @@ async function manejar(request, env, ejec) {
         const j = tiene(J, b.jugador) ? J[b.jugador] : null;
         if (!j || !j.perfil || !j.perfil.correo) return json({ error: 'Ese jugador no tiene correo' }, 404);
         const fotos = fotosDe(J), como = String(b.como || b.jugador);
-        const ok = await enviarUno(await llaveResend(env), { para: j.perfil.correo, nombre: como, d: b.datos, pdf, prueba: true, ctx: { base: url.origin, token: u.token, form: FORM_FICHA, fotos, alias: { [como]: b.jugador } } });
+        const ok = await enviarUno(await llaveResend(env), { para: j.perfil.correo, nombre: como, llaveNombre: b.jugador, formato: b.formato, d: b.datos, pdf, prueba: true, ctx: { base: BASE_CORREO, token: u.token, form: FORM_FICHA, fotos, alias: { [como]: b.jugador } } });
         return json({ ok }, ok ? 200 : 502);
       }
 
@@ -314,7 +320,7 @@ async function manejar(request, env, ejec) {
       if (!datosValidos(b.datos)) return json({ error: 'Datos incompletos' }, 400);
       const u = await env.DB.prepare('SELECT u.liga_data, u.email, p.token FROM user_data u JOIN perfil_links p ON p.google_sub = u.google_sub WHERE u.google_sub = ?').bind(user.sub).first();
       if (!u) return json({ error: 'Esta cuenta no tiene directorio' }, 404);
-      const envio = mandarTorneo(env, { sub: user.sub, email: u.email, ligaData: parseJson(u.liga_data, {}), token: u.token, base: url.origin, clave: id, d: b.datos, pdf });
+      const envio = mandarTorneo(env, { sub: user.sub, email: u.email, ligaData: parseJson(u.liga_data, {}), token: u.token, base: BASE_CORREO, clave: id, d: b.datos, pdf });
       if (ejec && ejec.waitUntil) ejec.waitUntil(envio.catch(() => {})); // si se corta el internet a medias, sigue
       return json(await envio);
     }
@@ -450,7 +456,7 @@ async function manejar(request, env, ejec) {
         if (mandar) try {
           correoEnviado = await mandarConfirmacion(env, {
             nombre, perfil, cumple: j.cumple, tieneFoto: !!j.foto, fotoTs: j.fotoTs || ahora,
-            token, base: url.origin, responderA: dueno.email,
+            token, base: BASE_CORREO, responderA: dueno.email,
           });
         } catch (e) { console.warn('correo', e); }
         return json({ ok: true, correoEnviado });
