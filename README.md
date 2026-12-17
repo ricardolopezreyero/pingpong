@@ -96,3 +96,7 @@ Funciona en teléfono y computadora. El marcador en tiempo real está optimizado
 
 Hecho por Ricardo López Reyero.  
 Un archivo HTML, sin dependencias externas.
+
+## Correos al terminar un torneo
+
+Al cerrar singles, dobles o eliminatorias, la app espera 3 minutos (por si hay que corregir un marcador o detenerlo) y le manda los resultados a cada jugador con correo, con su PDF. Después de singles o eliminatorias sale otro correo con La Carrera; los dobles no la mueven. Cada quien elige cuáles quiere en su ficha (todos prendidos de inicio). El envío se prende por cuenta en la tabla `ajustes` (`correos_activos`) y nace apagado.

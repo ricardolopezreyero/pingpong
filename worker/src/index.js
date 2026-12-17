@@ -1,3 +1,5 @@
+import { TIPOS, datosValidos, enviarUno } from './correos.js';
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -136,9 +138,9 @@ async function mandarConfirmacion(env, d) {
 export default {
   // Cualquier error inesperado responde JSON con CORS: así la app distingue
   // "error del servidor" de "sin internet" (antes se veían igual).
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     try {
-      return await manejar(request, env);
+      return await manejar(request, env, ctx);
     } catch (e) {
       console.error('Error no controlado', e && e.stack || e);
       return json({ error: 'Error del servidor' }, 500);
@@ -146,7 +148,58 @@ export default {
   },
 };
 
-async function manejar(request, env) {
+// Qué correos quiere un jugador: todos, salvo los que haya apagado en su ficha
+function prefsCorreo(perfil) {
+  const c = (perfil && perfil.correos) || {};
+  return Object.fromEntries(TIPOS.map(t => [t, c[t] !== false]));
+}
+async function llaveResend(env) {
+  return env.RESEND_API_KEY && (typeof env.RESEND_API_KEY.get === 'function' ? await env.RESEND_API_KEY.get() : env.RESEND_API_KEY);
+}
+async function correosActivos(env, sub) {
+  try { const r = await env.DB.prepare('SELECT correos_activos FROM ajustes WHERE google_sub = ?').bind(sub).first(); return !!(r && r.correos_activos); }
+  catch (e) { console.warn('ajustes', e); return false; }
+}
+const FORM_FICHA = 'https://ricardolopezreyero.github.io/pingpong/perfil.html';
+
+// Manda un correo de torneo a todos los que lo quieren. La bitácora
+// (correos_torneo) evita que dos compus, o un reintento, lo manden dos veces.
+async function mandarTorneo(env, { sub, email, ligaData, token, base, clave, d, pdf }) {
+  const ahora = Date.now();
+  await env.DB.prepare('INSERT OR IGNORE INTO correos_torneo (google_sub, clave, tipo, fecha, estado, enviados, creado_at, tocado_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0)')
+    .bind(sub, clave, d.tipo, d.fecha, 'nuevo', '[]', ahora).run();
+  // Tomar el turno: solo si nadie lo está mandando en este momento
+  const turno = await env.DB.prepare("UPDATE correos_torneo SET estado = 'enviando', tocado_at = ? WHERE google_sub = ? AND clave = ? AND (estado IN ('nuevo', 'incompleto') OR (estado = 'enviando' AND tocado_at < ?))")
+    .bind(ahora, sub, clave, ahora - 180000).run();
+  const fila = await env.DB.prepare('SELECT estado, enviados FROM correos_torneo WHERE google_sub = ? AND clave = ?').bind(sub, clave).first();
+  if (!turno.meta.changes) return { ok: true, ya: true, estado: fila && fila.estado, enviados: parseJson(fila && fila.enviados, []).length };
+
+  const enviados = parseJson(fila.enviados, []), fallidos = [];
+  const J = ligaData.jugadores || {}, arch = ligaData.archivados || {};
+  const para = Object.entries(J).filter(([n, j]) => j && !n.includes('/') && !((arch[n] || {}).si) && j.perfil && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(j.perfil.correo || '') && prefsCorreo(j.perfil)[d.tipo]);
+  const llave = await llaveResend(env);
+  const ctx = { base, token, form: FORM_FICHA, fotos: fotosDe(J) };
+  for (const [nombre, j] of para) {
+    if (enviados.includes(nombre)) continue;
+    const t0 = Date.now();
+    let ok = false; // null = el correo está mal escrito: no tiene caso insistir
+    try { ok = !!llave && await enviarUno(llave, { para: j.perfil.correo, nombre, d, pdf, ctx, responderA: email, idem: `pp-${clave}-${nombre}`.replace(/[^\w-]/g, '_').slice(0, 250) }); }
+    catch (e) { console.warn('correo torneo', e); }
+    if (ok) enviados.push(nombre); else if (ok === false) fallidos.push(nombre);
+    // Cada 5 basta: si se corta, Resend no repite los que ya salieron (Idempotency-Key)
+    if (ok && enviados.length % 5 === 0) await env.DB.prepare('UPDATE correos_torneo SET enviados = ?, tocado_at = ? WHERE google_sub = ? AND clave = ?').bind(JSON.stringify(enviados), Date.now(), sub, clave).run();
+    const falta = 550 - (Date.now() - t0); // Resend acepta pocos por segundo
+    if (falta > 0) await new Promise(s => setTimeout(s, falta));
+  }
+  await env.DB.prepare('UPDATE correos_torneo SET estado = ?, enviados = ?, tocado_at = ? WHERE google_sub = ? AND clave = ?')
+    .bind(fallidos.length ? 'incompleto' : 'enviado', JSON.stringify(enviados), Date.now(), sub, clave).run();
+  return { ok: !fallidos.length, enviados: enviados.length, fallidos };
+}
+function fotosDe(J) {
+  return Object.fromEntries(Object.entries(J).filter(([, j]) => j && typeof j.foto === 'string' && FOTO_OK.test(j.foto)).map(([n, j]) => [n, j.fotoTs || 1]));
+}
+
+async function manejar(request, env, ejec) {
   {
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
 
@@ -162,7 +215,7 @@ async function manejar(request, env) {
       if (user.caida) return json({ error: 'Google no responde, reintenta' }, 503);
 
       const datos = await getOrCreateUser(env, user);
-      return json({ ok: true, user, ligaData: datos.ligaData, ligasData: datos.ligasData });
+      return json({ ok: true, user, ligaData: datos.ligaData, ligasData: datos.ligasData, correos: await correosActivos(env, user.sub) });
     }
 
     // POST /api/sync — guarda ligaData (y ligasData si el cliente la manda).
@@ -226,6 +279,46 @@ async function manejar(request, env) {
       return json({ ok: true });
     }
 
+    // POST /api/correos/torneo (con sesión) → resultados por correo a los jugadores
+    if (url.pathname === '/api/correos/torneo' && request.method === 'POST') {
+      let b;
+      try { b = await request.json(); } catch { return json({ error: 'Bad request' }, 400); }
+      const pdf = typeof b.pdf === 'string' && b.pdf.startsWith('JVBER') && b.pdf.length < 6000000 && /^[A-Za-z0-9+/]+=*$/.test(b.pdf) ? b.pdf : null;
+
+      // Muestra: solo con la clave de administración (normalmente ni existe) y
+      // solo al correo de UN jugador del directorio. No toca la bitácora.
+      const clave = request.headers.get('X-Muestra');
+      if (clave) {
+        if (!env.CLAVE_MUESTRA || clave !== env.CLAVE_MUESTRA) return json({ error: 'Sin autenticación' }, 401);
+        if (!datosValidos(b.datos)) return json({ error: 'Datos incompletos' }, 400);
+        const u = await env.DB.prepare('SELECT p.token, u.liga_data FROM perfil_links p JOIN user_data u ON u.google_sub = p.google_sub WHERE p.token = ?').bind(String(b.token || '')).first();
+        const J = u ? (parseJson(u.liga_data, {}).jugadores || {}) : {};
+        const j = tiene(J, b.jugador) ? J[b.jugador] : null;
+        if (!j || !j.perfil || !j.perfil.correo) return json({ error: 'Ese jugador no tiene correo' }, 404);
+        const fotos = fotosDe(J), como = String(b.como || b.jugador);
+        const ok = await enviarUno(await llaveResend(env), { para: j.perfil.correo, nombre: como, d: b.datos, pdf, prueba: true, ctx: { base: url.origin, token: u.token, form: FORM_FICHA, fotos, alias: { [como]: b.jugador } } });
+        return json({ ok }, ok ? 200 : 502);
+      }
+
+      const auth = request.headers.get('Authorization') || '';
+      const user = auth.startsWith('Bearer ') ? await verifyGoogleToken(auth.slice(7)) : null;
+      if (!user) return json({ error: 'Token inválido' }, 401);
+      if (user.caida) return json({ error: 'Google no responde, reintenta' }, 503);
+      if (!await correosActivos(env, user.sub)) return json({ ok: false, apagado: true });
+      const id = String(b.clave || '');
+      if (!/^[\w:.-]{3,120}$/.test(id)) return json({ error: 'Datos incompletos' }, 400);
+      if (b.cancelar) { // «No mandar»: queda anotado para que tampoco lo mande otra compu
+        await env.DB.prepare("INSERT OR IGNORE INTO correos_torneo (google_sub, clave, tipo, fecha, estado, enviados, creado_at, tocado_at) VALUES (?, ?, '', '', 'cancelado', '[]', ?, 0)").bind(user.sub, id, Date.now()).run();
+        return json({ ok: true, cancelado: true });
+      }
+      if (!datosValidos(b.datos)) return json({ error: 'Datos incompletos' }, 400);
+      const u = await env.DB.prepare('SELECT u.liga_data, u.email, p.token FROM user_data u JOIN perfil_links p ON p.google_sub = u.google_sub WHERE u.google_sub = ?').bind(user.sub).first();
+      if (!u) return json({ error: 'Esta cuenta no tiene directorio' }, 404);
+      const envio = mandarTorneo(env, { sub: user.sub, email: u.email, ligaData: parseJson(u.liga_data, {}), token: u.token, base: url.origin, clave: id, d: b.datos, pdf });
+      if (ejec && ejec.waitUntil) ejec.waitUntil(envio.catch(() => {})); // si se corta el internet a medias, sigue
+      return json(await envio);
+    }
+
     // ===== Fichas de jugadores (formulario público con token) =====
     // POST /api/perfil/link (con sesión) → token del formulario de esta cuenta
     if (url.pathname === '/api/perfil/link' && request.method === 'POST') {
@@ -242,7 +335,7 @@ async function manejar(request, env) {
       return json({ ok: true, token: row.token });
     }
 
-    const mp = url.pathname.match(/^\/api\/perfil\/([a-z0-9]{6,20})(?:\/(jugadores|jugador|foto)(?:\/(.+))?)?$/);
+    const mp = url.pathname.match(/^\/api\/perfil\/([a-z0-9]{6,20})(?:\/(jugadores|jugador|foto|correos|baja)(?:\/(.+))?)?$/);
     if (mp) {
       const [, token, accion, resto] = mp;
       const dueno = await env.DB.prepare(
@@ -268,6 +361,7 @@ async function manejar(request, env) {
         if (!j) return json({ error: 'Jugador no encontrado' }, 404);
         const perfil = { ...(j.perfil || {}) };
         delete perfil.avisos;
+        perfil.correos = prefsCorreo(j.perfil);
         return json({ ok: true, nombre, foto: (typeof j.foto === 'string' && FOTO_OK.test(j.foto)) ? j.foto : null, cumple: j.cumple || null, perfil });
       }
       // Foto del jugador como imagen (para el correo y la lista)
@@ -280,6 +374,23 @@ async function manejar(request, env) {
         try { bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)); } catch { return new Response('Sin foto', { status: 404, headers: CORS }); }
         return new Response(bin, { headers: { ...CORS, 'Content-Type': m[1], 'Cache-Control': 'public, max-age=300' } });
       }
+      // Qué correos quiere recibir (sin volver a llenar la ficha)
+      // · /correos  {jugador, correos:{singles,dobles,eliminatoria,ranking}}
+      // · /baja/NOMBRE?tipo=…  el botón «Cancelar suscripción» del programa de correo
+      if ((accion === 'correos' || accion === 'baja') && request.method === 'POST') {
+        const b = accion === 'correos' ? await request.json().catch(() => ({})) : {};
+        const nombre = accion === 'correos' ? String((b && b.jugador) || '') : decodificar(resto || '');
+        const j = nombre != null && tiene(jugadores, nombre) ? jugadores[nombre] : null;
+        if (!j || !j.perfil) return json({ error: 'Primero llena tu ficha' }, 404);
+        const c = prefsCorreo(j.perfil);
+        if (accion === 'baja') { const t = url.searchParams.get('tipo'); if (TIPOS.includes(t)) c[t] = false; }
+        else TIPOS.forEach(t => { if (b.correos && typeof b.correos[t] === 'boolean') c[t] = b.correos[t]; });
+        j.perfil.correos = c;
+        j.perfilTs = Date.now();
+        await env.DB.prepare('UPDATE user_data SET liga_data = ?, updated_at = ? WHERE google_sub = ?').bind(JSON.stringify(ligaData), j.perfilTs, dueno.google_sub).run();
+        return json({ ok: true, correos: c });
+      }
+      if (accion === 'baja' && request.method === 'GET') return Response.redirect(`${FORM_FICHA}?l=${token}&j=${resto || ''}&correos=1`, 302);
       // Guardar la ficha
       if (!accion && request.method === 'POST') {
         let b;
@@ -326,6 +437,7 @@ async function manejar(request, env) {
         const mandar = avisos.length < 3;
         if (mandar) avisos.push(ahora);
         perfil.avisos = avisos;
+        perfil.correos = prefsCorreo(b.correos && typeof b.correos === 'object' ? { correos: b.correos } : j.perfil);
         j.perfil = perfil;
         j.perfilTs = ahora;
         jugadores[nombre] = j;

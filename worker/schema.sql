@@ -27,3 +27,20 @@ CREATE TABLE IF NOT EXISTS user_data_respaldo (
   guardado_at INTEGER NOT NULL,
   PRIMARY KEY (google_sub, dia)
 );
+
+-- Correos al terminar un torneo: interruptor por cuenta y bitácora (no mandar dos veces)
+CREATE TABLE IF NOT EXISTS ajustes (
+  google_sub      TEXT PRIMARY KEY,
+  correos_activos INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS correos_torneo (
+  google_sub TEXT NOT NULL,
+  clave      TEXT NOT NULL,
+  tipo       TEXT,
+  fecha      TEXT,
+  estado     TEXT NOT NULL,
+  enviados   TEXT NOT NULL DEFAULT '[]',
+  creado_at  INTEGER NOT NULL,
+  tocado_at  INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (google_sub, clave)
+);

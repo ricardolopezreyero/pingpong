@@ -62,6 +62,12 @@ textarea{resize:none;height:110px;line-height:1.35;font-size:20px}
 .resumen .k{font-size:13px;color:#777;width:118px;flex-shrink:0;padding-top:2px}
 .resumen .v{font-size:16px;flex:1;word-break:break-word}
 .resumen .e{font-size:13px;color:#B45309;font-weight:700;background:none;border:none;cursor:pointer;font-family:inherit}
+.sw{cursor:pointer;align-items:center!important}
+.sw small{font-size:14px;color:#777}
+.sw input{appearance:none;-webkit-appearance:none;width:54px;height:32px;border-radius:16px;background:#ccc;position:relative;flex-shrink:0;cursor:pointer;transition:background .15s;margin:0}
+.sw input::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked{background:#16A34A}.sw input:checked::after{left:25px}
+.sw input:focus-visible{outline:3px solid #FACC15}
 .fin{text-align:center}
 .fin .grande{font-size:64px;margin-bottom:10px}
 .cargando{color:#777;font-size:16px}
@@ -117,18 +123,28 @@ textarea{resize:none;height:110px;line-height:1.35;font-size:20px}
     <input type="email" id="fCorreo" autocomplete="email" inputmode="email" placeholder="tucorreo@ejemplo.com" maxlength="120">
   </section>
 
-  <!-- 5 · Celular -->
-  <section class="paso" data-p="celular">
+  <!-- 5 · Qué correos quiere -->
+  <section class="paso" data-p="correos">
     <div class="num">PREGUNTA 5</div>
+    <h1 id="correosTitulo">¿Qué correos quieres recibir?</h1>
+    <p class="ayuda">Los resultados de cada torneo te llegan al terminar. Apaga los que no quieras.</p>
+    <div class="resumen" id="correosLista"></div>
+    <button type="button" class="btn pri" id="btnCorreos" onclick="guardarCorreos()" style="width:100%;margin-top:16px;display:none">✓ Guardar</button>
+    <p class="ayuda" id="correosOk" role="status" style="margin-top:14px;font-weight:700;color:#15803D"></p>
+  </section>
+
+  <!-- 6 · Celular -->
+  <section class="paso" data-p="celular">
+    <div class="num">PREGUNTA 6</div>
     <h1>Tu celular</h1>
     <p class="ayuda">10 dígitos, con el que usas WhatsApp.</p>
     <label for="fCel" style="display:none">Celular</label>
     <input type="tel" id="fCel" autocomplete="tel-national" inputmode="numeric" placeholder="871 123 4567" maxlength="16">
   </section>
 
-  <!-- 6 · Página web -->
+  <!-- 7 · Página web -->
   <section class="paso" data-p="web">
-    <div class="num">PREGUNTA 6 · OPCIONAL</div>
+    <div class="num">PREGUNTA 7 · OPCIONAL</div>
     <h1>¿Tienes página de internet?</h1>
     <p class="ayuda">De tu negocio o tu trabajo. Si no tienes, toca «No tengo».</p>
     <label for="fWeb" style="display:none">Página de internet</label>
@@ -136,9 +152,9 @@ textarea{resize:none;height:110px;line-height:1.35;font-size:20px}
     <button type="button" class="btn" id="btnSinWeb" onclick="sinWeb()" style="width:100%;margin-top:14px">🙅 No tengo página</button>
   </section>
 
-  <!-- 7 · Cumpleaños -->
+  <!-- 8 · Cumpleaños -->
   <section class="paso" data-p="cumple">
-    <div class="num">PREGUNTA 7</div>
+    <div class="num">PREGUNTA 8</div>
     <h1>¿Cuándo es tu cumpleaños?</h1>
     <p class="ayuda">Para festejarte en el grupo. El año es opcional.</p>
     <div class="fila">
@@ -148,9 +164,9 @@ textarea{resize:none;height:110px;line-height:1.35;font-size:20px}
     <div style="margin-top:10px"><select id="fAnio" aria-label="Año (opcional)"></select></div>
   </section>
 
-  <!-- 8 · A qué se dedica -->
+  <!-- 9 · A qué se dedica -->
   <section class="paso" data-p="dedica">
-    <div class="num">PREGUNTA 8</div>
+    <div class="num">PREGUNTA 9</div>
     <h1>¿A qué te dedicas?</h1>
     <p class="ayuda">En dos líneas, para que todos entiendan un poquito qué haces.</p>
     <label for="fDedica" style="display:none">A qué te dedicas</label>
@@ -158,7 +174,7 @@ textarea{resize:none;height:110px;line-height:1.35;font-size:20px}
     <div class="contador" id="contDedica"></div>
   </section>
 
-  <!-- 9 · Revisar -->
+  <!-- 10 · Revisar -->
   <section class="paso" data-p="revisar">
     <div class="num">ÚLTIMO PASO</div>
     <h1>Revisa tu ficha</h1>
@@ -185,12 +201,15 @@ textarea{resize:none;height:110px;line-height:1.35;font-size:20px}
 <script>
 const API = 'https://pingpong-worker.noisy-shape-4fc9.workers.dev/api/perfil/';
 const TOKEN = new URLSearchParams(location.search).get('l') || '';
-const PASOS = ['jugador', 'nombre', 'foto', 'correo', 'celular', 'web', 'cumple', 'dedica', 'revisar', 'listo'];
+const PASOS = ['jugador', 'nombre', 'foto', 'correo', 'correos', 'celular', 'web', 'cumple', 'dedica', 'revisar', 'listo'];
 const PREGUNTAS = PASOS.length - 1; // "listo" no es pregunta
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const $ = id => document.getElementById(id);
 let paso = 0;
 let jugadores = [];
+const CORREOS = [['singles', '🏓 Singles', 'Tabla, podio y tus partidos'], ['dobles', '🤝 Dobles', 'Cómo quedaron las parejas'],
+  ['eliminatoria', '⚔️ Eliminatoria directa', 'El cuadro completo, con o sin handicap'], ['ranking', '🏁 Ranking', 'La Carrera, cada vez que hay singles']];
+let correos = {}; // los cuatro prendidos, salvo lo que apague
 const ficha = { jugador: '', fotoActual: null, fotoNueva: null };
 
 // ---------- navegación ----------
@@ -208,6 +227,7 @@ function irA(i) {
   $('btnSig').textContent = p === 'revisar' ? '✓ Finalizar y guardar' : (p === 'foto' && !ficha.fotoActual && !ficha.fotoNueva ? 'Después, seguir →' : 'Siguiente →');
   if (p === 'revisar') pintarResumen();
   if (p === 'foto') pintarFoto();
+  if (p === 'correos') pintarCorreos();
   const foco = { nombre: 'fNombre', correo: 'fCorreo', celular: 'fCel', web: 'fWeb', dedica: 'fDedica' }[p];
   if (foco) setTimeout(() => $(foco).focus(), 320);
   window.scrollTo(0, 0);
@@ -223,6 +243,35 @@ function limpiarWeb(v) {
   return v.replace(/^(https?:\/\/)?(?:w{1,2}|w{4,5}|wew|wwe|eww|wqw|wsw)\.(?=[^\s.]+\.[a-z])/i, '$1www.');
 }
 function sinWeb() { $('fWeb').value = ''; irA(paso + 1); }
+
+function pintarCorreos() {
+  $('correosLista').innerHTML = CORREOS.map(([k, t, d]) => `<label class="r sw"><span class="v"><strong>${t}</strong><br><small>${d}</small></span>
+    <input type="checkbox" role="switch" ${correos[k] === false ? '' : 'checked'} onchange="correos.${k}=this.checked;$('correosOk').textContent=''"></label>`).join('');
+}
+// Se llega desde el pie de un correo: solo esta pregunta, sin volver a llenar la ficha
+async function soloCorreos(nombre) {
+  document.querySelectorAll('.paso').forEach(s => s.classList.toggle('on', s.dataset.p === 'correos'));
+  $('pie').style.display = 'none'; $('cuenta').textContent = 'Mis correos'; $('avance').style.width = '100%';
+  document.querySelector('[data-p="correos"] .num').textContent = nombre;
+  $('correosLista').innerHTML = '<div class="r"><span class="cargando">Cargando…</span></div>';
+  try {
+    const r = await fetch(API + TOKEN + '/jugador/' + encodeURIComponent(nombre)), d = await r.json();
+    if (!r.ok || !d.perfil || !d.perfil.correo) return irA(0); // sin ficha todavía: que la llene
+    ficha.jugador = nombre; correos = d.perfil.correos || {};
+    pintarCorreos(); $('btnCorreos').style.display = '';
+  } catch { $('correosLista').innerHTML = ''; error('No se pudo cargar. Revisa tu internet y vuelve a abrir el link.'); }
+}
+async function guardarCorreos() {
+  const b = $('btnCorreos'); b.disabled = true; $('correosOk').textContent = ''; error('');
+  try {
+    const r = await fetch(API + TOKEN + '/correos', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jugador: ficha.jugador, correos: Object.fromEntries(CORREOS.map(([k]) => [k, correos[k] !== false])) }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'No se pudo guardar');
+    $('correosOk').textContent = '✓ Guardado. Ya puedes cerrar esta página.';
+  } catch (e) { error('No se pudo guardar: ' + e.message + '. Inténtalo otra vez.'); }
+  finally { b.disabled = false; }
+}
 
 function siguiente() {
   const p = PASOS[paso];
@@ -268,7 +317,7 @@ async function cargarJugadores() {
 async function elegir(i) {
   const j = jugadores[i];
   document.querySelectorAll('.jug').forEach((b, k) => b.classList.toggle('sel', k === i));
-  ficha.jugador = j.nombre; ficha.fotoActual = null; ficha.fotoNueva = null;
+  ficha.jugador = j.nombre; ficha.fotoActual = null; ficha.fotoNueva = null; correos = {};
   ['fNombre', 'fCorreo', 'fCel', 'fWeb', 'fDedica'].forEach(id => $(id).value = '');
   $('fDia').value = ''; $('fMes').value = ''; $('fAnio').value = '';
   try {
@@ -279,6 +328,7 @@ async function elegir(i) {
       const p = d.perfil || {};
       $('fNombre').value = p.nombreCompleto || '';
       $('fCorreo').value = p.correo || '';
+      correos = p.correos || {};
       $('fCel').value = p.celular || '';
       $('fWeb').value = p.web || '';
       $('fDedica').value = p.dedica || '';
@@ -373,10 +423,11 @@ function pintarResumen() {
       <span class="v"><strong style="font-size:20px">${esc(ficha.jugador)}</strong></span><button class="e" onclick="irA(2)">Cambiar foto</button></div>` +
     fila('Nombre completo', esc($('fNombre').value), 1) +
     fila('Correo', esc($('fCorreo').value), 3) +
-    fila('Celular', esc($('fCel').value), 4) +
-    fila('Página web', esc($('fWeb').value) || 'No tengo', 5) +
-    fila('Cumpleaños', cumple, 6) +
-    fila('A qué me dedico', esc($('fDedica').value), 7);
+    fila('Correos de resultados', CORREOS.filter(([k]) => correos[k] !== false).map(c => c[1].replace(/^\S+ /, '')).join(', ') || 'Ninguno', 4) +
+    fila('Celular', esc($('fCel').value), 5) +
+    fila('Página web', esc($('fWeb').value) || 'No tengo', 6) +
+    fila('Cumpleaños', cumple, 7) +
+    fila('A qué me dedico', esc($('fDedica').value), 8);
 }
 let _guardando = false;
 async function guardar() {
@@ -391,6 +442,7 @@ async function guardar() {
         jugador: ficha.jugador,
         nombreCompleto: $('fNombre').value.trim(),
         correo: $('fCorreo').value.trim(),
+        correos: Object.fromEntries(CORREOS.map(([k]) => [k, correos[k] !== false])),
         celular: $('fCel').value,
         web: $('fWeb').value.trim(),
         dia: $('fDia').value, mes: $('fMes').value, anio: $('fAnio').value,
@@ -415,6 +467,7 @@ async function guardar() {
 
 cargarJugadores();
 irA(0);
+{ const q = new URLSearchParams(location.search); if (TOKEN && q.get('correos') && q.get('j')) soloCorreos(q.get('j')); }
 </script>
 </body>
 </html>

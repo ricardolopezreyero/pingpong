@@ -356,6 +356,10 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
 .ep-hc{background:#FACC15;border-radius:14px;padding:3px 12px;font-size:13px;font-weight:700}.ep-hc b{font-size:17px}
 .ep-caja{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}.ep-caja ul{margin:8px 0 0;padding-left:18px;color:#666;font-size:12px;line-height:1.5}
 .ep-jugar{width:100%;padding:15px;border:none;border-radius:10px;background:#16A34A;color:#fff;font-size:18px;font-weight:900;cursor:pointer}.ep-jugar:disabled{background:#ddd;color:#888;cursor:default}
+/* Aviso: los resultados salen por correo */
+#correosPill{position:fixed;left:16px;bottom:88px;z-index:560;max-width:min(94vw,640px);background:#111;color:#fff;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#correosPill button{border:none;border-radius:16px;background:#FACC15;color:#000;font-size:13px;font-weight:800;padding:7px 13px;cursor:pointer}
+#correosPill button.no{background:#333;color:#fff}
 /* HANDICAP: el show */
 #hcShow{position:fixed;inset:0;z-index:600;background:radial-gradient(circle at 50% 40%,#1f2937 0,#000 70%);color:#fff;display:flex;align-items:center;justify-content:center;overflow:auto;animation:hcEntra .25s ease}
 @keyframes hcEntra{from{opacity:0}to{opacity:1}}
@@ -3248,6 +3252,7 @@ function checkPhaseComplete(partidos, tipo) {
       document.getElementById('tab3').disabled = false;
       updateFooterBtns();
       saveState();
+      programarCorreos('indiv');
       setTimeout(() => {
         const standings = standingsIndivFinal();
         const camp = standings[0];
@@ -3262,6 +3267,7 @@ function checkPhaseComplete(partidos, tipo) {
       updateFooterBtns();
       registrarSesion();
       saveState();
+      programarCorreos('dobles');
     }
   }
 }
@@ -5151,6 +5157,7 @@ function cargarDemo() {
   ].map(n => ({ nombre: n, foto: null, seFue: false, presente: true }));
   torneoState.mesas = 3;
   torneoState.formato = 3;
+  torneoState.demo = true; // la demo nunca manda correos
   renderPlayerList();
   document.getElementById('mesasCount').textContent = 3;
   saveState();
@@ -5326,6 +5333,7 @@ function cerrarGrupos() {
   document.getElementById('tab3').disabled = false;
   updateFooterBtns();
   saveState();
+  programarCorreos('indiv');
   const lug = lugaresFinales();
   setTimeout(() => {
     document.getElementById('finIndivMsg').textContent = lug[1] ? `Campeón: ${lug[1]}` : '¡Fase de grupos completada!';
@@ -5517,6 +5525,7 @@ function cerrarElim() {
   document.getElementById('tab3').disabled = false;
   updateFooterBtns();
   saveState();
+  programarCorreos('indiv');
   const liga = ligasContainer.activeId;
   setTimeout(() => {
     if (ligasContainer.activeId !== liga || !esElim()) return;
@@ -8674,6 +8683,431 @@ function descargarDirectorioPDF() {
   w.document.open(); w.document.write(html); w.document.close();
 }
 
+// ===================== CORREOS AL TERMINAR UN TORNEO =====================
+// Al cerrar singles, dobles o eliminatorias la app junta los resultados, hace
+// el PDF y se los pasa al servidor, que le escribe a cada jugador con correo
+// según lo que eligió en su ficha. Después de singles (o eliminatorias) sale
+// otro correo con La Carrera; los dobles no mueven el ranking.
+// Hay 3 minutos para corregir un marcador o detenerlo. Sin internet se queda
+// en la fila y sale al volver la conexión (hasta 24 horas después).
+const CORREOS_KEY = 'pptorneo_correos', CORREOS_ON_KEY = 'pptorneo_correosActivos';
+const CORREO_ESPERA = 180000, CORREO_CADUCA = 24 * 3600000;
+let _correosActivos = (() => { try { return localStorage.getItem(CORREOS_ON_KEY) === '1'; } catch { return false; } })();
+let _colaCorreos = (() => { try { const c = JSON.parse(localStorage.getItem(CORREOS_KEY)); return Array.isArray(c) ? c : []; } catch { return []; } })();
+let _correoEnCurso = false;
+// Lo que quedó de una sesión anterior: siempre un minuto para poder detenerlo
+_colaCorreos = _colaCorreos.filter(c => Date.now() - c.cerro < CORREO_CADUCA);
+_colaCorreos.forEach(c => { c.sale = Math.max(c.sale, Date.now() + 60000); });
+
+function _guardarCola() { try { localStorage.setItem(CORREOS_KEY, JSON.stringify(_colaCorreos)); } catch {} }
+function _fijarCorreosActivos(v) {
+  if (typeof v !== 'boolean') return;
+  _correosActivos = v;
+  try { localStorage.setItem(CORREOS_ON_KEY, v ? '1' : '0'); } catch {}
+  if (!v && _colaCorreos.length) { _colaCorreos = []; _guardarCola(); }
+}
+const _esPareja = n => Array.isArray(n) || String(n).includes('/');
+
+// Se llama en cuanto se cierra una fase ('indiv' o 'dobles')
+function programarCorreos(fase) {
+  if (!_correosActivos || !_currentUser || torneoState.demo) return;
+  const lista = fase === 'indiv' ? partidosIndivTodos() : (torneoState.partidosParejas || []);
+  if (!lista.some(p => p.estado === 'jugado')) return; // puros W.O.: no hubo torneo
+  const liga = ligasContainer.activeId;
+  const clave = `${liga}:${fase}:${fase === 'indiv' ? rondaIndivActual() : 1}`.replace(/[^\w:.-]/g, '_');
+  _colaCorreos = _colaCorreos.filter(c => c.clave !== clave);
+  _colaCorreos.push({ clave, liga, fase, cerro: Date.now(), sale: Date.now() + CORREO_ESPERA });
+  _guardarCola();
+  pintarCorreos();
+}
+function _estadoLiga(id) {
+  if (id === ligasContainer.activeId) return torneoState;
+  const l = (ligasContainer.ligas || []).find(x => x.id === id);
+  return l ? l.state : null;
+}
+function _faseSigueCerrada(st, fase) {
+  const ps = fase === 'indiv' ? (st.partidos || []) : (st.partidosParejas || []);
+  return ps.length > 0 && ps.every(_hecho) && (fase === 'dobles' || st.fase !== 'individuales');
+}
+function mandarCorreoYa(clave) { const c = _colaCorreos.find(x => x.clave === clave); if (c) { c.sale = Date.now(); c.falla = 0; _guardarCola(); revisarCorreos(); } }
+function noMandarCorreo(clave) {
+  const c = _colaCorreos.find(x => x.clave === clave);
+  if (!c || !confirm('¿No mandar los resultados de este torneo por correo?')) return;
+  _colaCorreos = _colaCorreos.filter(x => x !== c);
+  _guardarCola(); pintarCorreos();
+  if (_tokenVigente()) fetch(WORKER_URL + '/api/correos/torneo', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + _currentCredential }, body: JSON.stringify({ clave: c.clave, cancelar: true }) }).catch(() => {});
+}
+
+async function revisarCorreos() {
+  if (_correoEnCurso || !_colaCorreos.length) return;
+  const c = _colaCorreos.find(x => x.sale <= Date.now());
+  if (!c) return;
+  const quitar = () => { _colaCorreos = _colaCorreos.filter(x => x !== c); _guardarCola(); pintarCorreos(); };
+  const st = _estadoLiga(c.liga);
+  // Se borró la liga, se jugó otra ronda o se reabrió la fase: ya no aplica
+  if (!st || Date.now() - c.cerro > CORREO_CADUCA || !_faseSigueCerrada(st, c.fase)) { quitar(); return; }
+  if (!_tokenVigente()) { renovarCredencial(); return; }
+  if (!_bajadaOk || _netEstado === 'offline') return;
+  _correoEnCurso = true; c.mandando = true; pintarCorreos();
+  try {
+    if (!c.listo) c.listo = [];
+    const paquetes = armarCorreos(c.fase, c.liga, st);
+    let total = 0;
+    for (const d of paquetes) {
+      if (c.listo.includes(d.tipo)) continue;
+      const pdf = await pdfCorreo(d);
+      const r = await fetch(WORKER_URL + '/api/correos/torneo', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + _currentCredential },
+        body: JSON.stringify({ clave: d.tipo === 'ranking' ? c.clave + ':ranking' : c.clave, datos: d, pdf })
+      });
+      if (r.status === 401) { _credVencida = true; renovarCredencial(); throw new Error('sesión'); }
+      const x = await r.json().catch(() => ({}));
+      if (x.apagado) { _fijarCorreosActivos(false); pintarCorreos(); return; }
+      if (x.estado === 'cancelado') { quitar(); return; }
+      if (!r.ok || (!x.ok && (x.fallidos || []).length)) throw new Error(x.error || 'faltaron ' + (x.fallidos || []).length);
+      c.listo.push(d.tipo); _guardarCola();
+      if (!x.ya) total = Math.max(total, x.enviados || 0);
+    }
+    quitar();
+    if (total) aviso(`📧 Resultados enviados a ${total} jugador${total === 1 ? '' : 'es'}`);
+  } catch (e) {
+    console.warn('correos', e);
+    c.falla = (c.falla || 0) + 1;
+    c.sale = Date.now() + Math.min(600000, 30000 * c.falla); // sin prisa: se reintenta solo
+    _guardarCola();
+  } finally { _correoEnCurso = false; c.mandando = false; pintarCorreos(); }
+}
+function pintarCorreos() {
+  let el = document.getElementById('correosPill');
+  const c = _colaCorreos[0];
+  if (!c || !_appInitialized) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'correosPill'; document.body.appendChild(el); }
+  const s = Math.max(0, Math.ceil((c.sale - Date.now()) / 1000));
+  const que = c.fase === 'dobles' ? 'los resultados de dobles' : 'los resultados y La Carrera';
+  const txt = c.mandando ? `Mandando ${que}…` : !_tokenVigente() || _netEstado === 'offline' ? `${que[0].toUpperCase() + que.slice(1)} salen por correo en cuanto haya internet y sesión`
+    : c.falla ? `No salieron todos los correos. Se reintenta en ${_mmss(s) === '—' ? '0:00' : _mmss(s)}` : `${que[0].toUpperCase() + que.slice(1)} salen por correo en ${s ? _mmss(s) : '0:00'}`;
+  const html = `<span>📧 ${txt}</span>${c.mandando ? '' : `<button onclick="mandarCorreoYa('${c.clave}')">Mandar ya</button><button class="no" onclick="noMandarCorreo('${c.clave}')">No mandar</button>`}`;
+  if (el._h !== html) { el.innerHTML = html; el._h = html; }
+}
+setInterval(() => { if (_colaCorreos.length) { pintarCorreos(); revisarCorreos(); } }, 1000);
+
+// ── Los datos del correo (siempre sobre torneoState; ver _conEstado) ──
+function _partidoCorreo(p, r) {
+  const n1 = p.pareja1Nombre ? [].concat(p.jugador1) : getName(p.jugador1), n2 = p.pareja2Nombre ? [].concat(p.jugador2) : getName(p.jugador2);
+  const gano1 = [].concat(p.ganador)[0] === [].concat(p.jugador1)[0];
+  const d = { a: _nom(n1), b: _nom(n2), g: gano1 ? 1 : 2, j: (p.juegos || []).map(g => [g.pts1, g.pts2]) };
+  if (p.estado === 'walkover') d.wo = 1;
+  if (tieneHc(p)) d.h = hcDe(p);
+  if (r) d.r = r;
+  return d;
+}
+// 'A/B' (dobles anotados como individuales) → ['A','B']
+function _nom(n) { return Array.isArray(n) ? n : String(n).includes('/') ? String(n).split('/').map(x => x.trim()) : String(n); }
+function _datosNoche(ps) {
+  const j = ps.filter(p => p.estado === 'jugado' && (p.juegos || []).length), out = [];
+  const nom = (p, g) => { const n = _nom(g === 1 ? (p.pareja1Nombre ? p.jugador1 : getName(p.jugador1)) : (p.pareja2Nombre ? p.jugador2 : getName(p.jugador2))); return Array.isArray(n) ? n.slice(0, -1).join(', ') + (/^h?[ií](?!e)/i.test(n[n.length - 1]) ? ' e ' : ' y ') + n[n.length - 1] : n; };
+  const marc = p => { const g1 = [].concat(p.ganador)[0] === [].concat(p.jugador1)[0]; return `${nom(p, g1 ? 1 : 2)} ${p.juegos.map(g => g1 ? `${g.pts1}–${g.pts2}` : `${g.pts2}–${g.pts1}`).join(', ')} ${nom(p, g1 ? 2 : 1)}`; };
+  // el más cerrado: menor diferencia; si empatan, el que llegó a más puntos
+  const cer = j.map(p => ({ p, d: p.juegos.reduce((a, g) => a + Math.abs(g.pts1 - g.pts2), 0) / p.juegos.length, s: Math.max(...p.juegos.map(g => g.pts1 + g.pts2)) })).sort((a, b) => a.d - b.d || b.s - a.s)[0];
+  if (cer && cer.d <= 4) out.push({ e: '🔥', t: 'El partido más cerrado', v: marc(cer.p) });
+  const lar = j.filter(p => p.duracion >= 90 && p.duracion <= 2700).sort((a, b) => b.duracion - a.duracion)[0];
+  if (lar && (!cer || lar !== cer.p)) out.push({ e: '⏱️', t: 'El partido más largo', v: `${nom(lar, 1)} vs ${nom(lar, 2)}, ${Math.round(lar.duracion / 60)} minutos` });
+  const pts = {};
+  j.forEach(p => { const h = hcDe(p); [1, 2].forEach(k => { const n = nom(p, k); pts[n] = (pts[n] || 0) + p.juegos.reduce((a, g) => a + g['pts' + k] - h[k - 1], 0); }); });
+  const top = Object.entries(pts).sort((a, b) => b[1] - a[1])[0];
+  if (top) out.push({ e: '🎯', t: 'Más puntos anotados', v: `${top[0]}, ${top[1]} puntos` });
+  return out;
+}
+const _fmtTxt = f => f === 5 ? 'mejor de 5 juegos' : f === 3 ? 'mejor de 3 juegos' : '1 juego a 11';
+
+function armarCorreos(fase, ligaId, estado) {
+  const d = _conEstado(estado, () => _resultadosCorreo(fase, ligaId));
+  // La Carrera se calcula con la app como está, no con el estado prestado
+  const rk = d.tipo === 'dobles' ? null : datosCarreraCorreo(d.fecha);
+  return rk ? [d, rk] : [d];
+}
+function _resultadosCorreo(fase, ligaId) {
+  const st = torneoState, l = (ligasContainer.ligas || []).find(x => x.id === ligaId) || {};
+  const fecha = _riFecha(_riCuando(_riNormalizar(ligaId, l.createdAt, st, l.updatedAt)) || Date.now());
+  const ret = new Set((st.jugadores || []).filter(j => j.seFue).map(j => j.nombre));
+  const fila = s => ({ n: _nom(s.nombre), g: s.pg, p: s.pp, d: s.pdif, ...(ret.has(s.nombre) ? { r: 1 } : {}) });
+  const detalle = (ps, n, que) => `${n} ${que} · ${ps.length} partido${ps.length === 1 ? '' : 's'} · ${_fmtTxt((ps.find(p => p.formato) || st).formato)}`;
+  if (fase === 'dobles') {
+    const ps = st.partidosParejas, nombres = (st.parejas || []).map(p => p.nombre), jug = {};
+    (st.parejas || []).forEach(p => { jug[p.nombre] = p.jugadores; });
+    const t = getStandings(ps, nombres).map(s => ({ ...fila(s), n: jug[s.nombre] || _nom(s.nombre) }));
+    return { tipo: 'dobles', fecha, modalidad: 'todos contra todos', detalle: detalle(ps, t.length, 'parejas'), podio: t.slice(0, 3).map(x => x.n), tabla: t,
+      partidos: ps.map(p => _partidoCorreo(p)), datos: _datosNoche(ps), cuadros: [{ t: '', n: t.map(x => x.n) }] };
+  }
+  const ps = partidosIndivTodos(), pareja = ps.some(p => _esPareja(getName(p.jugador1)));
+  let d;
+  if (esElim()) {
+    const lug = lugaresElim(), R = _rondasElim();
+    const orden = [], ya = new Set();
+    const mete = m => { if (_hecho(m) && !ya.has(m)) { ya.add(m); orden.push(_partidoCorreo(m, m.etapa === 'tercer' ? 'Partido por el 3.er lugar' : nombreRondaElim(+m.etapa.slice(1)))); } };
+    mete(partidoElim(R - 1, 0)); mete(_tercerElim());
+    for (let r = R - 2; r >= 0; r--) for (let i = 0; i < st.elim.tam / Math.pow(2, r + 1); i++) mete(partidoElim(r, i));
+    // el cuadro completo para el PDF: por ronda, quién quedó en cada lugar
+    const llaves = Array.from({ length: R }, (_, r) => Array.from({ length: st.elim.tam / Math.pow(2, r + 1) }, (_, i) => {
+      const m = partidoElim(r, i), [a, b] = ladosElim(r, i);
+      return m ? { ..._partidoCorreo(m), a: a.nombre, b: b.nombre, g: m.ganador === a.nombre ? 1 : 2, ...(m.jugador1 === a.nombre ? {} : { j: (m.juegos || []).map(g => [g.pts2, g.pts1]), h: tieneHc(m) ? [...hcDe(m)].reverse() : undefined }) } : { a: a.nombre || '', b: b.nombre || '', libre: 1 };
+    }));
+    const gp = {}; ps.forEach(p => { [p.jugador1, p.jugador2].forEach(n => { gp[n] = gp[n] || { g: 0, p: 0 }; gp[n][p.ganador === n ? 'g' : 'p']++; }); });
+    const hayHc = ps.some(tieneHc);
+    d = { tipo: 'eliminatoria', fecha, handicap: hayHc, modalidad: 'eliminación directa', detalle: detalle(ps, st.elim.siembra.length, 'jugadores'), podio: lug.slice(0, 3), lugares: lug,
+      tabla: lug.map(n => ({ n, ...(gp[n] || { g: 0, p: 0 }), d: 0 })), partidos: orden, datos: _datosNoche(ps), llaves, rondas: Array.from({ length: R }, (_, r) => nombreRondaElim(r)), siembra: st.elim.siembra, tercero: _hecho(_tercerElim()) ? _partidoCorreo(_tercerElim()) : null };
+  } else {
+    const grupos = st.modo === 'grupos', nR = (st.rondasIndiv || []).length + 1;
+    const nombres = grupos ? st.jugadores.filter(j => j.grupo === 1 || j.grupo === 2).map(j => j.nombre) : st.jugadores.filter(j => j.presente === true).map(j => j.nombre);
+    const s = getStandings(ps, nombres).filter(x => x.pj > 0);
+    if (grupos) { const o = rankingGeneralGrupos(); s.sort((a, b) => (o.indexOf(a.nombre) + 1 || 99) - (o.indexOf(b.nombre) + 1 || 99)); }
+    const t = s.map(fila);
+    const R = { semi1: 'Semifinal', semi2: 'Semifinal', final: 'Final', tercer: 'Partido por el 3.er lugar' };
+    const rondas = [...(st.rondasIndiv || []), { num: nR, partidos: st.partidos }];
+    const todos = [];
+    rondas.forEach(r => r.partidos.forEach(p => todos.push({ ..._partidoCorreo(p, R[p.etapa] || (nR > 1 ? `Ronda ${r.num}` : '')), _c: p.etapa ? 'f' : grupos ? p.grupo : r.num })));
+    const cuadros = grupos ? [1, 2].map(g => ({ t: `Grupo ${g}`, c: g, n: t.filter(x => (st.jugadores.find(j => j.nombre === x.n) || {}).grupo === g).map(x => x.n) }))
+      : rondas.map(r => ({ t: nR > 1 ? `Ronda ${r.num}` : '', c: r.num, n: t.map(x => x.n) }));
+    if (grupos) cuadros.push({ t: 'Fase final', c: 'f', n: null });
+    d = { tipo: pareja ? 'dobles' : 'singles', fecha, modalidad: grupos ? 'dos grupos y final' : nR > 1 ? `${nR} rondas` : 'todos contra todos', final: grupos ? 1 : 0, detalle: detalle(ps, t.length, pareja ? 'parejas' : 'jugadores'),
+      podio: t.slice(0, 3).map(x => x.n), tabla: t, partidos: todos, datos: _datosNoche(ps), cuadros };
+  }
+  return d;
+}
+
+// La Carrera + lo que sumó cada quien en los últimos 3 meses (mes por mes)
+function datosCarreraCorreo(fecha) {
+  const c = carrera(fecha.slice(0, 4));
+  if (!c.filas.length) return null;
+  const ms = [2, 1, 0].map(k => { const x = new Date(Date.UTC(+fecha.slice(0, 4), +fecha.slice(5, 7) - 1 - k, 1)); return x.toISOString().slice(0, 7); });
+  const porMes = ms.map(m => { const o = {}; _filasCarrera(m.slice(0, 4) === c.temporada ? c : carrera(m.slice(0, 4)), m).forEach(f => { o[f.nombre] = f.total; }); return o; });
+  const ult = c.noches[c.noches.length - 1];
+  return { tipo: 'ranking', fecha, modalidad: `temporada ${c.temporada}`, temporada: c.temporada, detalle: `${c.filas.length} jugadores · ${c.noches.length} noches · al corte del ${_fechaCorta(ult.fecha)}`,
+    meses: ms.map(m => MESES_RK[+m.slice(5) - 1]),
+    filas: c.filas.map(f => { const m = porMes.map(o => o[f.nombre] || 0), u = ult.mov[f.nombre];
+      return { n: f.nombre, total: f.total, tres: m[0] + m[1] + m[2], m, sube: f.sube || 0, nuevo: f.nuevo ? 1 : 0, ult: u ? u.neto : null, def: f.defiende ? f.defiende.pts : 0, vino: f.asist, o: [f.oro, f.plata, f.bronce] }; }) };
+}
+
+// ── PDF hecho a mano (sin librerías ni internet): texto nítido y seleccionable ──
+// Medidas en puntos, con el origen arriba a la izquierda.
+function _PDF() {
+  const paginas = [], imgs = []; let W = 612, H = 792, ops = [];
+  const n = v => (+v).toFixed(2), col = c => { const h = c.replace('#', ''); return [0, 2, 4].map(i => (parseInt(h.substr(i, 2), 16) / 255).toFixed(3)).join(' '); };
+  const med = document.createElement('canvas').getContext('2d');
+  const WIN = { '–': 150, '—': 151, '−': 150, '’': 146, '‘': 145, '“': 147, '”': 148, '•': 149, '…': 133, '€': 128 };
+  const limpio = s => [...String(s)].filter(ch => ch.charCodeAt(0) < 256 && ch.length === 1 || WIN[ch]).join('');
+  const bytes = s => [...limpio(s)].map(ch => { const k = WIN[ch] || ch.charCodeAt(0); return '\\' + k.toString(8).padStart(3, '0'); }).join('');
+  const ancho = (s, t, b) => { med.font = `${b ? 'bold ' : ''}${t * 10}px Helvetica, Arial, sans-serif`; return med.measureText(limpio(s)).width / 10; };
+  const K = .5523;
+  const circ = (x, y, r) => { const Y = H - y, k = K * r; return `${n(x + r)} ${n(Y)} m ${n(x + r)} ${n(Y + k)} ${n(x + k)} ${n(Y + r)} ${n(x)} ${n(Y + r)} c ${n(x - k)} ${n(Y + r)} ${n(x - r)} ${n(Y + k)} ${n(x - r)} ${n(Y)} c ${n(x - r)} ${n(Y - k)} ${n(x - k)} ${n(Y - r)} ${n(x)} ${n(Y - r)} c ${n(x + k)} ${n(Y - r)} ${n(x + r)} ${n(Y - k)} ${n(x + r)} ${n(Y)} c h`; };
+  const caja = (x, y, w, h, r) => { const a = H - y, b = H - y - h, k = r * (1 - K); return !r ? `${n(x)} ${n(b)} ${n(w)} ${n(h)} re` : `${n(x + r)} ${n(a)} m ${n(x + w - r)} ${n(a)} l ${n(x + w - k)} ${n(a)} ${n(x + w)} ${n(a - k)} ${n(x + w)} ${n(a - r)} c ${n(x + w)} ${n(b + r)} l ${n(x + w)} ${n(b + k)} ${n(x + w - k)} ${n(b)} ${n(x + w - r)} ${n(b)} c ${n(x + r)} ${n(b)} l ${n(x + k)} ${n(b)} ${n(x)} ${n(b + k)} ${n(x)} ${n(b + r)} c ${n(x)} ${n(a - r)} l ${n(x)} ${n(a - k)} ${n(x + k)} ${n(a)} ${n(x + r)} ${n(a)} c h`; };
+  const P = {
+    get W() { return W; }, get H() { return H; }, ancho,
+    pagina(w = 612, h = 792) { W = w; H = h; ops = []; paginas.push({ w, h, ops }); },
+    rect(x, y, w, h, c, r = 0, borde, g = 1) { ops.push(`${c ? col(c) + ' rg ' : ''}${borde ? col(borde) + ' RG ' + g + ' w ' : ''}${caja(x, y, w, h, r)} ${c && borde ? 'B' : c ? 'f' : 'S'}`); },
+    linea(x1, y1, x2, y2, c = '#cccccc', g = 1) { ops.push(`${col(c)} RG ${g} w ${n(x1)} ${n(H - y1)} m ${n(x2)} ${n(H - y2)} l S`); },
+    circulo(x, y, r, c) { ops.push(`${col(c)} rg ${circ(x, y, r)} f`); },
+    tri(x, y, r, c, abajo) { const Y = H - y, s = abajo ? -1 : 1; ops.push(`${col(c)} rg ${n(x - r)} ${n(Y - s * r * .8)} m ${n(x + r)} ${n(Y - s * r * .8)} l ${n(x)} ${n(Y + s * r * .9)} l h f`); },
+    // y = línea base; a: 'i' izquierda, 'c' centro, 'd' derecha; max = se encoge hasta caber
+    texto(s, x, y, t, { b = 0, c = '#111111', a = 'i', max = 0 } = {}) {
+      let w = ancho(s, t, b);
+      if (max && w > max) { t = Math.max(5, t * max / w); w = ancho(s, t, b); }
+      ops.push(`BT /F${b ? 2 : 1} ${n(t)} Tf ${col(c)} rg ${n(a === 'c' ? x - w / 2 : a === 'd' ? x - w : x)} ${n(H - y)} Td (${bytes(s)}) Tj ET`);
+      return w;
+    },
+    foto(im, x, y, r, nombre, borde = '#dddddd') {
+      P.circulo(x, y, r + 1.2, borde);
+      if (im) { if (!im.k) { im.k = 'I' + (imgs.push(im)); } ops.push(`q ${circ(x, y, r)} W n ${n(2 * r)} 0 0 ${n(2 * r)} ${n(x - r)} ${n(H - y - r)} cm /${im.k} Do Q`); }
+      else { P.circulo(x, y, r, '#444444'); P.texto(String(nombre)[0] || '?', x, y + r * .36, r, { b: 1, c: '#ffffff', a: 'c' }); }
+    },
+    base64() {
+      let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const pos = []; const obj = s => { pos.push(out.length); out += `${pos.length} 0 obj\n${s}\nendobj\n`; };
+      const nP = paginas.length, i0 = 5, p0 = i0 + imgs.length;
+      obj('<< /Type /Catalog /Pages 2 0 R /Lang (es-MX) >>');
+      obj(`<< /Type /Pages /Count ${nP} /Kids [${paginas.map((_, i) => `${p0 + i * 2} 0 R`).join(' ')}] >>`);
+      obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+      obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+      imgs.forEach(im => obj(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bin.length} >>\nstream\n${im.bin}\nendstream`));
+      paginas.forEach((p, i) => {
+        const s = p.ops.join('\n');
+        obj(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${p.w} ${p.h}] /Contents ${p0 + i * 2 + 1} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${imgs.map((im, k) => `/${im.k} ${i0 + k} 0 R`).join(' ')} >> >> >>`);
+        obj(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
+      });
+      const x = out.length;
+      out += `xref\n0 ${pos.length + 1}\n0000000000 65535 f \n${pos.map(p => String(p).padStart(10, '0') + ' 00000 n ').join('\n')}\ntrailer\n<< /Size ${pos.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+      return btoa(out);
+    }
+  };
+  return P;
+}
+// Las fotos pasan por canvas: salen todas en JPEG parejo, aunque la original sea PNG
+async function _fotosPdf(nombres) {
+  const r = {};
+  await Promise.all([...new Set(nombres)].map(n => new Promise(ok => {
+    const f = (ligaData.jugadores[n] || {}).foto;
+    if (!f) return ok();
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    const fin = setTimeout(ok, 6000);
+    im.onerror = () => { clearTimeout(fin); ok(); };
+    im.onload = () => {
+      clearTimeout(fin);
+      try { const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 200, 200);
+        const s = Math.max(200 / im.width, 200 / im.height); x.drawImage(im, (200 - im.width * s) / 2, (200 - im.height * s) / 2, im.width * s, im.height * s);
+        r[n] = { bin: atob(c.toDataURL('image/jpeg', .82).split(',')[1]), w: 200, h: 200 }; } catch (e) { console.warn('foto pdf', e); }
+      ok();
+    };
+    im.src = f;
+  })));
+  return r;
+}
+function _fechaLarga(f) {
+  const d = new Date(f + 'T12:00:00');
+  const s = d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
+  return s[0].toUpperCase() + s.slice(1);
+}
+
+async function pdfCorreo(d) {
+  const todos = [].concat(...(d.filas || d.tabla || []).map(f => f.n)), im = await _fotosPdf(todos);
+  const P = _PDF(), AM = '#FACC15', NE = '#111111', GR = '#777777';
+  const txt = n => [].concat(n).join(' / ');
+  const NOM = { singles: 'SINGLES', dobles: 'DOBLES', eliminatoria: 'ELIMINATORIA DIRECTA', ranking: 'LA CARRERA' };
+  const sub = d.tipo === 'eliminatoria' ? (d.handicap ? 'CON HANDICAP' : 'SIN HANDICAP') : d.modalidad.toUpperCase();
+  const cabeza = () => {
+    P.rect(0, 0, P.W, 84, NE); P.rect(0, 84, P.W, 30, AM);
+    P.texto('PING PONG EXTREMO', P.W / 2, 42, 27, { b: 1, c: '#ffffff', a: 'c' });
+    P.texto(_fechaLarga(d.fecha), P.W / 2, 66, 14, { c: '#dddddd', a: 'c' });
+    P.texto(`${NOM[d.tipo]} · ${sub}`, P.W / 2, 104, 14.5, { b: 1, a: 'c' });
+    P.texto(d.detalle, P.W / 2, 130, 10.5, { c: GR, a: 'c' });
+  };
+  const pie = () => P.texto('Ping Pong XTMO', P.W / 2, P.H - 18, 8.5, { c: '#aaaaaa', a: 'c' });
+  const medalla = (i, x, y, r) => { if (i < 3) P.circulo(x, y, r, [AM, '#C9CBD1', '#D79A63'][i]); P.texto(i + 1, x, y + r * .4, r * 1.15, { b: 1, a: 'c' }); };
+  const fotos = (n, x, y, r) => { const l = [].concat(n); l.forEach((k, i) => P.foto(im[k], x + r + i * (r * 1.7), y, r, k)); return 2 * r + (l.length - 1) * r * 1.7; };
+  const podio = y => { // deja el podio con la base en y+150
+    const base = y + 152, px = P.W / 2;
+    [[1, -150, 34, '#C9CBD1'], [0, 0, 48, AM], [2, 150, 24, '#D79A63']].forEach(([i, dx, h, c]) => {
+      const n = d.podio[i]; if (!n) return;
+      const l = [].concat(n), x = px + dx, r = l.length > 1 ? 20 : i ? 27 : 33;
+      P.rect(x - 68, base - h, 136, h, c); P.texto(`${i + 1}.º`, x, base - h / 2 + 7, i ? 17 : 23, { b: 1, a: 'c' });
+      l.forEach((k, q) => P.texto(k, x, base - h - 8 - (l.length - 1 - q) * 14, i ? 12 : 14, { b: 1, a: 'c', max: 138 }));
+      const cy = base - h - 12 - l.length * 14 - r;
+      l.forEach((k, q) => P.foto(im[k], x + (q - (l.length - 1) / 2) * (r * 2 + 5), cy, r, k, c));
+    });
+    P.linea(P.W / 2 - 222, base, P.W / 2 + 222, base, NE, 2);
+    return base;
+  };
+
+  if (d.tipo === 'ranking') {
+    P.pagina(); cabeza();
+    const X = { pos: 52, mov: 80, foto: 98, nom: 126, m: [276, 324, 372], tres: 428, vino: 470, tot: 560 };
+    const head = y => { P.rect(36, y, 540, 22, NE, 4); const h = (s, x, a = 'd', c = '#ffffff') => P.texto(s, x, y + 15, 9, { b: 1, c, a });
+      h('#', X.pos, 'c'); h('JUGADOR', X.nom, 'i'); d.meses.forEach((m, i) => h(m.slice(0, 3).toUpperCase(), X.m[i])); h('3 MESES', X.tres); h('VINO', X.vino); h('TOTAL', X.tot, 'd', AM); return y + 22; };
+    const alto = Math.max(19, Math.min(26, (792 - 174 - 96) / d.filas.length));
+    let y = head(144);
+    d.filas.forEach((f, i) => {
+      if (y + alto > 730) { pie(); P.pagina(); y = head(40); }
+      const c = y + alto / 2, t = Math.min(12, alto * .5), b = c + t * .36;
+      if (i % 2) P.rect(36, y, 540, alto, '#F6F6F6');
+      medalla(i, X.pos, c, Math.min(9.5, alto * .42));
+      if (f.nuevo) P.texto('nuevo', X.mov, b - 1, 7, { c: '#2563EB', a: 'c', b: 1 }); else if (f.sube) { P.tri(X.mov - 6, c, 3.6, f.sube > 0 ? '#15803D' : '#DC2626', f.sube < 0); P.texto(Math.abs(f.sube), X.mov + 1, b - 1, 9, { b: 1, c: f.sube > 0 ? '#15803D' : '#DC2626' }); }
+      P.foto(im[f.n], X.foto + 10, c, alto * .4, f.n);
+      const w = P.texto(f.n, X.nom, b, t, { b: 1, max: 96 });
+      if (f.def) { P.rect(X.nom + w + 5, c - 5.5, 22, 11, '#FEF3C7', 3); P.texto('D ' + f.def, X.nom + w + 16, c + 2.6, 7, { b: 1, c: '#8a5a00', a: 'c' }); }
+      f.m.forEach((v, k) => P.texto(v || '·', X.m[k], b, t * .92, { c: '#555555', a: 'd' }));
+      P.texto(f.tres, X.tres, b, t, { b: 1, a: 'd' }); P.texto(f.vino, X.vino, b, t * .92, { c: GR, a: 'd' }); P.texto(f.total, X.tot, b, t * 1.2, { b: 1, a: 'd' });
+      y += alto;
+    });
+    y += 16;
+    ['Total: puntos de la temporada; define el lugar. 3 meses: lo que sumaron en ' + d.meses.join(', ') + '. Vino: noches jugadas.',
+      'Venir vale 50 puntos. Por lugar en singles: 100, 90, 80, 50, 40, 30, 20, 10, 5 y 5. Los dobles no mueven esta tabla.',
+      'D: puntos que defiende la próxima noche por haber quedado entre los 3 primeros. Si falta, los pierde.'].forEach(s => { P.texto(s, 36, y, 8.6, { c: '#666666', max: 540 }); y += 12.5; });
+    pie();
+    return P.base64();
+  }
+
+  if (d.tipo === 'eliminatoria') { // el cuadro completo, a lo ancho
+    const R = d.llaves.length, cols = 2 * (R - 1) + 1, W = 792, H = Math.max(612, 250 + (d.llaves[0].length / (R > 1 ? 2 : 1)) * 44);
+    P.pagina(W, H); cabeza();
+    const gap = R >= 5 ? 9 : 14, cw = Math.min(190, (W - 48 - gap * (cols - 1)) / cols), x0 = (W - cw * cols - gap * (cols - 1)) / 2;
+    const top = 168, bot = H - 40, ch = Math.min(34, (bot - top) / (d.llaves[0].length / (R > 1 ? 2 : 1)) - 6);
+    const fs = Math.min(11, cw / 12.5), seed = n => d.siembra.indexOf(n) + 1;
+    const celda = (m, x, y, final) => {
+      const fila = k => { const n = k ? m.b : m.a, gano = m.g === k + 1 && !m.libre, yy = y - ch / 2 + (k + .5) * ch / 2, b = yy + fs * .36;
+        if (!n) return;
+        P.texto(seed(n), x + 4, b - .5, fs * .68, { b: 1, c: '#B45309' });
+        const p = m.libre ? '' : m.wo ? (gano ? 'W.O.' : '') : m.j.map(q => q[k]).join(' '), h = (m.h || [])[k];
+        const pw = p ? P.texto(p, x + cw - 5, b, fs * 1.05, { b: 1, a: 'd', c: gano ? '#15803D' : '#999999' }) : 0;
+        const hw = h ? P.ancho('+' + h, fs * .75, 1) + 5 : 0;
+        if (h) { P.rect(x + cw - 9 - pw - hw, yy - fs * .5, hw, fs, AM, 2); P.texto('+' + h, x + cw - 9 - pw - hw / 2, yy + fs * .27, fs * .75, { b: 1, a: 'c' }); }
+        P.texto(n, x + 5 + fs * 1.05, b, fs, { b: gano ? 1 : 0, c: gano || m.libre ? NE : '#888888', max: cw - 16 - fs - pw - hw }); };
+      if (m.libre) { const n = m.a || m.b; P.rect(x, y - ch / 4, cw, ch / 2, '#F7F7F7', 3, '#dddddd', .6); P.texto(seed(n), x + 4, y + fs * .3, fs * .68, { b: 1, c: '#B45309' }); P.texto(n, x + 5 + fs * 1.05, y + fs * .36, fs, { c: '#666666', max: cw * .62 }); P.texto('pasa', x + cw - 5, y + fs * .3, fs * .68, { c: '#aaaaaa', a: 'd' }); return; }
+      P.rect(x, y - ch / 2, cw, ch, '#ffffff', 4, final ? '#EAB308' : '#999999', final ? 2 : .8); P.linea(x + 4, y, x + cw - 4, y, '#e5e5e5', .6); fila(0); fila(1);
+    };
+    const mid = (top + bot) / 2, xc = x0 + (R - 1) * (cw + gap);
+    for (let r = 0; r < R - 1; r++) { const n = d.llaves[r].length / 2, paso = (bot - top) / n;
+      for (const lado of [0, 1]) { const x = lado ? x0 + (cols - 1 - r) * (cw + gap) : x0 + r * (cw + gap);
+        P.texto(d.rondas[r], x + cw / 2, 152, Math.min(9.5, cw / 9.5), { b: 1, c: GR, a: 'c', max: cw + gap - 2 });
+        for (let i = 0; i < n; i++) { const y = top + paso * (i + .5), s = lado ? -1 : 1, xe = lado ? x : x + cw, yp = r === R - 2 ? mid : top + paso * 2 * (Math.floor(i / 2) + .5);
+          P.linea(xe, y, xe + s * gap / 2, y, '#bbbbbb'); P.linea(xe + s * gap / 2, y, xe + s * gap / 2, yp, '#bbbbbb'); P.linea(xe + s * gap / 2, yp, xe + s * gap, yp, '#bbbbbb');
+          celda(d.llaves[r][lado * n + i], x, y); } } }
+    const g = d.podio[0];
+    P.foto(im[g], xc + cw / 2, mid - ch / 2 - 66, 27, g, AM); P.texto(g, xc + cw / 2, mid - ch / 2 - 22, 15, { b: 1, a: 'c', max: cw }); P.texto('CAMPEÓN', xc + cw / 2, mid - ch / 2 - 10, 8, { b: 1, c: '#B45309', a: 'c' });
+    celda(d.llaves[R - 1][0], xc, mid, 1);
+    if (d.tercero) { P.texto('3.er lugar', xc + cw / 2, mid + ch / 2 + 24, 9, { b: 1, c: GR, a: 'c' }); celda(d.tercero, xc, mid + ch + 30); }
+    if (d.handicap) P.texto('En amarillo, el handicap: los puntos con los que empezó cada juego. El número chico es la siembra.', W / 2, H - 30, 8.5, { c: GR, a: 'c' });
+    pie();
+    // página 2: lugares
+    P.pagina(); cabeza(); let y = podio(142) + 26;
+    const alto = Math.min(26, (792 - y - 40) / d.lugares.length);
+    d.lugares.forEach((n, i) => { const c = y + alto / 2; if (i % 2) P.rect(120, y, 372, alto, '#F6F6F6'); medalla(i, 140, c, alto * .38); P.foto(im[n], 172, c, alto * .4, n); P.texto(n, 192, c + 4.2, 12, { b: 1 }); const f = d.tabla[i]; P.texto(`ganó ${f.g}, perdió ${f.p}`, 480, c + 4, 10, { c: GR, a: 'd' }); y += alto; });
+    pie();
+    return P.base64();
+  }
+
+  // singles y dobles: podio + tabla, y los cuadros «quién contra quién»
+  P.pagina(); cabeza(); let y = podio(142) + 20;
+  P.rect(60, y, 492, 22, NE, 4); [['#', 80, 'c'], [d.tipo === 'dobles' ? 'PAREJA' : 'JUGADOR', 104, 'i'], ['GANÓ', 400, 'c'], ['PERDIÓ', 460, 'c'], ['DIF.', 520, 'c']].forEach(([s, x, a]) => P.texto(s, x, y + 15, 9, { b: 1, c: '#ffffff', a })); y += 22;
+  const alto = Math.min(26, (792 - y - 56) / d.tabla.length);
+  d.tabla.forEach((f, i) => { const c = y + alto / 2, t = Math.min(12.5, alto * .52), b = c + t * .36; if (i % 2) P.rect(60, y, 492, alto, '#F6F6F6'); medalla(i, 80, c, alto * .38); const w = fotos(f.n, 104, c, alto * .4);
+    P.texto(txt(f.n) + (f.r ? '  (se retiró)' : ''), 104 + w + 8, b, t, { b: 1, max: 270 - w }); P.texto(f.g, 400, b, t * 1.1, { b: 1, c: '#15803D', a: 'c' }); P.texto(f.p, 460, b, t, { c: '#555555', a: 'c' }); P.texto(f.d, 520, b, t, { c: '#555555', a: 'c' }); y += alto; });
+  P.texto('Dif.: puntos que anotó en los partidos que perdió; con eso se desempata.', 60, y + 15, 8.6, { c: GR }); pie();
+
+  let yy = 1e9;
+  const inicio = (alto, tit) => { if (yy + alto > 750) { P.pagina(); cabeza(); yy = 150; } if (tit) { P.texto(tit, 36, yy + 12, 13, { b: 1 }); yy += 22; } };
+  d.cuadros.forEach(q => {
+    const ps = d.partidos.filter(p => q.c === undefined || p._c === q.c);
+    if (!ps.length) return;
+    if (!q.n) { // fase final de los grupos
+      inicio(30 + ps.length * 24, q.t);
+      ps.forEach(p => { P.texto(p.r, 36, yy + 14, 10, { c: GR }); P.texto(`${txt(p.g === 1 ? p.a : p.b)} le ganó a ${txt(p.g === 1 ? p.b : p.a)}`, 180, yy + 14, 11.5, { b: 1 }); P.texto(p.wo ? 'W.O.' : p.j.map(x => p.g === 1 ? `${x[0]}–${x[1]}` : `${x[1]}–${x[0]}`).join(', '), 576, yy + 14, 11.5, { b: 1, a: 'd', c: '#15803D' }); P.linea(36, yy + 22, 576, yy + 22, '#eeeeee'); yy += 24; });
+      pie(); return;
+    }
+    const N = q.n.length, dobles = Array.isArray(q.n[0]), izq = dobles ? 128 : 92, cw = Math.min(64, (540 - izq) / N), ch = Math.min(40, Math.max(17, cw * .78)), hd = dobles ? 34 : 26;
+    inicio(hd + N * ch + 60, q.t || 'Quién contra quién');
+    P.rect(36, yy, izq + cw * N, hd, NE, 4);
+    q.n.forEach((n, i) => { const l = dobles ? n : cw < 56 ? String(n).split(' ') : [n]; l.forEach((k, z) => P.texto(k, 36 + izq + cw * (i + .5), yy + hd / 2 + 3 + (z - (l.length - 1) / 2) * 10, 8.5, { b: 1, c: '#ffffff', a: 'c', max: cw - 3 })); });
+    yy += hd;
+    q.n.forEach((n, i) => {
+      if (i % 2) P.rect(36, yy, izq + cw * N, ch, '#F6F6F6');
+      const r = Math.min(9, ch * .36), l = [].concat(n);
+      if (dobles) l.forEach((k, z) => P.texto(k, 42, yy + ch / 2 + 3 + (z - .5) * Math.min(12, ch * .42), Math.min(9.5, ch * .34), { b: 1, max: izq - 10 }));
+      else { P.foto(im[n], 46, yy + ch / 2, r, n); P.texto(n, 60, yy + ch / 2 + 3.4, 9.5, { b: 1, max: izq - 28 }); }
+      q.n.forEach((m, k) => {
+        const x = 36 + izq + cw * k, cx = x + cw / 2, cy = yy + ch / 2;
+        if (i === k) { P.rect(x, yy, cw, ch, '#E5E5E5'); return; }
+        const p = ps.find(z => (txt(z.a) === txt(n) && txt(z.b) === txt(m)) || (txt(z.a) === txt(m) && txt(z.b) === txt(n)));
+        if (!p) return;
+        const soyA = txt(p.a) === txt(n), gane = (p.g === 1) === soyA;
+        if (gane) P.rect(x + 1, yy + 1, cw - 2, ch - 2, '#DCFCE7', 2);
+        const s = p.wo ? 'W.O.' : p.j.map(z => soyA ? `${z[0]}–${z[1]}` : `${z[1]}–${z[0]}`), lin = [].concat(s), t = Math.min(11, cw * .27, ch / lin.length * .62);
+        lin.forEach((v, z) => P.texto(v, cx, cy + t * .36 + (z - (lin.length - 1) / 2) * t * 1.15, t, { b: gane ? 1 : 0, c: gane ? '#15803D' : '#777777', a: 'c', max: cw - 3 }));
+      });
+      yy += ch;
+    });
+    P.texto('Se lee de izquierda a derecha: en verde, los partidos que ganó el jugador del renglón.', 36, yy + 14, 8.6, { c: GR }); yy += 34; pie();
+  });
+  return P.base64();
+}
+
 // ===================== GOOGLE LOGIN + CLOUD SYNC =====================
 const WORKER_URL = 'https://pingpong-worker.noisy-shape-4fc9.workers.dev';
 const USER_CACHE_KEY = 'pptorneo_user_v1';
@@ -8784,6 +9218,7 @@ let _ultimaBajada = 0;
 let _bajando = false;
 
 function _fusionarNube(data) {
+  _fijarCorreosActivos(data.correos);
   if (data.ligaData) mergeLigaData(data.ligaData);
   if (data.ligasData) mergeLigas(data.ligasData);
   try { _aplicarRenombres(); _migrarNombreRicardo(); } catch (e) { console.warn('renombres', e); }
