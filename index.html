@@ -8,7 +8,6 @@
 <meta name="copyright" content="&#82;&#76;&#82;&#32;&#50;&#48;&#50;&#54;">
 <title>Ping Pong XTMO</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏓</text></svg>">
-<script src="https://accounts.google.com/gsi/client" async onerror="window._gsiFallo=true"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -25,7 +24,9 @@ nav::-webkit-scrollbar{display:none}
 #redDot .pt{width:10px;height:10px;border-radius:50%;flex-shrink:0}
 #redDot.off .pt{animation:latido 1.6s ease-in-out infinite}
 @keyframes latido{0%,100%{opacity:1}50%{opacity:.35}}
-@media(max-width:900px){#redDot .tx{display:none}}
+@media(max-width:900px){#redDot .tx{display:none}#redDot.alerta .tx{display:inline}}
+#redDot.alerta{background:#FEE2E2;color:#991B1B;border:1.5px solid #DC2626}#redDot.alerta .pt{animation:latido 1.2s ease-in-out infinite}
+.sin-subir{background:#FEE2E2;border:1.5px solid #DC2626;color:#991B1B;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;line-height:1.35;cursor:pointer}
 #topRank{flex:none;min-width:0;transition:none;align-self:center;flex-shrink:0;padding:6px 12px;margin:0 8px;border:2px solid #000;border-radius:6px;background:#fff;color:#000;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
 #topRank:hover{background:#f5f5f5}
 .rk-wrap{overflow:auto;max-height:100%}
@@ -289,10 +290,15 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
 .pe-switch{display:flex;gap:12px;align-items:center;border:2px solid #000;border-radius:10px;padding:10px 12px;cursor:pointer;user-select:none}.pe-switch small{display:block;color:#666;font-size:12px;font-weight:400}
 /* ELIMINATORIAS: el cuadro */
 .el-pagina{padding:10px 16px 90px}
-.el-barra{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:8px}
+.el-barra{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:8px}
+.el-barra>.btn,.el-barra>.el-placa{height:46px;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin:0}
+.el-titulo{display:flex;align-items:baseline;gap:10px;margin-right:auto;white-space:nowrap}
+@media(max-width:600px){.el-titulo{flex:1 1 100%}.el-barra>.el-placa{flex:1 1 100%}.el-barra>.btn{flex:1 1 0;justify-content:center;font-size:12px;padding:0 8px}}
+.el-fila{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.el-fila .el-et{font-size:12px;color:#888;font-weight:600;margin:0 2px 0 6px}.el-fila .el-et:first-child{margin-left:0}
 .el-sw{border:none;background:none;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
-.el-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1}
-.el-chip{border:1.5px solid #000;background:#fff;border-radius:16px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.el-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.el-chip{border:1.5px solid #000;background:#fff;border-radius:16px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;line-height:18px}
 .el-chip.jugando{background:#000;color:#fff}.el-chip.jugando b{color:#FACC15}.el-chip.pausado{background:#FEF3C7}
 .el-scroll{overflow-x:auto;padding:4px 0 10px}
 .el-cuadro{display:grid;grid-template-columns:repeat(var(--cols),minmax(150px,290px));gap:26px;justify-content:center;min-height:min(62vh,640px)}
@@ -357,13 +363,13 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
 .ep-caja{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}.ep-caja ul{margin:8px 0 0;padding-left:18px;color:#666;font-size:12px;line-height:1.5}
 .ep-jugar{width:100%;padding:15px;border:none;border-radius:10px;background:#16A34A;color:#fff;font-size:18px;font-weight:900;cursor:pointer}.ep-jugar:disabled{background:#ddd;color:#888;cursor:default}
 /* ELIMINATORIAS: la placa del handicap y acomodar el cuadro */
-.el-placa{display:inline-flex;align-items:center;gap:10px;border:2px solid #000;border-radius:12px;padding:7px 14px 7px 10px;background:#fff;cursor:pointer;user-select:none;transition:.15s;max-width:420px}
+.el-placa{display:inline-flex;align-items:center;gap:10px;border:2px solid #000;border-radius:12px;padding:0 14px 0 10px;background:#fff;cursor:pointer;user-select:none;transition:.15s;white-space:nowrap}
 .el-placa:hover{box-shadow:0 3px 12px rgba(0,0,0,.16)}
-.el-placa b{display:block;font-size:14px;font-weight:900;letter-spacing:.4px}
-.el-placa small{display:block;font-size:11px;color:#666;font-weight:500;line-height:1.3}
+.el-placa b{display:block;font-size:13px;font-weight:900;letter-spacing:.4px;line-height:16px}
+.el-placa small{display:block;font-size:11px;color:#666;font-weight:500;line-height:14px}
 .el-placa.on{background:#FACC15}.el-placa.on small{color:#4a3800}
 .el-placa.lock{cursor:help;border-style:dashed}.el-placa.lock .sw{opacity:.55}
-.el-acomoda{background:#F0F9FF;border:1px dashed #38BDF8;border-radius:10px;padding:7px 12px;font-size:13px;color:#075985;text-align:center;margin:0 auto 8px;max-width:760px}
+.el-acomoda{background:#F0F9FF;border:1px dashed #38BDF8;border-radius:10px;padding:6px 14px;font-size:13px;color:#075985;margin:0 0 8px;width:fit-content;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [data-sw]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 [data-sw] img{-webkit-user-drag:none;pointer-events:none}
 .el-celda [data-sw]:hover,.el-bye[data-sw]:hover{background:#FEF9C3}
@@ -1082,6 +1088,7 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
   <div class="modal-box" style="max-width:1020px;width:94%;max-height:90vh;overflow-y:auto">
     <div style="display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start">
       <div style="flex:0 0 310px;min-width:230px;max-width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:16px">
+        <div class="sin-subir" style="display:none" onclick="clickRedDot()" title="Toca para reintentar">⚠ Partida no guardada en la nube. Conecta el internet y los puntos se suben solos.</div>
         <h2 id="finIndivTitulo" style="margin:0">🏆 ¡Individual Terminado!</h2>
         <div id="finIndivPodio"></div>
         <p id="finIndivMsg" style="display:none"></p>
@@ -3366,6 +3373,7 @@ function setFinVista(v) {
   renderFinIndivTabla();
 }
 function prepararModalFinIndiv() {
+  try { renderRedDot(); } catch {} // aviso de «partida no guardada» al día
   const t = document.getElementById('finIndivTitulo');
   const ronda = rondaIndivActual();
   if (t) t.textContent = hayRondasIndiv() ? `🏆 ¡Ronda ${ronda} terminada!` : '🏆 ¡Individual Terminado!';
@@ -6004,12 +6012,12 @@ function renderElim() {
   }
   const chip = m => `<button class="el-chip ${m.estado}" onclick="abrirPartidoElim('${m.id}')">${m.mesa && m.estado !== 'por_jugar' ? `<b>Mesa ${m.mesa}</b>` : '<b>▶</b>'} ${m.jugador1} ${m.estado === 'por_jugar' ? 'vs' : `${m.juegoActual.pts1}–${m.juegoActual.pts2}`} ${m.jugador2}</button>`;
   c.innerHTML = `<div class="el-pagina">${banner}
-    <div class="el-barra"><strong>⚔️ Eliminatorias</strong><span style="color:#777;font-size:13px">${hechos} de ${total} partidos</span>
-      ${enJuego ? placaHandicapHtml() : torneoState.elim.handicap ? '<span style="font-size:13px;color:#777">⚖️ con handicap</span>' : ''}
-      ${enJuego ? '<button class="btn btn-sm" onclick="abrirGenteElim()" title="Alguien se tiene que ir, regresó o llegó tarde">🚪 ¿Se va alguien? ¿Llegó alguien?</button>' : ''}
-      <span class="el-chips">${vivos.map(chip).join('')}${enJuego && listos.length ? `<span style="font-size:12px;color:#888">Siguientes:</span>${listos.slice(0, 4).map(chip).join('')}${listos.length > 4 ? `<span style="font-size:12px;color:#888">+${listos.length - 4}</span>` : ''}` : ''}</span>
+    <div class="el-barra"><span class="el-titulo"><strong>⚔️ Eliminatorias</strong><span style="color:#777;font-size:13px">${hechos} de ${total} partidos</span>${!enJuego && torneoState.elim.handicap ? '<span style="font-size:13px;color:#777">⚖️ con handicap</span>' : ''}</span>
+      ${enJuego ? placaHandicapHtml() : ''}
+      ${enJuego ? '<button class="btn btn-sm" onclick="abrirGenteElim()" title="Alguien se tiene que ir, regresó o llegó tarde">🚪 ¿Se va o llega alguien?</button>' : ''}
       ${enJuego && !ps.some(p => p.estado !== 'por_jugar') ? '<button class="btn btn-sm" onclick="volverAConfig()" title="¿Llegó alguien? Vuelve a la lista y arma el cuadro de nuevo">✏️ Editar jugadores</button>' : ''}</div>
-    ${enJuego && _puedeAcomodar() ? '<div class="el-acomoda">✋ <b>Acomódalos a su gusto:</b> arrastra a un jugador sobre otro y cambian de lugar. Se puede hasta que se marque el primer partido.</div>' : ''}
+    ${vivos.length || (enJuego && listos.length) ? `<div class="el-fila">${vivos.length ? `<span class="el-et">En juego:</span>${vivos.map(chip).join('')}` : ''}${enJuego && listos.length ? `<span class="el-et">Siguientes:</span>${listos.slice(0, 4).map(chip).join('')}${listos.length > 4 ? `<span class="el-et">+${listos.length - 4}</span>` : ''}` : ''}</div>` : ''}
+    ${enJuego && _puedeAcomodar() ? '<div class="el-acomoda">✋ Arrastra un jugador sobre otro para cambiarlos de lugar</div>' : ''}
     ${cuadroElimHtml()}
     <div class="el-pie">Toca un partido para jugarlo, poner el marcador o corregirlo. El número chiquito es la siembra${torneoState.elim.handicap ? '; el <span class="el-hc">+3</span> es la ventaja con la que empieza' : ''}.</div>
     ${cumpleStripHtml()}</div>`;
@@ -6198,9 +6206,7 @@ document.addEventListener('keydown', e => {
 function _elimEmpezo(st = torneoState) { return (st.partidos || []).some(p => p.estado !== 'por_jugar'); }
 function placaHandicapHtml() {
   const on = !!torneoState.elim.handicap, lock = _elimEmpezo();
-  const t = lock ? `Ya empezó: toda la partida va ${on ? 'con' : 'sin'} handicap.`
-    : on ? 'El que llega abajo empieza con ventaja. Se puede apagar hasta que se marque el primer partido.'
-    : 'Todos empiezan 0 – 0. Préndelo y la app empareja cada cruce.';
+  const t = lock ? 'Ya empezó: no se cambia' : on ? 'El de abajo empieza con ventaja' : 'Todos empiezan 0 – 0';
   return `<div class="el-placa${on ? ' on' : ''}${lock ? ' lock' : ''}" onclick="toggleHandicapElim()" role="switch" aria-checked="${on}" title="${lock ? 'Para cambiarlo hay que armar un cuadro nuevo' : 'Prender o apagar el handicap'}">
     <span class="sw${on ? ' on' : ''}"><i></i></span><span><b>${lock ? '🔒' : '⚖️'} ${on ? 'CON HANDICAP' : 'SIN HANDICAP'}</b><small>${t}</small></span></div>`;
 }
@@ -9123,7 +9129,7 @@ function descargarDirectorioPDF() {
 // Hay 3 minutos para corregir un marcador o detenerlo. Sin internet se queda
 // en la fila y sale al volver la conexión (hasta 24 horas después).
 const CORREOS_KEY = 'pptorneo_correos', CORREOS_ON_KEY = 'pptorneo_correosActivos';
-const CORREO_ESPERA = 180000, CORREO_CADUCA = 24 * 3600000;
+const CORREO_ESPERA = 180000, CORREO_CADUCA = 72 * 3600000; // si se fue el internet toda la noche, salen al día siguiente
 let _correosActivos = (() => { try { return localStorage.getItem(CORREOS_ON_KEY) === '1'; } catch { return false; } })();
 let _colaCorreos = (() => { try { const c = JSON.parse(localStorage.getItem(CORREOS_KEY)); return Array.isArray(c) ? c : []; } catch { return []; } })();
 let _correoEnCurso = false;
@@ -9190,7 +9196,9 @@ async function revisarCorreos() {
       const pdf = await pdfCorreo(d);
       const r = await fetch(WORKER_URL + '/api/correos/torneo', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + _currentCredential },
-        body: JSON.stringify({ clave: d.tipo === 'ranking' ? c.clave + ':ranking' : c.clave, datos: d, pdf })
+        body: JSON.stringify({ clave: d.tipo === 'ranking' ? c.clave + ':ranking' : c.clave, datos: d, pdf }),
+        // internet a medias: no se queda colgado; se reintenta solo (el servidor no repite a quien ya le llegó)
+        signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined
       });
       if (r.status === 401) { _credVencida = true; renovarCredencial(); throw new Error('sesión'); }
       const x = await r.json().catch(() => ({}));
@@ -9623,7 +9631,9 @@ async function handleGoogleLogin(response) {
       const res = await fetch(WORKER_URL + '/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ credential: _currentCredential })
+        body: JSON.stringify({ credential: _currentCredential }),
+        // internet a medias: a los 10 s se entra con lo de esta compu y se sincroniza después
+        signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined
       });
       if (res.ok) {
         const data = await res.json();
@@ -10062,7 +10072,14 @@ function renderRedDot() {
   if (!el) return;
   let color, texto, tip, cls = '';
   const pend = hayPendiente();
-  if (_netEstado === 'offline') {
+  const sinSubir = !!_currentUser && pend && !_syncEnCurso && (_netEstado === 'offline' || (!_tokenVigente() && Date.now() - _inicioApp > 20000) || !!_errorNube);
+  document.querySelectorAll('.sin-subir').forEach(x => { x.style.display = sinSubir ? '' : 'none'; });
+  if (sinSubir) {
+    color = '#DC2626'; cls = 'alerta';
+    texto = _netEstado === 'offline' ? '⚠ Partida no guardada · conecta el internet' : _errorNube ? '⚠ Partida no guardada · error de la nube' : '⚠ Partida no guardada · toca para reconectar';
+    tip = 'Los puntos están guardados en esta computadora, pero todavía no en la nube. '
+      + (_netEstado === 'offline' ? 'Conecta el internet y se suben solos.' : _errorNube ? `La nube respondió con un error (${_errorNube}); se reintenta solo.` : 'Toca aquí para reconectar tu cuenta y subirlos.');
+  } else if (_netEstado === 'offline') {
     color = '#F59E0B'; cls = 'off';
     texto = 'Sin internet · autónoma';
     tip = 'No hay internet. La app sigue funcionando completa y todo se guarda en esta computadora.'
@@ -10107,6 +10124,9 @@ window.addEventListener('online', () => { _netEstado = 'online'; renderRedDot();
 window.addEventListener('offline', () => { _netEstado = 'offline'; renderRedDot(); });
 setInterval(cicloConexion, 30000);
 document.addEventListener('DOMContentLoaded', () => { renderRedDot(); setTimeout(cicloConexion, 1500); });
+// La librería de Google entra DESPUÉS de que la página cargó: con internet a
+// medias (WiFi que no responde) antes dejaba la página «cargando» para siempre.
+if (document.readyState === 'complete') _cargarGoogle(); else window.addEventListener('load', () => setTimeout(_cargarGoogle, 0));
 
 function continueWithoutLogin() {
   // App ya abierta (la pantalla salió para reconectar): solo cerrarla, sin

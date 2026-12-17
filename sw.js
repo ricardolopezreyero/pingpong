@@ -1,6 +1,6 @@
 // Ping Pong XTMO · service worker (modo autónomo sin internet)
 // - La página (index.html): primero red (para recibir siempre la versión
-//   nueva), con respaldo en caché si no hay internet o tarda más de 4 s.
+//   nueva), con respaldo en caché si no hay internet o tarda más de 3 s.
 // - Audio, fotos e imágenes de la guía: de la caché (y se refrescan en fondo).
 // - Nada de otros dominios (nube, Google) pasa por aquí.
 const CACHE = 'pptorneo-v1';
@@ -57,7 +57,7 @@ self.addEventListener('fetch', e => {
         return res;
       });
       try {
-        return await conTiempo(red, 4000);
+        return await conTiempo(red, 3000);
       } catch {
         e.waitUntil(red.catch(() => null)); // red lenta: se entrega la copia guardada y la nueva queda para la próxima
         return (await cache.match(clave)) || (esApp ? await cache.match('./') : null) || Response.error();

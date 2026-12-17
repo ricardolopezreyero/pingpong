@@ -1,4 +1,4 @@
-import { TIPOS, datosValidos, enviarUno } from './correos.js';
+import { TIPOS, datosValidos, enviarUno, cumplesProximos } from './correos.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -180,7 +180,7 @@ async function mandarTorneo(env, { sub, email, ligaData, token, base, clave, d, 
   const J = ligaData.jugadores || {}, arch = ligaData.archivados || {};
   const para = Object.entries(J).filter(([n, j]) => j && !n.includes('/') && !((arch[n] || {}).si) && j.perfil && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(j.perfil.correo || '') && prefsCorreo(j.perfil)[d.tipo]);
   const llave = await llaveResend(env);
-  const ctx = { base, token, form: FORM_FICHA, fotos: fotosDe(J), alias: {} };
+  const ctx = { base, token, form: FORM_FICHA, fotos: fotosDe(J), alias: {}, cumples: cumplesProximos(J, arch, d.fecha) };
   // Si cambió de nombre y la nube todavía trae el anterior, se le habla por el nuevo
   const ren = ligaData.renombres || {};
   for (const [nombre, j] of para) {
@@ -302,7 +302,7 @@ async function manejar(request, env, ejec) {
         const j = tiene(J, b.jugador) ? J[b.jugador] : null;
         if (!j || !j.perfil || !j.perfil.correo) return json({ error: 'Ese jugador no tiene correo' }, 404);
         const fotos = fotosDe(J), como = String(b.como || b.jugador);
-        const ok = await enviarUno(await llaveResend(env), { para: j.perfil.correo, nombre: como, llaveNombre: b.jugador, formato: b.formato, d: b.datos, pdf, prueba: true, ctx: { base: BASE_CORREO, token: u.token, form: FORM_FICHA, fotos, alias: { [como]: b.jugador } } });
+        const ok = await enviarUno(await llaveResend(env), { para: j.perfil.correo, nombre: como, llaveNombre: b.jugador, formato: b.formato, d: b.datos, pdf, prueba: true, ctx: { base: BASE_CORREO, token: u.token, form: FORM_FICHA, fotos, alias: { [como]: b.jugador }, cumples: cumplesProximos(J, (parseJson(u.liga_data, {}).archivados || {}), b.datos.fecha) } });
         return json({ ok }, ok ? 200 : 502);
       }
 

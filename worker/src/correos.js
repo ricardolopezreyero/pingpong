@@ -262,6 +262,55 @@ function mensajePersonal(ctx, d, yo) {
   ]);
 }
 
+// ---------- cumpleaños que vienen (los siguientes 14 días desde la noche) ----------
+// Se calcula en el worker con las fichas al día; va en todos los correos.
+export function cumplesProximos(J, arch, fecha) {
+  const [y, m, d] = String(fecha || '').split('-').map(Number);
+  if (!y || !m || !d) return null;
+  const base = Date.UTC(y, m - 1, d), DIA = 864e5, dow = new Date(base).getUTCDay();
+  const martes = (2 - dow + 7) % 7 || 7; // días a la próxima noche de ping pong
+  const l = [];
+  for (const [n, j] of Object.entries(J || {})) {
+    if (!j || !j.cumple || n.includes('/') || ((arch || {})[n] || {}).si) continue;
+    const [mm, dd] = String(j.cumple).split('-').map(Number);
+    if (!mm || !dd) continue;
+    let t = Date.UTC(y, mm - 1, dd);
+    if (t < base) t = Date.UTC(y + 1, mm - 1, dd);
+    const f = new Date(t);
+    l.push({ n, dias: Math.round((t - base) / DIA), f: `${DIAS[f.getUTCDay()]} ${f.getUTCDate()} de ${MESES[f.getUTCMonth()]}` });
+  }
+  l.sort((a, b) => a.dias - b.dias || a.n.localeCompare(b.n));
+  const fm = new Date(base + martes * DIA);
+  return { martes, fMartes: `martes ${fm.getUTCDate()} de ${MESES[fm.getUTCMonth()]}`, prox: l.filter(x => x.dias <= 14), sig: l[0] || null, con: l.map(x => x.n) };
+}
+const faltan = x => (x.dias === 0 ? '¡es HOY!' : `${x.dias === 1 ? 'falta 1 día' : `faltan ${x.dias} días`}`);
+function lineasCumples(ctx, yo) {
+  const c = ctx.cumples;
+  if (!c) return null;
+  const esta = c.prox.filter(x => x.dias <= c.martes), sigue = c.prox.filter(x => x.dias > c.martes);
+  const fila = x => `${x.n}${x.n === yo ? ' (TÚ)' : ''} · ${x.f} · ${faltan(x)}${x.dias === c.martes ? ' · cae en martes' : ''}`;
+  const L = [];
+  if (esta.length) L.push(`Antes del ${c.fMartes}:`, ...esta.map(fila));
+  if (sigue.length) L.push('La siguiente semana:', ...sigue.map(fila));
+  if (!c.prox.length) L.push(c.sig ? `No hay cumpleaños en las próximas dos semanas. El que sigue: ${fila(c.sig)}.` : 'Todavía nadie ha puesto su cumpleaños.');
+  if (!c.con.includes(yo)) L.push('¿Y el tuyo? Ponlo en tu ficha y te festejamos.');
+  return L;
+}
+function bloqueCumples(ctx, yo) {
+  const c = ctx.cumples;
+  if (!c) return '';
+  const ficha = `${ctx.form}?l=${ctx.token}&j=${encodeURIComponent((ctx.alias || {})[yo] || yo)}`;
+  const fila = x => `<tr><td width="46" style="padding:6px 0">${foto(ctx, x.n, 38)}</td>
+    <td style="padding:6px 8px;${F};font-size:16px;line-height:1.3;color:#111111"><strong>${esc(x.n)}</strong>${x.n === yo ? ` ${TU}` : ''}<div style="font-size:14px;color:#666666">${esc(mayus(x.f))}</div></td>
+    <td align="right" style="padding:6px 0;${F};white-space:nowrap;line-height:1.2">${x.dias === 0 ? '<span style="background:#DC2626;color:#ffffff;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:900">🎉 ¡ES HOY!</span>'
+      : `<div style="font-size:12px;color:#888888">${x.dias === 1 ? 'falta' : 'faltan'}</div><div style="font-size:22px;font-weight:900;color:#111111">${x.dias}</div><div style="font-size:12px;color:#888888">${x.dias === 1 ? 'día' : 'días'}</div>${x.dias === c.martes ? '<div style="padding-top:4px"><span style="background:#FACC15;color:#111111;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:900">🏓 cae en martes</span></div>' : ''}`}</td></tr>`;
+  const grupo = (t, l) => (l.length ? `<div style="font-size:13px;font-weight:800;color:#888888;padding:10px 0 2px">${t}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${l.map(fila).join('')}</table>` : '');
+  const esta = c.prox.filter(x => x.dias <= c.martes), sigue = c.prox.filter(x => x.dias > c.martes);
+  const vacio = !c.prox.length ? (c.sig ? `<div style="font-size:15px;color:#555555;padding:4px 0 2px">No hay cumpleaños en las próximas dos semanas. El que sigue:</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${fila(c.sig)}</table>` : '<div style="font-size:15px;color:#555555">Todavía nadie ha puesto su cumpleaños.</div>') : '';
+  const tuyo = !c.con.includes(yo) ? `<div style="font-size:14px;color:#555555;padding-top:10px">¿Y el tuyo? <a href="${esc(ficha)}" style="color:#111111;font-weight:700">Ponlo en tu ficha</a> y te festejamos.</div>` : '';
+  return titulo('🎂 Cumpleaños que vienen') + bloque(`<div style="border:2px solid #FACC15;border-radius:14px;padding:6px 14px 12px">${grupo(`ANTES DEL ${esc(c.fMartes.toUpperCase())}`, esta)}${grupo('LA SIGUIENTE SEMANA', sigue)}${vacio}${tuyo}</div>`);
+}
+
 const NOMBRE = { singles: 'SINGLES', dobles: 'DOBLES', eliminatoria: 'ELIMINATORIA DIRECTA', ranking: 'LA CARRERA' };
 export function asunto(d, yo) {
   const cuando = fechaLarga(d.fecha, false);
@@ -293,6 +342,7 @@ export function htmlCorreo(d, yo, ctx) {
   <tr><td align="center" style="background:#FACC15;padding:12px 16px;${F};font-size:17px;font-weight:900;letter-spacing:.6px;color:#111111">${NOMBRE[d.tipo]}${extra ? ` · ${esc(String(extra).toUpperCase())}` : ''}</td></tr>
   ${d.detalle ? `<tr><td align="center" style="padding:12px 24px 0;${F};font-size:14px;color:#777777">${esc(d.detalle)}</td></tr>` : ''}
   ${cuerpo}
+  ${bloqueCumples(ctx, yo)}
   ${ctx.conPdf ? bloque(`<div style="background:#F5F5F5;border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.5;color:#333333">📎 Va adjunto el <strong>PDF</strong> ${d.tipo === 'ranking' ? 'con los puntos mes por mes' : d.tipo === 'eliminatoria' ? 'con el cuadro completo' : 'con todos los marcadores, quién contra quién'}. Listo para guardarse o imprimirse.</div>`, '26px 18px 0') : ''}
   ${d.tipo === 'ranking' ? tuCarrera(ctx, d, yo) : tusNumeros(ctx, d, yo)}
   <tr><td align="center" style="padding:24px 24px 26px;${F};font-size:13px;line-height:1.6;color:#777777">Lo recibes por ser parte del grupo Ping Pong XTMO.<br><a href="${esc(pref)}" style="color:#111111;font-weight:700">Elegir qué correos quiero recibir</a></td></tr>
@@ -309,8 +359,9 @@ const llano = s => String(s == null ? '' : s).replace(/<br\s*\/?>/gi, ' ').repla
 const marcador = (p, k) => (p.wo ? 'W.O.' : lista(p.j).map(x => `${num(x[k])}-${num(x[1 - k])}`).join(', '));
 
 // [{ t: título, l: [renglones] }]
-function piezasSencillas(d, yo) {
+function piezasSencillas(d, yo, ctx = {}) {
   const S = [], add = (t, l) => { l = l.filter(Boolean); if (l.length) S.push({ t, l }); };
+  const cumples = () => { const l = lineasCumples(ctx, yo); if (l) add('Cumpleaños que vienen', l); };
   if (d.tipo === 'ranking') {
     const l = lista(d.filas), i = l.findIndex(f => f.n === yo), f = l[i];
     add('', i < 0 ? [`${yo}: todavía no tienes puntos esta temporada. Con venir ya sumas 50.`]
@@ -319,6 +370,7 @@ function piezasSencillas(d, yo) {
     add(`La tabla · temporada ${d.temporada}`, l.map((x, k) => (ver.has(k) ? `${ord(k + 1)}  ${x.n}${k === i ? ' (TÚ)' : ''} · ${num(x.total)} puntos` : k === 5 && i > 6 ? '…' : '')));
     const x = numerosCarrera(d, yo);
     if (x) add(llano(x.enc), [...x.cards.map(c => `${llano(c[0])} ${llano(c[1])}`), llano(x.grito), ...x.lineas.map(llano)]);
+    cumples();
     return S;
   }
   const orden = d.tipo === 'eliminatoria' ? lista(d.lugares) : lista(d.tabla).map(f => f.n);
@@ -334,6 +386,7 @@ function piezasSencillas(d, yo) {
     return `${gane ? 'Ganaste' : 'Perdiste'} ${marcador(p, k)} vs ${etiqueta(k ? p.a : p.b)}${p.r && d.tipo === 'eliminatoria' ? ` (${p.r})` : ''}`; }));
   const x = numerosNoche(d, yo);
   if (x) add(llano(x.enc), [...x.cards.map(c => `${llano(c[0])} ${llano(c[1])}`), llano(x.grito), ...x.lineas.map(llano)]);
+  cumples();
   return S;
 }
 function cabezaSencilla(d) {
@@ -345,7 +398,7 @@ const LEYENDA = ['Te llegó la versión sencilla.', 'El formato se escoge según
 export function textoCorreo(d, yo, ctx, sencillo) {
   const pref = `${ctx.form}?l=${ctx.token}&j=${encodeURIComponent((ctx.alias || {})[yo] || yo)}&correos=1`;
   const out = [...cabezaSencilla(d), d.detalle || '', ''];
-  piezasSencillas(d, yo).forEach(s => { if (s.t) out.push(s.t.toUpperCase()); out.push(...s.l, ''); });
+  piezasSencillas(d, yo, ctx).forEach(s => { if (s.t) out.push(s.t.toUpperCase()); out.push(...s.l, ''); });
   if (ctx.conPdf) out.push('En el PDF adjunto van las tablas completas, listas para guardarse o imprimirse.', '');
   if (sencillo) out.push(...LEYENDA, '');
   out.push(`Cambia tu correo o elige qué correos quieres recibir: ${pref}`);
@@ -354,7 +407,7 @@ export function textoCorreo(d, yo, ctx, sencillo) {
 export function htmlSencillo(d, yo, ctx) {
   const pref = `${ctx.form}?l=${ctx.token}&j=${encodeURIComponent((ctx.alias || {})[yo] || yo)}&correos=1`, [a, b, c] = cabezaSencilla(d);
   const P = (x, s = '') => `<p style="margin:0 0 8px;font-size:17px;line-height:1.5;color:#111111${s}">${x}</p>`;
-  const cuerpo = piezasSencillas(d, yo).map((s, k) => (s.t ? `<p style="margin:22px 0 8px;font-size:14px;font-weight:bold;letter-spacing:1px;color:#8a5a00">${esc(s.t.toUpperCase())}</p>` : '')
+  const cuerpo = piezasSencillas(d, yo, ctx).map((s, k) => (s.t ? `<p style="margin:22px 0 8px;font-size:14px;font-weight:bold;letter-spacing:1px;color:#8a5a00">${esc(s.t.toUpperCase())}</p>` : '')
     + s.l.map((x, q) => P(esc(x).replace(/\(TÚ\)/, '<b>(TÚ)</b>'), k === 0 && q === 0 ? ';font-size:21px;font-weight:bold' : '')).join('')).join('');
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(asunto(d, yo))}</title></head>
 <body style="margin:0;padding:0;background:#ffffff"><div style="max-width:600px;margin:0 auto;padding:18px 16px;font-family:Arial,Helvetica,sans-serif">
