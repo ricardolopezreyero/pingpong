@@ -54,6 +54,10 @@ Venir vale 50 puntos y no se le quitan a nadie. Por lugar en singles: 100 · 90 
 ### ⚔️ Eliminatorias (eliminación directa, con handicap opcional)
 Cuadro para 2 jugadores o más, sembrado con el ranking: el 1 y el 2 solo se pueden topar en la final. Se toca un partido para jugarlo o poner el marcador. Con **handicap**, la app analiza los partidos recientes de cada pareja y calcula con cuántos puntos empieza el que llega abajo (máximo 5, ajustable a mano).
 
+- **Con el cuadro armado**: se arrastran jugadores con el mouse para cambiarlos de lugar, y la placa **⚖️ Con / Sin handicap** se prende o apaga (al prender sale el show con cada cruce). Todo eso se puede hasta que se marca el primer partido; después la placa queda fija y para cambiarla hay que armar un cuadro nuevo.
+- **Marcador en grande**: un partido en juego se abre a pantalla completa; se toca la mitad del que ganó el punto (o ← →, Enter confirma). Avisa punto de juego y de partido, y al terminar sale el ganador en grande antes del siguiente cruce.
+- **¿Se va alguien? ¿Llegó alguien?**: antes de empezar, sale o entra del cuadro y se reacomoda solo. Ya empezado, el que se va pierde por W.O. su partido pendiente o en juego (si regresa a tiempo, se deshace) y el que llega tarde entra en un lugar libre frente a alguien que pasaba directo, mientras ese no haya jugado.
+
 ### 👥 Dividir en 2 grupos (torneos grandes)
 Cuando son muchos jugadores, un round-robin de todos contra todos genera demasiados partidos y el torneo se alarga. Con **Dividir en 2 grupos**, cada quien juega solo dentro de su grupo (la mitad de partidos) y el torneo dura mucho menos.
 

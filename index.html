@@ -356,6 +356,77 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
 .ep-hc{background:#FACC15;border-radius:14px;padding:3px 12px;font-size:13px;font-weight:700}.ep-hc b{font-size:17px}
 .ep-caja{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}.ep-caja ul{margin:8px 0 0;padding-left:18px;color:#666;font-size:12px;line-height:1.5}
 .ep-jugar{width:100%;padding:15px;border:none;border-radius:10px;background:#16A34A;color:#fff;font-size:18px;font-weight:900;cursor:pointer}.ep-jugar:disabled{background:#ddd;color:#888;cursor:default}
+/* ELIMINATORIAS: la placa del handicap y acomodar el cuadro */
+.el-placa{display:inline-flex;align-items:center;gap:10px;border:2px solid #000;border-radius:12px;padding:7px 14px 7px 10px;background:#fff;cursor:pointer;user-select:none;transition:.15s;max-width:420px}
+.el-placa:hover{box-shadow:0 3px 12px rgba(0,0,0,.16)}
+.el-placa b{display:block;font-size:14px;font-weight:900;letter-spacing:.4px}
+.el-placa small{display:block;font-size:11px;color:#666;font-weight:500;line-height:1.3}
+.el-placa.on{background:#FACC15}.el-placa.on small{color:#4a3800}
+.el-placa.lock{cursor:help;border-style:dashed}.el-placa.lock .sw{opacity:.55}
+.el-acomoda{background:#F0F9FF;border:1px dashed #38BDF8;border-radius:10px;padding:7px 12px;font-size:13px;color:#075985;text-align:center;margin:0 auto 8px;max-width:760px}
+[data-sw]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+[data-sw] img{-webkit-user-drag:none;pointer-events:none}
+.el-celda [data-sw]:hover,.el-bye[data-sw]:hover{background:#FEF9C3}
+body.arrastrando,body.arrastrando *{cursor:grabbing!important}
+body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
+[data-sw].origen{opacity:.3}
+[data-sw].destino{background:#FACC15!important;outline:3px solid #000!important}
+.el-j.cambio,.el-bye.cambio{animation:elCambio 1.4s ease}
+@keyframes elCambio{0%,35%{background:#FACC15}100%{background:transparent}}
+.el-fantasma{position:fixed;z-index:700;pointer-events:none;background:#000;color:#fff;border-radius:10px;padding:8px 14px;font-weight:900;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.4);transform:translate(-50%,-70%) rotate(-3deg);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.el-fantasma .avatar{width:26px;height:26px;font-size:12px}
+.eg-sec{margin-top:16px}.eg-sec h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:#777;margin:0 0 4px}
+.eg-nota{font-size:12px;color:#777;margin:0 0 8px}
+.eg-lista{display:flex;flex-wrap:wrap;gap:6px}
+.eg-lista button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #ddd;background:#fff;border-radius:18px;padding:4px 12px 4px 4px;font-size:13px;font-weight:700;cursor:pointer}
+.eg-lista button:hover{border-color:#000}.eg-lista button:disabled{opacity:.4;cursor:default}
+.eg-lista button .avatar{width:24px;height:24px;font-size:11px}
+.eg-lista.va button:hover{border-color:#DC2626;color:#DC2626}.eg-lista.entra button:hover{border-color:#16A34A;color:#16A34A}
+/* ELIMINATORIAS: el marcador en grande (cada partido en juego tiene su propio espacio) */
+#modalElimPartido.ep-show{background:#000}
+#modalElimPartido.ep-show .modal-box{max-width:none!important;width:100vw!important;height:100vh;max-height:100vh!important;border-radius:0;background:#000;color:#fff;padding:0;overflow:hidden}
+#modalElimPartido.ep-show #elimPartidoBody{height:100%}
+.ms{height:100%;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1f2937 0,#000 75%);position:relative}
+.ms-top{display:flex;align-items:center;gap:10px 14px;padding:14px 20px;flex-wrap:wrap}
+.ms-ronda{font-size:15px;font-weight:900;letter-spacing:2px;color:#FACC15;text-transform:uppercase}
+.ms-info{font-size:13px;color:#9CA3AF;font-weight:700;letter-spacing:.5px}
+.ms-reloj{margin-left:auto}.ms-reloj .timer{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff}.ms-reloj .timer-warn{color:#F87171}
+.ms-btn{border:1.5px solid #444;background:transparent;color:#ddd;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+.ms-btn:hover{border-color:#fff;color:#fff}.ms-btn.wo{border-color:#b45309;color:#F59E0B}.ms-btn.yel{background:#FACC15;color:#000;border-color:#FACC15}
+.ms-lados{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 20px;min-height:0;position:relative}
+.ms-lado{position:relative;border:none;border-radius:22px;background:rgba(255,255,255,.05);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:52px 16px 56px;overflow:hidden;transition:background .15s,transform .08s;font-family:inherit;min-width:0}
+.ms-lado:hover{background:rgba(255,255,255,.09)}.ms-lado:active{transform:scale(.985)}
+.ms-lado .avatar{width:clamp(56px,10vh,116px);height:clamp(56px,10vh,116px);font-size:clamp(24px,4.4vh,48px)}
+.ms-nom{font-size:clamp(20px,3.8vh,42px);font-weight:900;letter-spacing:1px;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-sub{font-size:13px;color:#9CA3AF;font-weight:700;text-align:center}
+.ms-num{font-size:clamp(90px,36vh,400px);font-weight:900;line-height:.92;font-variant-numeric:tabular-nums}
+.ms-lado.anota{animation:msAnota .7s ease}.ms-lado.anota .ms-num{animation:msPop .45s ease}
+@keyframes msAnota{0%{background:rgba(250,204,21,.55)}100%{background:rgba(255,255,255,.05)}}
+@keyframes msPop{0%{transform:scale(1.22);color:#FACC15}100%{transform:scale(1)}}
+.ms-mas{position:absolute;top:44%;right:9%;font-size:46px;font-weight:900;color:#FACC15;animation:msSube .9s ease forwards;pointer-events:none}
+@keyframes msSube{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-70px)}}
+.ms-menos{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);border:1.5px solid #444;background:rgba(0,0,0,.4);color:#aaa;border-radius:8px;padding:6px 16px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.ms-menos:hover{color:#fff;border-color:#fff}
+.ms-badge{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#DC2626;color:#fff;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:900;letter-spacing:1.5px;white-space:nowrap;animation:latido 1s ease-in-out infinite}
+.ms-badge.juego{background:#FACC15;color:#000}
+.ms-hc{background:#FACC15;color:#000;border-radius:14px;padding:2px 10px;font-size:12px;font-weight:900;white-space:nowrap;display:inline-block}
+.ms-juegos{display:flex;gap:6px;align-items:center}.ms-juegos i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;display:inline-block}.ms-juegos i.on{background:#FACC15;border-color:#FACC15}
+.ms-pie{padding:14px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:64px}
+.ms-ok{border:none;border-radius:14px;background:#16A34A;color:#fff;font-size:clamp(18px,3vh,28px);font-weight:900;padding:14px 38px;cursor:pointer;font-family:inherit;animation:msLat 1.3s ease-in-out infinite}
+@keyframes msLat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.ms-msg{font-size:15px;color:#9CA3AF;font-weight:700}
+.ms-ayuda{font-size:12px;color:#666}.ms-ayuda kbd{border:1px solid #444;border-radius:4px;padding:0 5px;color:#999;font-family:inherit}
+.ms-pausa{position:absolute;inset:0 20px;border-radius:22px;background:rgba(0,0,0,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2}
+.ms-pausa b{font-size:46px;color:#F59E0B;letter-spacing:4px}
+.ms-juego-gana{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:3;background:#FACC15;color:#000;border-radius:16px;padding:14px 28px;font-size:clamp(20px,3.4vh,34px);font-weight:900;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5);animation:msPopC .5s ease,msSale 2s ease forwards;pointer-events:none;white-space:nowrap}
+@keyframes msPopC{0%{transform:translate(-50%,-50%) scale(1.2)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes msSale{0%,75%{opacity:1}100%{opacity:0}}
+.ms-gana{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;cursor:pointer;background:radial-gradient(circle at 50% 40%,#3b2f00 0,#000 70%);padding:20px}
+.ms-gana .avatar{width:150px;height:150px;font-size:64px;border:5px solid #FACC15;animation:msPop .6s ease}
+.ms-gana h1{font-size:clamp(34px,7vh,76px);margin:0;font-weight:900;letter-spacing:2px;color:#FACC15}
+.ms-gana .res{font-size:clamp(26px,5vh,50px);font-weight:900}
+.ms-gana .sig{font-size:20px;color:#eee;font-weight:700}.ms-gana .sig b{color:#FACC15}
+@media(max-width:700px){.ms-lados{gap:8px;padding:0 10px}.ms-top{padding:10px}.ms-pausa{inset:0 10px}}
 /* Aviso: los resultados salen por correo */
 #correosPill{position:fixed;left:16px;bottom:88px;z-index:560;max-width:min(94vw,640px);background:#111;color:#fff;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #correosPill button{border:none;border-radius:16px;background:#FACC15;color:#000;font-size:13px;font-weight:800;padding:7px 13px;cursor:pointer}
@@ -560,6 +631,11 @@ tr.row-highlight td{background:rgba(0,0,0,0.06)!important}
 <!-- Eliminatorias: un partido (jugarlo, poner el marcador, corregirlo) -->
 <div id="modalElimPartido" class="modal">
   <div class="modal-box" style="max-width:520px;width:94%;max-height:92vh"><div id="elimPartidoBody"></div></div>
+</div>
+
+<!-- Eliminatorias: se va alguien / llegó alguien -->
+<div id="modalElimGente" class="modal">
+  <div class="modal-box" style="max-width:640px;width:94%;max-height:88vh"><div id="elimGenteBody"></div></div>
 </div>
 
 <!-- Ranking integral: tabla completa con todas las estadísticas -->
@@ -3950,7 +4026,9 @@ function renderTab(idx) {
   const mEl = document.getElementById('modalElimPartido');
   if (mEl && mEl.classList.contains('open')) {
     const p = (torneoState.partidos || []).find(x => x.id === _elimAbierto);
-    if (idx !== 2 || !p || _hecho(p)) closeModal('modalElimPartido'); else renderPartidoElim();
+    if (p && _epGana === p.id && idx === 2) { /* sigue el festejo */ }
+    else if (p && _hecho(p) && _epEnJuego === p.id && idx === 2) _celebrarElim(p);
+    else if (idx !== 2 || !p || _hecho(p)) closeModal('modalElimPartido'); else renderPartidoElim();
   }
   try { renderTopRank(); } catch (e) { console.warn('renderTopRank', e); }
 }
@@ -5400,7 +5478,8 @@ function _btnTerminarSinDobles() {
 // en semifinales… Si faltan jugadores para llenar el cuadro, los mejores
 // sembrados pasan directo la primera ronda.
 //   torneoState.modo = 'elim'
-//   torneoState.elim = { tam, siembra: [nombres, del 1 al n], handicap, orden }
+//   torneoState.elim = { tam, siembra: [nombres, del 1 al n], handicap, orden, cuadro? }
+//   cuadro (opcional): quién va en cada lugar de la 1.ª ronda, si se acomodó a mano
 // Un partido se crea SOLO cuando ya se saben sus dos jugadores
 // (etapa 'r0','r1'…, llave = su lugar en la ronda; y etapa 'tercer').
 function esElim(st = torneoState) { return st.modo === 'elim' && !!st.elim; }
@@ -5418,11 +5497,16 @@ const _hecho = p => !!p && (p.estado === 'jugado' || p.estado === 'walkover');
 
 function partidoElim(r, i, st = torneoState) { return (st.partidos || []).find(p => p.etapa === 'r' + r && p.llave === i) || null; }
 function _tercerElim(st = torneoState) { return (st.partidos || []).find(p => p.etapa === 'tercer') || null; }
+// Quién va en cada lugar de la 1.ª ronda (null = ahí no hay nadie y el de enfrente pasa directo)
+function _slotsElim(st = torneoState) {
+  if (st.elim.cuadro && st.elim.cuadro.length === st.elim.tam) return st.elim.cuadro;
+  return ordenSiembra(st.elim.tam).map(s => st.elim.siembra[s - 1] || null);
+}
 // Los dos lugares de un cruce: { nombre, seed } | { bye } | { de: 'r-i' } (todavía por definirse)
 function ladosElim(r, i, st = torneoState) {
   if (r === 0) {
-    const o = ordenSiembra(st.elim.tam);
-    return [o[2 * i], o[2 * i + 1]].map(s => st.elim.siembra[s - 1] ? { nombre: st.elim.siembra[s - 1] } : { bye: true });
+    const c = _slotsElim(st);
+    return [c[2 * i], c[2 * i + 1]].map(n => n ? { nombre: n } : { bye: true });
   }
   return [0, 1].map(k => {
     const g = ganadorElim(r - 1, 2 * i + k, st);
@@ -5515,7 +5599,7 @@ function progresarElim(opciones = {}) {
     }
   }
   const porJugar = nuevos.filter(m => m.estado === 'por_jugar');
-  if (porJugar.length) setTimeout(() => _anunciarCruces(porJugar.map(m => m.id), !!opciones.inicio), opciones.inicio ? 250 : 450);
+  if (porJugar.length && !opciones.silencio) setTimeout(() => _anunciarCruces(porJugar.map(m => m.id), !!opciones.inicio), opciones.inicio ? 250 : 450);
   const final = partidoElim(R - 1, 0), ter = _tercerElim();
   if (_hecho(final) && (torneoState.elim.siembra.length < 4 || _hecho(ter)) && torneoState.fase === 'individuales') cerrarElim();
 }
@@ -5527,7 +5611,8 @@ function cerrarElim() {
   saveState();
   programarCorreos('indiv');
   const liga = ligasContainer.activeId;
-  setTimeout(() => {
+  const abrirFin = () => {
+    if (Date.now() < _celebraHasta) { setTimeout(abrirFin, _celebraHasta - Date.now() + 200); return; } // primero el festejo del campeón
     if (ligasContainer.activeId !== liga || !esElim()) return;
     closeModal('modalElimPartido');
     const l = lugaresElim();
@@ -5536,7 +5621,8 @@ function cerrarElim() {
     prepararModalFinIndiv();
     renderFinIndivTabla();
     document.getElementById('modalFinIndiv').classList.add('open');
-  }, 350);
+  };
+  setTimeout(abrirFin, 350);
 }
 
 // ── Handicap (como en el golf, pero para ping pong) ──
@@ -5644,9 +5730,14 @@ function ajustarHandicap(id, d) {
   saveState();
   renderTab(currentTab);
 }
-// Prender o apagar a medio torneo: solo cambia los partidos que no han empezado
+// Prender o apagar con el cuadro armado. En cuanto se marca el primer partido
+// queda fijo: para cambiarlo hay que armar un cuadro nuevo.
 function toggleHandicapElim() {
   if (!esElim() || torneoState.fase !== 'individuales') return;
+  if (_elimEmpezo()) {
+    if (confirm(`El handicap ya quedó ${torneoState.elim.handicap ? 'PRENDIDO' : 'APAGADO'}: se marcó el primer partido y así se juega toda la partida.\n\nPara cambiarlo hay que armar un cuadro nuevo (se borran los resultados de esta partida).\n\n¿Armar un cuadro nuevo?`)) { switchTab(1); abrirEliminatorias(); }
+    return;
+  }
   torneoState.elim.handicap = !torneoState.elim.handicap;
   const ps = torneoState.partidos.filter(p => p.estado === 'por_jugar');
   if (torneoState.elim.handicap) {
@@ -5665,6 +5756,7 @@ function toggleHandicapElim() {
 let _hcCola = [], _hcTimers = [];
 function _anunciarCruces(ids, inicio) {
   if (!esElim()) return;
+  if (Date.now() < _celebraHasta) { _anuncioPend.push([ids, inicio]); return; }
   const ps = ids.map(id => torneoState.partidos.find(p => p.id === id)).filter(p => p && p.estado === 'por_jugar');
   if (!ps.length) return;
   if (torneoState.elim.handicap) { mostrarHandicapShow(ps.map(p => p.id)); return; }
@@ -5794,8 +5886,8 @@ function renderPrepElim() {
         <div class="pe-sub">Así queda la primera ronda</div>
         <div class="pe-cruces">${cruces.map((c, i) => `${i === tam / 4 && tam > 2 ? '<div class="pe-mitad">— el otro lado del cuadro —</div>' : ''}<div class="pe-cruce${l[c[0] - 1] && l[c[1] - 1] ? '' : ' con-bye'}">${uno(c[0])}${uno(c[1])}</div>`).join('')}</div>
         <div class="pe-nota">El <b>1</b> y el <b>2</b> solo se pueden encontrar en la <b>final</b>.${byes ? ` Como son ${n}, ${byes === 1 ? 'el mejor sembrado pasa directo' : `los ${byes} mejores sembrados pasan directo`} la primera ronda.` : ''}</div>
-        <div class="pe-switch" onclick="setHandicapPrep()" role="switch" aria-checked="${_elimPrep.handicap}"><span class="sw${_elimPrep.handicap ? ' on' : ''}"><i></i></span>
-          <span><b>⚖️ Handicap: ${_elimPrep.handicap ? 'SÍ' : 'NO'}</b><small>${_elimPrep.handicap ? 'La app analiza a cada pareja y le da puntos de ventaja al que llega abajo, para que cualquiera pueda ganar.' : 'Todos los partidos empiezan 0 – 0.'}</small></span></div>
+        <div class="pe-switch" style="cursor:default;border-style:dashed"><span style="font-size:22px">✋</span>
+          <span><b>Con el cuadro armado</b><small>Arrastra jugadores para cambiarlos de lugar y prende o apaga el ⚖️ handicap en la placa de arriba del cuadro. Todo se puede cambiar hasta que se marque el primer partido.</small></span></div>
         <div class="pe-sub" style="margin-top:12px">Cada partido</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">${[[1, '1 juego a 11'], [3, 'Mejor de 3'], [5, 'Mejor de 5']].map(([f, t]) => `<button class="rk-per${torneoState.formato === f ? ' on' : ''}" onclick="setFormatoElim(${f})">${t}</button>`).join('')}</div>
       </div>
@@ -5806,7 +5898,7 @@ function confirmarEliminatorias() {
   const l = [..._elimPrep.lista];
   if (l.length < 2) return;
   closeModal('modalElimPrep');
-  showFixtureAnimation(l.length, () => generarElimFixture(l, { handicap: _elimPrep.handicap, orden: _elimPrep.orden }),
+  showFixtureAnimation(l.length, () => generarElimFixture(l, { handicap: false, orden: _elimPrep.orden }),
     { titulo: 'Armando las eliminatorias', partidos: l.length - 1 + (l.length >= 4 ? 1 : 0), orden: _elimPrep.orden === 'sorteo' ? 'al azar' : 'los mejores, lo más lejos posible' });
 }
 function generarElimFixture(siembra, { handicap = false, orden = 'carrera' } = {}) {
@@ -5841,9 +5933,11 @@ function _celdaElim(r, i, opc = {}) {
   if (m) lados = [{ nombre: m.jugador1 }, { nombre: m.jugador2 }];
   else if (tercer) lados = [0, 1].map(k => { const s = partidoElim(_rondasElim() - 2, k); return _hecho(s) ? { nombre: perdedorDe(s) } : { pend: true }; });
   else lados = ladosElim(r, i);
+  const mueve = !tercer && r === 0 && _puedeAcomodar(), res = window._elimResalta || [];
+  const sw = n => mueve && n ? ` data-sw="${_escDir(n)}"` : '', camb = n => res.includes(n) ? ' cambio' : '';
   if (!m && lados.some(l => l.bye)) {
     const n = (lados.find(l => l.nombre) || {}).nombre;
-    return `<div class="el-bye"><span class="el-seed">${seedDe(n)}</span><span class="el-nom${String(n).length > 10 ? " largo" : ""}">${n}</span><small>pasa directo</small></div>`;
+    return `<div class="el-bye${camb(n)}"${sw(n)} title="${mueve ? 'Arrástralo sobre otro jugador para cambiarlos de lugar' : ''}"><span class="el-seed">${seedDe(n)}</span><span class="el-nom${String(n).length > 10 ? " largo" : ""}">${n}</span><small>pasa directo</small></div>`;
   }
   const est = m ? m.estado : 'espera', fin = _hecho(m), vivo = est === 'jugando' || est === 'pausado';
   const [h1, h2] = hcDe(m), g = fin ? _ladoGanador(m) : 0, fmt = m ? formatoDe(m) : 1;
@@ -5858,7 +5952,7 @@ function _celdaElim(r, i, opc = {}) {
     const h = k === 1 ? h1 : h2;
     const cls = fin ? (g === k ? ' gana' : ' pierde') : '';
     if (!l.nombre) return `<div class="el-j vacio"><span class="el-seed"></span><span class="el-nom">${tercer ? 'pierde semifinal' : 'por definir'}</span></div>`;
-    return `<div class="el-j${cls}"><span class="el-seed">${seedDe(l.nombre)}</span>${avatarEl(l.nombre, null)}<span class="el-nom${String(l.nombre).length > 10 ? " largo" : ""}">${l.nombre}</span>${h ? `<span class="el-hc" title="Empieza en ${h}">+${h}</span>` : ''}<span class="el-pts">${marcador(k)}</span></div>`;
+    return `<div class="el-j${cls}${camb(l.nombre)}"${sw(l.nombre)}><span class="el-seed">${seedDe(l.nombre)}</span>${avatarEl(l.nombre, null)}<span class="el-nom${String(l.nombre).length > 10 ? " largo" : ""}">${l.nombre}</span>${h ? `<span class="el-hc" title="Empieza en ${h}">+${h}</span>` : ''}<span class="el-pts">${marcador(k)}</span></div>`;
   };
   const listo = est === 'por_jugar';
   const pie = vivo ? `<span class="el-vivo">${est === 'pausado' ? '⏸ pausado' : '● en juego'}${m.mesa ? ' · mesa ' + m.mesa : ''}</span>`
@@ -5909,19 +6003,24 @@ function renderElim() {
   const chip = m => `<button class="el-chip ${m.estado}" onclick="abrirPartidoElim('${m.id}')">${m.mesa && m.estado !== 'por_jugar' ? `<b>Mesa ${m.mesa}</b>` : '<b>▶</b>'} ${m.jugador1} ${m.estado === 'por_jugar' ? 'vs' : `${m.juegoActual.pts1}–${m.juegoActual.pts2}`} ${m.jugador2}</button>`;
   c.innerHTML = `<div class="el-pagina">${banner}
     <div class="el-barra"><strong>⚔️ Eliminatorias</strong><span style="color:#777;font-size:13px">${hechos} de ${total} partidos</span>
-      ${enJuego ? `<button class="el-sw" onclick="toggleHandicapElim()" title="Prender o apagar la ventaja en los partidos que faltan"><span class="sw${torneoState.elim.handicap ? ' on' : ''}"><i></i></span> Handicap</button>` : torneoState.elim.handicap ? '<span style="font-size:13px;color:#777">⚖️ con handicap</span>' : ''}
+      ${enJuego ? placaHandicapHtml() : torneoState.elim.handicap ? '<span style="font-size:13px;color:#777">⚖️ con handicap</span>' : ''}
+      ${enJuego ? '<button class="btn btn-sm" onclick="abrirGenteElim()" title="Alguien se tiene que ir, regresó o llegó tarde">🚪 ¿Se va alguien? ¿Llegó alguien?</button>' : ''}
       <span class="el-chips">${vivos.map(chip).join('')}${enJuego && listos.length ? `<span style="font-size:12px;color:#888">Siguientes:</span>${listos.slice(0, 4).map(chip).join('')}${listos.length > 4 ? `<span style="font-size:12px;color:#888">+${listos.length - 4}</span>` : ''}` : ''}</span>
       ${enJuego && !ps.some(p => p.estado !== 'por_jugar') ? '<button class="btn btn-sm" onclick="volverAConfig()" title="¿Llegó alguien? Vuelve a la lista y arma el cuadro de nuevo">✏️ Editar jugadores</button>' : ''}</div>
+    ${enJuego && _puedeAcomodar() ? '<div class="el-acomoda">✋ <b>Acomódalos a su gusto:</b> arrastra a un jugador sobre otro y cambian de lugar. Se puede hasta que se marque el primer partido.</div>' : ''}
     ${cuadroElimHtml()}
     <div class="el-pie">Toca un partido para jugarlo, poner el marcador o corregirlo. El número chiquito es la siembra${torneoState.elim.handicap ? '; el <span class="el-hc">+3</span> es la ventaja con la que empieza' : ''}.</div>
     ${cumpleStripHtml()}</div>`;
   window._justFinishedId = null;
+  window._elimResalta = null;
   vivos.forEach(m => { if (m.estado === 'jugando' && !timers[m.id]) startMatchTimer(m.id); });
 }
 
 // ── Ventana de un partido ──
 let _elimAbierto = null;
 function abrirPartidoElim(id) {
+  if (Date.now() < _sinClickHasta) return;
+  if (_epGana) { clearTimeout(_epTimer); _epGana = null; }
   _elimAbierto = id;
   renderPartidoElim();
   document.getElementById('modalElimPartido').classList.add('open');
@@ -5930,6 +6029,10 @@ function renderPartidoElim() {
   const cont = document.getElementById('elimPartidoBody'), m = (torneoState.partidos || []).find(p => p.id === _elimAbierto);
   if (!cont) return;
   if (!m || !esElim()) { closeModal('modalElimPartido'); return; }
+  const show = m.estado === 'jugando' || m.estado === 'pausado';
+  document.getElementById('modalElimPartido').classList.toggle('ep-show', show);
+  if (show) { _epEnJuego = m.id; cont.innerHTML = renderMarcadorShow(m); return; }
+  _epEnJuego = null;
   const [h1, h2] = hcDe(m), est = m.estado, mesa = getMesaLibre(torneoState.partidos), busy = getJugadoresOcupados(torneoState.partidos);
   const ocupado = [m.jugador1, m.jugador2].find(j => busy.has(j));
   const g = _hecho(m) ? _ladoGanador(m) : 0;
@@ -5964,6 +6067,321 @@ function ponerMarcadorDirecto(id) {
   _renderCorr(m.jugador1, m.jugador2);
   document.getElementById('modalCorregir').classList.add('open');
   setTimeout(() => { const i = document.querySelector('#corrBody input'); if (i) { i.focus(); i.select(); } }, 60);
+}
+
+// ── El marcador en grande: cada partido en juego tiene su propio espacio ──
+// Se toca la mitad del que ganó el punto (o ← → en el teclado). Al terminar
+// sale el ganador en grande y luego, si toca, el show del siguiente cruce.
+let _epAnota = null, _epJuegoGana = null, _epEnJuego = null, _epGana = null, _epTimer = null, _celebraHasta = 0, _anuncioPend = [];
+function _mElimAbierto() { return (torneoState.partidos || []).find(p => p.id === _elimAbierto) || null; }
+function epPunto(lado) {
+  const m = _mElimAbierto();
+  if (!m || m.estado !== 'jugando') return;
+  _epAnota = { id: m.id, lado, t: Date.now() };
+  addPt(m.id, lado, 'individuales');
+}
+function epQuitar(lado) {
+  const m = _mElimAbierto();
+  if (!m || m.estado !== 'jugando') return;
+  _epAnota = null;
+  subPt(m.id, lado, 'individuales');
+}
+function epConfirmar() {
+  const m = _mElimAbierto();
+  if (!m || m.estado !== 'jugando' || !isGameValid(m.juegoActual.pts1, m.juegoActual.pts2)) return;
+  const g = gameWinner(m.juegoActual.pts1, m.juegoActual.pts2);
+  _epJuegoGana = { id: m.id, n: g === 1 ? m.jugador1 : m.jugador2, num: m.juegos.length + 1, a: Math.max(m.juegoActual.pts1, m.juegoActual.pts2), b: Math.min(m.juegoActual.pts1, m.juegoActual.pts2), t: Date.now() };
+  _epAnota = null;
+  confirmarJuego(m.id, 'individuales');
+}
+// 'partido' | 'juego' | '' — si el siguiente punto de ese lado cierra el juego
+function _puntoDe(m, k) {
+  const a = m.juegoActual['pts' + k], b = m.juegoActual['pts' + (3 - k)];
+  if (gameWinner(a, b) || a + 1 < 11 || a + 1 - b < 2) return '';
+  return countWins(m.juegos, k) + 1 >= Math.ceil(formatoDe(m) / 2) ? 'partido' : 'juego';
+}
+function renderMarcadorShow(m) {
+  const fmt = formatoDe(m), need = Math.ceil(fmt / 2), pausa = m.estado === 'pausado';
+  const sec = pausa ? (m.pausedElapsed || 0) : getElapsed(m.id);
+  const { pts1, pts2 } = m.juegoActual, valid = isGameValid(pts1, pts2), [h1, h2] = hcDe(m);
+  const anota = _epAnota && _epAnota.id === m.id && Date.now() - _epAnota.t < 700 ? _epAnota.lado : 0;
+  const jg = _epJuegoGana && _epJuegoGana.id === m.id && Date.now() - _epJuegoGana.t < 1800 ? _epJuegoGana : null;
+  const lado = k => {
+    const n = k === 1 ? m.jugador1 : m.jugador2, h = k === 1 ? h1 : h2, pp = pausa ? '' : _puntoDe(m, k), w = countWins(m.juegos, k);
+    return `<button class="ms-lado${anota === k ? ' anota' : ''}" onclick="epPunto(${k})" title="Punto para ${_escDir(n)}">
+      ${pp ? `<span class="ms-badge${pp === 'juego' ? ' juego' : ''}">${pp === 'partido' ? 'PUNTO DE PARTIDO' : 'PUNTO DE JUEGO'}</span>` : ''}
+      ${avatarEl(n, null, 'lg')}<span class="ms-nom">${n}</span>
+      <span class="ms-sub">sembrado ${seedDe(n)}${h ? ` · <span class="ms-hc">empezó en ${h}</span>` : ''}</span>
+      ${fmt > 1 ? `<span class="ms-juegos">${Array.from({ length: need }, (_, i) => `<i class="${i < w ? 'on' : ''}"></i>`).join('')}</span>` : ''}
+      <span class="ms-num">${m.juegoActual['pts' + k]}</span>
+      ${anota === k ? '<span class="ms-mas">+1</span>' : ''}
+      <span class="ms-menos" role="button" onclick="event.stopPropagation();epQuitar(${k})" title="Quitar un punto a ${_escDir(n)}">− quitar punto</span>
+    </button>`;
+  };
+  let pie;
+  if (valid) {
+    const g = gameWinner(pts1, pts2), gn = g === 1 ? m.jugador1 : m.jugador2, cierra = countWins(m.juegos, g) + 1 >= need;
+    pie = `<button class="ms-ok" onclick="epConfirmar()">✓ CONFIRMAR ${pts1} – ${pts2} · ${cierra ? `gana ${gn}` : `juego para ${gn}`}</button>`;
+  } else if (pts1 >= 10 && pts2 >= 10) pie = `<div class="ms-msg">${pts1 === pts2 ? 'Iguales: gana el primero que se despegue por 2' : 'Ventaja: falta un punto'}</div>`;
+  else pie = `<div class="ms-msg">${pts1 === h1 && pts2 === h2 && (h1 || h2) ? `⚖️ ${textoHandicap(m)}` : ''}</div>`;
+  return `<div class="ms">
+    <div class="ms-top">
+      <span class="ms-ronda">⚔️ ${nombrePartidoElim(m)}</span>
+      <span class="ms-info">MESA ${m.mesa || '—'} · ${fmt > 1 ? `Juego ${m.juegos.length + 1} · mejor de ${fmt}` : '1 juego a 11'}${m.juegos.length ? ' · ' + m.juegos.map((x, i) => `J${i + 1} ${x.pts1}–${x.pts2}`).join(' · ') : ''}</span>
+      <span class="ms-reloj"><span id="timer_${m.id}" class="timer${sec > 900 ? ' timer-warn' : ''}">${formatTime(sec)}</span></span>
+      ${pausa ? `<button class="ms-btn yel" onclick="reanudarPartido('${m.id}','individuales')">▶ Reanudar</button>` : `<button class="ms-btn" onclick="pausarPartido('${m.id}','individuales')" title="Pausar el partido">⏸ Pausa</button>`}
+      <button class="ms-btn" onclick="resetJuego('${m.id}','individuales')" title="Regresar este juego a como empezó">↺</button>
+      <button class="ms-btn wo" onclick="abrirWOModal('${m.id}','individuales')" title="Alguien no puede seguir: gana el otro">⚑ W.O.</button>
+      <button class="ms-btn" onclick="closeModal('modalElimPartido')" title="El partido sigue; vuelves al cuadro">✕ Ver el cuadro</button>
+    </div>
+    <div class="ms-lados">${lado(1)}${lado(2)}
+      ${pausa ? `<div class="ms-pausa"><b>⏸ PAUSADO</b><button class="ms-btn yel" onclick="reanudarPartido('${m.id}','individuales')">▶ Reanudar el partido</button></div>` : ''}
+      ${jg ? `<div class="ms-juego-gana">🎯 Juego ${jg.num} para ${jg.n} · ${jg.a}–${jg.b}</div>` : ''}
+    </div>
+    <div class="ms-pie">${pie}<div class="ms-ayuda">Toca la mitad del que ganó el punto · en el teclado <kbd>←</kbd> <kbd>→</kbd> suman, <kbd>Enter</kbd> confirma, <kbd>Esc</kbd> regresa al cuadro</div></div>
+  </div>`;
+}
+// Terminó el partido que estaba en pantalla: el ganador en grande unos segundos
+function renderGanadorShow(m) {
+  const g = m.ganador, perd = perdedorDe(m), k = _ladoGanador(m), R = _rondasElim();
+  let sig;
+  if (m.etapa === 'tercer') sig = '🥉 Se queda con el 3.er lugar';
+  else {
+    const r = +m.etapa.slice(1);
+    if (r === R - 1) sig = '🏆 ¡CAMPEÓN DE LAS ELIMINATORIAS!';
+    else {
+      const nx = partidoElim(r + 1, m.llave >> 1), riv = nx ? (nx.jugador1 === g ? nx.jugador2 : nx.jugador1) : null;
+      sig = `Pasa a <b>${nombreRondaElim(r + 1)}</b>${riv ? ` · enfrenta a <b>${riv}</b>` : ' · espera a su rival'}`;
+    }
+  }
+  const ws = (m.juegos || []).map(x => k === 1 ? `${x.pts1} – ${x.pts2}` : `${x.pts2} – ${x.pts1}`);
+  const res = m.estado === 'walkover' ? `por W.O.${m.motivoWO ? ' · ' + m.motivoWO.toLowerCase() : ''}` : ws.length > 1 ? `${countWins(m.juegos, k)} – ${countWins(m.juegos, 3 - k)} <small style="font-size:.5em;color:#aaa">(${ws.join(' · ')})</small>` : ws[0] || '';
+  return `<div class="ms-gana" onclick="closeModal('modalElimPartido')">
+    ${avatarEl(g, null, 'lg')}<h1>GANA ${g}</h1><div class="res">${res}</div><div class="sig">${sig}</div>
+    <div class="ms-ayuda">contra ${perd}</div>
+    <button class="ms-btn yel" style="margin-top:10px" onclick="event.stopPropagation();closeModal('modalElimPartido')">Ver el cuadro</button></div>`;
+}
+function _celebrarElim(p) {
+  _epEnJuego = null; _epGana = p.id;
+  _celebraHasta = Date.now() + 3400;
+  document.getElementById('modalElimPartido').classList.add('ep-show');
+  document.getElementById('elimPartidoBody').innerHTML = renderGanadorShow(p);
+  clearTimeout(_epTimer);
+  _epTimer = setTimeout(() => { if (_epGana === p.id) closeModal('modalElimPartido'); }, 3400);
+}
+function _alCerrarPartidoElim() {
+  clearTimeout(_epTimer);
+  _epGana = null; _epEnJuego = null; _celebraHasta = 0;
+  const el = document.getElementById('modalElimPartido'); if (el) el.classList.remove('ep-show');
+  _anuncioPend.splice(0).forEach(([ids, ini], i) => setTimeout(() => _anunciarCruces(ids, ini), 250 + i * 50));
+}
+document.addEventListener('keydown', e => {
+  const el = document.getElementById('modalElimPartido');
+  if (!el || !el.classList.contains('open') || !el.classList.contains('ep-show')) return;
+  if (document.querySelector('.modal.open:not(#modalElimPartido)') || document.getElementById('hcShow')) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+  const m = _mElimAbierto();
+  if (e.key === 'Escape') { closeModal('modalElimPartido'); return; }
+  if (!m || m.estado !== 'jugando') return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); epPunto(1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); epPunto(2); }
+  else if (e.key === 'Enter') { e.preventDefault(); epConfirmar(); }
+  else if (e.key === 'Backspace' && _epAnota && _epAnota.id === m.id) { e.preventDefault(); epQuitar(_epAnota.lado); }
+});
+
+// ── La placa del handicap: se prende o apaga con el cuadro ya armado, y
+// queda fija en cuanto se marca el primer partido ──
+function _elimEmpezo(st = torneoState) { return (st.partidos || []).some(p => p.estado !== 'por_jugar'); }
+function placaHandicapHtml() {
+  const on = !!torneoState.elim.handicap, lock = _elimEmpezo();
+  const t = lock ? `Ya empezó: toda la partida va ${on ? 'con' : 'sin'} handicap.`
+    : on ? 'El que llega abajo empieza con ventaja. Se puede apagar hasta que se marque el primer partido.'
+    : 'Todos empiezan 0 – 0. Préndelo y la app empareja cada cruce.';
+  return `<div class="el-placa${on ? ' on' : ''}${lock ? ' lock' : ''}" onclick="toggleHandicapElim()" role="switch" aria-checked="${on}" title="${lock ? 'Para cambiarlo hay que armar un cuadro nuevo' : 'Prender o apagar el handicap'}">
+    <span class="sw${on ? ' on' : ''}"><i></i></span><span><b>${lock ? '🔒' : '⚖️'} ${on ? 'CON HANDICAP' : 'SIN HANDICAP'}</b><small>${t}</small></span></div>`;
+}
+
+// ── Acomodar el cuadro con el mouse: se arrastra un jugador sobre otro y se
+// cambian de lugar. Solo antes del primer partido. ──
+function _puedeAcomodar() { return esElim() && torneoState.fase === 'individuales' && !_elimEmpezo(); }
+function _rearmarElim() { // nada se ha jugado: se tiran los cruces y se arman otra vez (con su handicap, si está prendido)
+  torneoState.partidos = [];
+  progresarElim({ silencio: true });
+  saveState();
+  renderTab(currentTab);
+}
+function intercambiarElim(a, b) {
+  if (!_puedeAcomodar() || !a || !b || a === b) return;
+  const c = [..._slotsElim()], i = c.indexOf(a), k = c.indexOf(b);
+  if (i < 0 || k < 0) return;
+  [c[i], c[k]] = [c[k], c[i]];
+  torneoState.elim.cuadro = c;
+  window._elimResalta = [a, b];
+  _rearmarElim();
+  aviso(`🔄 ${a} y ${b} cambiaron de lugar`);
+  if (torneoState.elim.handicap) {
+    const ids = torneoState.partidos.filter(p => p.estado === 'por_jugar' && [a, b].some(n => p.jugador1 === n || p.jugador2 === n)).map(p => p.id);
+    if (ids.length) mostrarHandicapShow(ids);
+  }
+}
+let _arr = null, _sinClickHasta = 0;
+function _arrLimpia() {
+  document.body.classList.remove('arrastrando');
+  document.querySelectorAll('[data-sw].origen,[data-sw].destino').forEach(x => x.classList.remove('origen', 'destino'));
+  const g = document.getElementById('elFantasma'); if (g) g.remove();
+}
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const el = e.target && e.target.closest ? e.target.closest('[data-sw]') : null;
+  if (!el || !_puedeAcomodar()) return;
+  _arr = { el, nombre: el.dataset.sw, x: e.clientX, y: e.clientY, activo: false, dest: null };
+});
+document.addEventListener('pointermove', e => {
+  if (!_arr) return;
+  if (!_arr.activo) {
+    if (Math.hypot(e.clientX - _arr.x, e.clientY - _arr.y) < 8) return;
+    _arr.activo = true;
+    document.body.classList.add('arrastrando');
+    _arr.el.classList.add('origen');
+    const g = document.createElement('div');
+    g.id = 'elFantasma'; g.className = 'el-fantasma';
+    g.innerHTML = `${avatarEl(_arr.nombre, null)}<span>${_escDir(_arr.nombre)}</span>`;
+    document.body.appendChild(g);
+  }
+  e.preventDefault();
+  const g = document.getElementById('elFantasma');
+  if (g) { g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; }
+  const bajo = document.elementFromPoint(e.clientX, e.clientY), d = bajo && bajo.closest ? bajo.closest('[data-sw]') : null;
+  const nuevo = d && d.dataset.sw !== _arr.nombre ? d : null;
+  if (_arr.dest && _arr.dest !== nuevo) _arr.dest.classList.remove('destino');
+  _arr.dest = nuevo;
+  if (nuevo) nuevo.classList.add('destino');
+});
+document.addEventListener('pointerup', () => {
+  if (!_arr) return;
+  const a = _arr; _arr = null;
+  if (!a.activo) return;
+  _arrLimpia();
+  _sinClickHasta = Date.now() + 400; // que soltar no abra el partido
+  if (a.dest) intercambiarElim(a.nombre, a.dest.dataset.sw);
+});
+document.addEventListener('pointercancel', () => { if (_arr) { _arr = null; _arrLimpia(); } });
+
+// ── ¿Se va alguien? ¿Llegó alguien? ──
+// Antes del primer partido: sale del cuadro (o entra) y se reacomoda solo.
+// Ya empezado: el que se va pierde por W.O. su partido pendiente o en juego
+// (y si regresa a tiempo, se deshace); el que llega tarde entra en un lugar
+// libre frente a alguien que pasaba directo, mientras ese no haya jugado.
+function _vivosElim() {
+  const R = _rondasElim(), ps = torneoState.partidos || [], ter = _tercerElim(), hay3 = torneoState.elim.siembra.length >= 4;
+  return torneoState.elim.siembra.filter(n => {
+    if (esRetirado(n)) return false;
+    const perdio = ps.filter(p => _hecho(p) && (p.jugador1 === n || p.jugador2 === n) && p.ganador !== n);
+    if (!perdio.length) return true;
+    return hay3 && perdio.length === 1 && perdio[0].etapa === 'r' + (R - 2) && !_hecho(ter);
+  });
+}
+// Lugar vacío (frente a alguien que pasa directo) donde todavía puede entrar alguien; -1 si no hay
+function _huecoElim() {
+  const c = _slotsElim(), o = ordenSiembra(torneoState.elim.tam), n = torneoState.elim.siembra.length;
+  const sirve = k => {
+    if (c[k] || !c[k ^ 1]) return false;
+    if (!_elimEmpezo()) return true;
+    const sig = partidoElim(1, k >> 2);
+    return !sig || sig.estado === 'por_jugar';
+  };
+  const pref = o.indexOf(n + 1);
+  if (pref >= 0 && sirve(pref)) return pref;
+  for (let k = c.length - 1; k >= 0; k--) if (sirve(k)) return k;
+  return -1;
+}
+function abrirGenteElim() {
+  if (!esElim()) return;
+  renderGenteElim();
+  document.getElementById('modalElimGente').classList.add('open');
+}
+function renderGenteElim() {
+  const cont = document.getElementById('elimGenteBody');
+  if (!cont) return;
+  const empezo = _elimEmpezo(), enJuego = torneoState.fase === 'individuales';
+  const chip = (n, fn, dis) => `<button onclick="${fn}('${_jsq(n)}')" ${dis ? 'disabled' : ''}>${avatarEl(n, null)}${n}</button>`;
+  const vivos = _vivosElim(), idos = torneoState.elim.siembra.filter(esRetirado);
+  const fuera = torneoState.jugadores.map(j => j.nombre).filter(n => !torneoState.elim.siembra.includes(n) && !n.includes('/') && !esArchivado(n)).sort((a, b) => a.localeCompare(b, 'es'));
+  const h = _huecoElim(), frente = h >= 0 ? _slotsElim()[h ^ 1] : null;
+  cont.innerHTML = `<div style="display:flex;align-items:center;margin-bottom:4px"><h2 style="margin:0;font-size:19px">🚪 ¿Se va alguien? ¿Llegó alguien?</h2><button onclick="closeModal('modalElimGente')" class="ep-x" title="Cerrar">✕</button></div>
+    ${!enJuego ? '<p class="eg-nota">Las eliminatorias ya terminaron.</p>' : `
+    <div class="eg-sec"><h3>Se tiene que ir</h3>
+      <p class="eg-nota">${empezo ? 'Pierde por W.O. el partido que tenga pendiente o en juego y su rival pasa. Si regresa antes de que se juegue el siguiente cruce, se puede deshacer.' : 'Todavía no empieza nada: sale del cuadro y el cuadro se reacomoda solo.'}</p>
+      <div class="eg-lista va">${vivos.map(n => chip(n, 'seVaElim')).join('') || '<span class="eg-nota">Nadie sigue en el cuadro.</span>'}</div></div>
+    ${idos.length ? `<div class="eg-sec"><h3>Regresó</h3><p class="eg-nota">Se marcó que se fue. Si regresó a tiempo, vuelve a su partido.</p>
+      <div class="eg-lista entra">${idos.map(n => chip(n, 'regresaElim')).join('')}</div></div>` : ''}
+    <div class="eg-sec"><h3>Llegó tarde</h3>
+      <p class="eg-nota">${!empezo ? 'Entra como el último sembrado y el cuadro se reacomoda.' : frente ? `Entra en el lugar libre frente a <b>${frente}</b>, que ya no pasa directo: juegan ellos dos primero.` : 'Ya no hay lugar libre en el cuadro: los que pasaban directo ya jugaron (o el cuadro está lleno).'}</p>
+      <div class="eg-lista entra">${fuera.map(n => chip(n, 'entraElim', empezo && h < 0)).join('') || '<span class="eg-nota">No hay más jugadores en la lista. Si es nuevo, agrégalo primero en la pestaña Jugadores.</span>'}</div></div>`}`;
+}
+function seVaElim(nombre) {
+  if (!esElim() || torneoState.fase !== 'individuales') return;
+  if (!_elimEmpezo()) {
+    if (torneoState.elim.siembra.length <= 2) { alert('Se necesitan al menos 2 jugadores en el cuadro.'); return; }
+    if (!confirm(`¿Sacar a ${nombre} del cuadro?\n\nTodavía no se juega nada: el cuadro se reacomoda solo.`)) return;
+    const e = torneoState.elim, s = e.siembra.filter(n => n !== nombre), tam = _tamCuadro(s.length);
+    if (e.cuadro) {
+      const c = e.cuadro.map(n => n === nombre ? null : n);
+      const ok = tam === e.tam && c.every((n, k) => n || c[k ^ 1]);
+      if (ok) e.cuadro = c; else delete e.cuadro;
+    }
+    e.siembra = s; e.tam = tam;
+    const j = torneoState.jugadores.find(x => x.nombre === nombre); if (j) j.presente = false;
+    _rearmarElim();
+    renderGenteElim();
+    aviso(`🚪 ${nombre} salió del cuadro`);
+    return;
+  }
+  closeModal('modalElimGente');
+  retirarJugador(nombre);
+}
+function regresaElim(nombre) {
+  if (!esElim() || torneoState.fase !== 'individuales') return;
+  const m = (torneoState.partidos || []).filter(p => p.estado === 'walkover' && p.motivoWO === 'Se retiró del torneo' && (p.jugador1 === nombre || p.jugador2 === nombre) && p.ganador !== nombre).pop();
+  if (m) {
+    deshacerWalkover(m.id, 'individuales'); // revisa que el siguiente cruce no haya empezado y pregunta
+    if (m.estado !== 'por_jugar') return;
+  }
+  const j = torneoState.jugadores.find(x => x.nombre === nombre); if (j) j.seFue = false;
+  progresarElim();
+  saveState();
+  renderTab(currentTab);
+  renderGenteElim();
+  aviso(`↩ ${nombre} regresó al cuadro`);
+}
+function entraElim(nombre) {
+  if (!esElim() || torneoState.fase !== 'individuales' || torneoState.elim.siembra.includes(nombre)) return;
+  const e = torneoState.elim, empezo = _elimEmpezo();
+  if (!empezo) {
+    const s = [...e.siembra, nombre], tam = _tamCuadro(s.length);
+    if (e.cuadro) {
+      if (tam === e.tam) { const k = _huecoElim(); if (k >= 0) e.cuadro[k] = nombre; else delete e.cuadro; }
+      else delete e.cuadro;
+    }
+    e.siembra = s; e.tam = tam;
+  } else {
+    const k = _huecoElim();
+    if (k < 0) { alert('Ya no hay lugar libre en el cuadro.'); return; }
+    const c = [..._slotsElim()], frente = c[k ^ 1];
+    if (!confirm(`¿Meter a ${nombre} al cuadro?\n\nJuega primero contra ${frente}, que ya no pasa directo.`)) return;
+    c[k] = nombre;
+    e.cuadro = c;
+    e.siembra.push(nombre);
+    const sig = partidoElim(1, k >> 2); // el cruce siguiente se vuelve a armar cuando se juegue este
+    if (sig && sig.estado === 'por_jugar') torneoState.partidos = torneoState.partidos.filter(p => p !== sig);
+  }
+  const j = torneoState.jugadores.find(x => x.nombre === nombre);
+  if (j) { j.presente = true; j.seFue = false; } else torneoState.jugadores.push({ nombre, foto: null, seFue: false, presente: true });
+  window._elimResalta = [nombre];
+  if (!empezo) _rearmarElim();
+  else { progresarElim(); saveState(); renderTab(currentTab); }
+  renderGenteElim();
+  aviso(`➕ ${nombre} entró al cuadro`);
 }
 
 // ── Lista de lugares (modal final y pestaña Tabla) ──
@@ -7755,6 +8173,7 @@ function openConfirmModal(title, msg, onYes) {
 
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
+  if (id === 'modalElimPartido') _alCerrarPartidoElim();
 }
 
 function openRankingInfoModal() {
@@ -8389,6 +8808,7 @@ function _renombrarEnState(st, viejo, nuevo) {
     if (p.ganador === viejo) p.ganador = nuevo;
   });
   if (st.elim && st.elim.siembra) st.elim.siembra = st.elim.siembra.map(n => n === viejo ? nuevo : n);
+  if (st.elim && st.elim.cuadro) st.elim.cuadro = st.elim.cuadro.map(n => n === viejo ? nuevo : n);
   (st.parejas || []).forEach(pa => {
     pa.jugadores = (pa.jugadores || []).map(n => n === viejo ? nuevo : n);
     if (pa.nombre) pa.nombre = _renEnPareja(pa.nombre, viejo, nuevo);
