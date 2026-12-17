@@ -291,6 +291,8 @@ async function manejar(request, env) {
         const correo = txt(b.correo, 120).toLowerCase();
         const celular = String(b.celular || '').replace(/\D/g, '').slice(-10);
         let web = txt(b.web, 200);
+        // Sin dominio no es página («no», «no tengo»…): se guarda vacío
+        if (!/^(https?:\/\/)?[^\s\/.]+(\.[^\s\/.]+)+([\/?#]\S*)?$/i.test(web)) web = '';
         if (web && !/^https?:\/\//i.test(web)) web = 'https://' + web;
         const perfil = {
           nombreCompleto: txt(b.nombreCompleto, 100),

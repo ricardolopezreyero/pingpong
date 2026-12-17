@@ -130,9 +130,10 @@ textarea{resize:none;height:110px;line-height:1.35;font-size:20px}
   <section class="paso" data-p="web">
     <div class="num">PREGUNTA 6 · OPCIONAL</div>
     <h1>¿Tienes página de internet?</h1>
-    <p class="ayuda">De tu negocio o tu trabajo. Si no tienes, déjalo vacío y sigue.</p>
+    <p class="ayuda">De tu negocio o tu trabajo. Si no tienes, toca «No tengo».</p>
     <label for="fWeb" style="display:none">Página de internet</label>
     <input type="url" id="fWeb" inputmode="url" autocomplete="url" placeholder="www.tunegocio.com" maxlength="200">
+    <button type="button" class="btn" id="btnSinWeb" onclick="sinWeb()" style="width:100%;margin-top:14px">🙅 No tengo página</button>
   </section>
 
   <!-- 7 · Cumpleaños -->
@@ -204,7 +205,7 @@ function irA(i) {
   $('pie').style.display = (p === 'listo' || p === 'jugador') ? 'none' : ''; // en la 1 se avanza tocando el nombre
   $('btnAtras').style.visibility = paso === 0 ? 'hidden' : '';
   $('btnSig').style.display = p === 'jugador' ? 'none' : '';
-  $('btnSig').textContent = p === 'revisar' ? '✓ Finalizar y guardar' : (p === 'web' && !$('fWeb').value.trim() ? 'No tengo, seguir →' : (p === 'foto' && !ficha.fotoActual && !ficha.fotoNueva ? 'Después, seguir →' : 'Siguiente →'));
+  $('btnSig').textContent = p === 'revisar' ? '✓ Finalizar y guardar' : (p === 'foto' && !ficha.fotoActual && !ficha.fotoNueva ? 'Después, seguir →' : 'Siguiente →');
   if (p === 'revisar') pintarResumen();
   if (p === 'foto') pintarFoto();
   const foco = { nombre: 'fNombre', correo: 'fCorreo', celular: 'fCel', web: 'fWeb', dedica: 'fDedica' }[p];
@@ -214,8 +215,21 @@ function irA(i) {
 function atras() { irA(paso - 1); }
 function error(msg) { $('error').textContent = msg; }
 
+// Página web: «no», «no tengo», «n/a»… es no tener; y se arregla el dedazo de www
+function limpiarWeb(v) {
+  v = String(v || '').replace(/\s+/g, ' ').trim();
+  const s = v.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  if (!s || /^(no|no\b.*|n\/?a|ningun[oa]?|nada|sin p[aá]gina|x+|-+|\.+)$/i.test(s) && !/^[^\s]+\.[a-z]{2,}/i.test(s)) return '';
+  return v.replace(/^(https?:\/\/)?(?:w{1,2}|w{4,5}|wew|wwe|eww|wqw|wsw)\.(?=[^\s.]+\.[a-z])/i, '$1www.');
+}
+function sinWeb() { $('fWeb').value = ''; irA(paso + 1); }
+
 function siguiente() {
   const p = PASOS[paso];
+  if (p === 'web') {
+    $('fWeb').value = limpiarWeb($('fWeb').value);
+    if ($('fWeb').value && !/^(https?:\/\/)?[^\s\/.]+(\.[^\s\/.]+)+(\/\S*)?$/i.test($('fWeb').value)) return error('Revisa tu página: algo como www.tunegocio.com. Si no tienes, toca «No tengo página».');
+  }
   if (p === 'nombre' && $('fNombre').value.trim().length < 3) return error('Escribe tu nombre completo.');
   if (p === 'correo' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('fCorreo').value.trim())) return error('Revisa tu correo: algo como nombre@gmail.com');
   if (p === 'celular' && $('fCel').value.replace(/\D/g, '').slice(-10).length !== 10) return error('Tu celular debe tener 10 dígitos.');
@@ -230,7 +244,6 @@ document.addEventListener('keydown', e => {
   if (PASOS[paso] === 'jugador' || PASOS[paso] === 'listo') return;
   e.preventDefault(); siguiente();
 });
-$('fWeb').addEventListener('input', () => { if (PASOS[paso] === 'web') $('btnSig').textContent = $('fWeb').value.trim() ? 'Siguiente →' : 'No tengo, seguir →'; });
 $('fDedica').addEventListener('input', () => { $('contDedica').textContent = `${$('fDedica').value.length} / 240`; });
 
 // ---------- 1 · jugadores ----------
@@ -361,7 +374,7 @@ function pintarResumen() {
     fila('Nombre completo', esc($('fNombre').value), 1) +
     fila('Correo', esc($('fCorreo').value), 3) +
     fila('Celular', esc($('fCel').value), 4) +
-    fila('Página web', esc($('fWeb').value) || '—', 5) +
+    fila('Página web', esc($('fWeb').value) || 'No tengo', 5) +
     fila('Cumpleaños', cumple, 6) +
     fila('A qué me dedico', esc($('fDedica').value), 7);
 }
