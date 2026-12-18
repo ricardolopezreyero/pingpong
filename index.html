@@ -9808,13 +9808,20 @@ function hideSyncOverlay() {
   document.getElementById('loginSync').style.display = 'none';
 }
 
+// Lo de adentro de un pase (Google o la casa), leído como UTF-8: «López», no «LÃ³pez»
+function _jwtCuerpo(tk) {
+  const b = atob(String(tk).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))));
+}
+// Nombres que ya se guardaron mal leídos (LÃ³pez → López)
+function _arreglaAcentos(s) { try { return /Ã|Â/.test(s) ? decodeURIComponent(escape(s)) : s; } catch { return s; } }
 async function handleGoogleLogin(response) {
   const _eraSinCuenta = !_currentUser;
   _currentCredential = response.credential;
 
   // Decode name/picture from JWT payload (no secret needed)
   try {
-    const payload = JSON.parse(atob(_currentCredential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    const payload = _jwtCuerpo(_currentCredential); // con acentos bien (UTF-8)
     _currentUser = { sub: payload.sub, email: payload.email, name: payload.name, picture: payload.picture };
     _credExp = payload.exp || 0;
   } catch { _currentUser = null; }
@@ -10174,7 +10181,7 @@ if (LOGIN_CT) document.documentElement.classList.add('login-casa');
 function _paseCT(margen = 60) {
   try {
     const p = localStorage.getItem('ct_sesion') || '';
-    const c = JSON.parse(atob(p.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    const c = _jwtCuerpo(p);
     return c.aud === location.hostname && c.exp > Date.now() / 1000 + margen ? p : '';
   } catch { return ''; }
 }
@@ -10416,7 +10423,7 @@ function renderUserPill() {
     const avatar = _fotoCuentaHtml(28);
     pill.innerHTML = `<span class="user-pill" onclick="abrirCuenta()" title="Tu cuenta (${_escDir(_currentUser.email || '')})">
       ${avatar}
-      <span style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_currentUser.name.split(' ')[0]}</span>
+      <span style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escDir(_arreglaAcentos(_currentUser.name || '').split(' ')[0])}</span>
     </span>`;
   } else {
     pill.style.display = 'flex';
@@ -10489,11 +10496,11 @@ function renderCuenta() {
   const num = (v, t) => `<div class="cp-num"><b>${v}</b><span>${t}</span></div>`;
   el.innerHTML = `
     <div class="cp-cab">${_fotoCuentaHtml(64).replace('style="', 'class="cp-foto" style="')}
-      <div class="cp-quien"><b>${_escDir(yo || _currentUser.name || '')}</b><small>${_escDir(_currentUser.email || '')}</small></div>
+      <div class="cp-quien"><b>${_escDir(yo || _arreglaAcentos(_currentUser.name || ''))}</b><small>${_escDir(_currentUser.email || '')}</small></div>
       <button class="cp-x" onclick="cerrarCuenta()" aria-label="Cerrar">✕</button></div>
     <div class="cp-sec"><h3>¿Qué jugador eres?</h3>
       <select onchange="elegirYo(this.value)"><option value="">— Elige tu nombre —</option>${lista.map(n => `<option${n === yo ? ' selected' : ''} value="${_escDir(n)}">${_escDir(n)}</option>`).join('')}</select>
-      ${yo ? '' : '<p class="cp-nota">Elige tu nombre para ver tus números y editar tus datos.</p>'}</div>
+      ${yo ? '' : lista.length ? '<p class="cp-nota">Elige tu nombre para ver tus números y editar tus datos.</p>' : '<p class="cp-nota">Esta cuenta todavía no tiene jugadores. Entra con la cuenta de Google donde está la liga del club.</p>'}</div>
     ${yo ? `<div class="cp-sec"><h3>Tus datos</h3>
       <form onsubmit="event.preventDefault();guardarCuenta()">
         <div class="cp-dos"><label class="cp-campo"><span>Nombre</span><input id="cpNom" value="${_escDir(nom)}" autocomplete="given-name"></label>
@@ -10581,6 +10588,7 @@ function _fusionarMudanza() {
     const cached = localStorage.getItem(USER_CACHE_KEY);
     if (cached) {
       _currentUser = JSON.parse(cached);
+      if (_currentUser && _currentUser.name) _currentUser.name = _arreglaAcentos(_currentUser.name);
       hideLoginScreen();
       renderUserPill();
       _appInitialized = true;
