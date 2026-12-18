@@ -1,0 +1,8 @@
+worker
+worker/
+.git
+.git/
+.github
+*.md
+.assetsignore
+.DS_Store

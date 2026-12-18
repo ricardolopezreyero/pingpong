@@ -95,7 +95,7 @@ async function mandarConfirmacion(env, d) {
   const llave = env.RESEND_API_KEY && (typeof env.RESEND_API_KEY.get === 'function' ? await env.RESEND_API_KEY.get() : env.RESEND_API_KEY);
   if (!llave || !d.perfil.correo) return false;
   const p = d.perfil;
-  const linkForm = `https://ricardolopezreyero.github.io/pingpong/perfil.html?l=${d.token}`;
+  const linkForm = `https://pingpong.capitaltorreon.com/perfil.html?l=${d.token}`;
   const fotoUrl = `${d.base}/api/perfil/${d.token}/foto/${encodeURIComponent(d.nombre)}.jpg?v=${d.fotoTs}`;
   const cumple = d.cumple ? (() => { const [m, dd] = d.cumple.split('-').map(Number); return `${dd} de ${MESES[m - 1]}` + (p.nacimiento && p.nacimiento.length > 5 ? ` de ${p.nacimiento.slice(0, 4)}` : ''); })() : '—';
   const fila = (k, v) => `<tr><td style="padding:8px 12px;color:#666;font-size:13px;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:8px 12px;font-size:15px;color:#111">${v}</td></tr>`;
@@ -162,7 +162,7 @@ async function correosActivos(env, sub) {
 }
 // Fotos y ligas de los correos: el mismo dominio que los manda
 const BASE_CORREO = 'https://pingpong.capitaltorreon.com';
-const FORM_FICHA = 'https://ricardolopezreyero.github.io/pingpong/perfil.html';
+const FORM_FICHA = 'https://pingpong.capitaltorreon.com/perfil.html';
 
 // Manda un correo de torneo a todos los que lo quieren. La bitácora
 // (correos_torneo) evita que dos compus, o un reintento, lo manden dos veces.
@@ -210,6 +210,43 @@ async function manejar(request, env, ejec) {
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
 
     const url = new URL(request.url);
+
+    // pinpong (sin g) → pingpong
+    if (url.hostname === 'pinpong.capitaltorreon.com') return Response.redirect('https://pingpong.capitaltorreon.com' + url.pathname + url.search, 301);
+    // La app (index.html, ficha, audio, fotos) vive en este mismo dominio
+    if (!url.pathname.startsWith('/api/')) {
+      if (url.pathname === '/pingpong' || url.pathname.startsWith('/pingpong/')) return Response.redirect(url.origin + (url.pathname.slice(9) || '/') + url.search, 301);
+      const a = new URL(request.url);
+      if (a.pathname === '/') a.pathname = '/index.html';
+      const r = await env.ASSETS.fetch(new Request(a, request));
+      if (!/\.(html|js)$/.test(a.pathname)) return r;
+      const h = new Response(r.body, r); // la app y el service worker siempre al día
+      h.headers.set('Cache-Control', 'no-cache');
+      return h;
+    }
+
+    // Mudanza de dominio: la casa vieja sube lo que guarda la compu y la nueva lo baja UNA vez
+    if (url.pathname === '/api/mudanza' && request.method === 'POST') {
+      const txt = await request.text();
+      if (txt.length > 20e6) return json({ error: 'Demasiado grande' }, 413);
+      let d; try { d = JSON.parse(txt); } catch { return json({ error: 'Bad request' }, 400); }
+      if (!d || typeof d.datos !== 'object' || Array.isArray(d.datos)) return json({ error: 'Bad request' }, 400);
+      const ahora = Date.now();
+      await env.DB.prepare('DELETE FROM mudanzas WHERE creado_at < ?').bind(ahora - 86400000).run();
+      const codigo = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+      const s = JSON.stringify(d.datos), T = 900000;
+      const lotes = [];
+      for (let i = 0, n = 0; i < s.length; i += T, n++) lotes.push(env.DB.prepare('INSERT INTO mudanzas (codigo, parte, datos, creado_at) VALUES (?, ?, ?, ?)').bind(codigo, n, s.slice(i, i + T), ahora));
+      await env.DB.batch(lotes);
+      return json({ ok: true, codigo });
+    }
+    const mm = url.pathname.match(/^\/api\/mudanza\/([a-f0-9]{32})$/);
+    if (mm && request.method === 'GET') {
+      const { results } = await env.DB.prepare('SELECT datos FROM mudanzas WHERE codigo = ? AND creado_at > ? ORDER BY parte').bind(mm[1], Date.now() - 86400000).all();
+      if (!results || !results.length) return json({ error: 'No existe o ya se usó' }, 404);
+      await env.DB.prepare('DELETE FROM mudanzas WHERE codigo = ?').bind(mm[1]).run();
+      return json({ ok: true, datos: JSON.parse(results.map(r => r.datos).join('')) });
+    }
 
     // POST /api/auth — verifica Google credential, devuelve user + ligaData + ligasData
     if (url.pathname === '/api/auth' && request.method === 'POST') {

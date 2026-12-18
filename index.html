@@ -3,6 +3,78 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script>
+// ── Mudanza a pingpong.capitaltorreon.com ──
+// Cada compu guarda la liga en su navegador, amarrada al dominio. La casa vieja
+// (github.io) empaca todo, lo sube y manda a la casa nueva con un código de un
+// solo uso; la casa nueva lo desempaca antes de arrancar la app. Sin internet,
+// la casa vieja sigue funcionando completa y se muda en cuanto vuelva la red.
+(function () {
+  var NUEVO = 'https://pingpong.capitaltorreon.com', API = NUEVO + '/api/mudanza';
+  var ACTIVA = false; // se prende cuando el login de Google ya funciona en la casa nueva
+  var h = location.hostname, cubierta = null;
+  function cubrir(txt) {
+    cubierta = document.createElement('div');
+    cubierta.id = 'mudanzaCubierta';
+    cubierta.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:600 17px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;color:#111;text-align:center;padding:20px');
+    cubierta.innerHTML = '<div style="font-size:44px">🏓</div><div>' + txt + '</div><div style="font-size:13px;color:#777;font-weight:500">No cierres esta ventana</div>';
+    document.documentElement.appendChild(cubierta);
+  }
+  function seguirAqui() { // no se pudo: la app arranca normal aquí
+    window._mudandose = false;
+    if (cubierta) cubierta.remove();
+    if (window._alTerminarMudanza) window._alTerminarMudanza();
+  }
+  function conTiempo(ms) { return window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined; }
+
+  if (h === 'ricardolopezreyero.github.io') {
+    if (!ACTIVA || sessionStorage.getItem('pptorneo_mudanzaEspera')) return;
+    var ruta = location.pathname.replace(/^\/pingpong/, '') || '/';
+    if (/perfil\.html$/.test(ruta)) { location.replace(NUEVO + ruta + location.search + location.hash); return; }
+    window._mudandose = true;
+    cubrir('Nos mudamos a <b>pingpong.capitaltorreon.com</b><br>Llevando la liga y todos tus datos…');
+    var datos = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('pptorneo') === 0) datos[k] = localStorage.getItem(k); }
+    var destino = NUEVO + ruta + location.search;
+    if (!Object.keys(datos).length) { location.replace(destino); return; } // compu sin datos: nada que llevar
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ datos: datos }), signal: conTiempo(30000) })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('nube ' + r.status)); })
+      .then(function (x) {
+        if (!x || !/^[a-f0-9]{32}$/.test(x.codigo || '')) throw new Error('sin código');
+        try { localStorage.setItem('pptorneo_mudado', String(Date.now())); } catch (e) {}
+        location.replace(destino + '#mudanza=' + x.codigo);
+      })
+      .catch(function (e) {
+        console.warn('Mudanza pendiente (sin internet o falló):', e);
+        sessionStorage.setItem('pptorneo_mudanzaEspera', '1'); // esta pestaña sigue aquí; al volver la red se reintenta
+        window.addEventListener('online', function () { sessionStorage.removeItem('pptorneo_mudanzaEspera'); location.reload(); });
+        seguirAqui();
+      });
+    return;
+  }
+
+  var m = location.hash.match(/mudanza=([a-f0-9]{32})/);
+  if (!m) return;
+  window._mudandose = true;
+  cubrir('Desempacando la liga en su casa nueva…');
+  var limpia = location.pathname + location.search;
+  fetch(API + '/' + m[1], { signal: conTiempo(30000) })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('nube ' + r.status)); })
+    .then(function (x) {
+      var d = (x && x.datos) || {};
+      if (!localStorage.getItem('pptorneo_mudanzaRecibida')) {
+        Object.keys(d).forEach(function (k) { if (k.indexOf('pptorneo') === 0 && k !== 'pptorneo_mudado') localStorage.setItem(k, d[k]); });
+        localStorage.setItem('pptorneo_mudanzaRecibida', String(Date.now()));
+      }
+      location.replace(limpia); // arranca ya con sus datos
+    })
+    .catch(function (e) {
+      console.warn('No se pudo desempacar la mudanza:', e);
+      history.replaceState(null, '', limpia);
+      seguirAqui(); // con sesión de Google, la nube trae todo de todos modos
+    });
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="&#82;&#105;&#99;&#97;&#114;&#100;&#111;&#32;&#76;&#243;&#112;&#101;&#122;&#32;&#82;&#101;&#121;&#101;&#114;&#111;">
 <meta name="copyright" content="&#82;&#76;&#82;&#32;&#50;&#48;&#50;&#54;">
@@ -8998,7 +9070,7 @@ function init() {
 // nombre completo, foto, correo, celular, página, cumpleaños y a qué se dedica.
 // Se guarda en ligaData.jugadores[nombre].perfil (+ perfilTs) en la nube y
 // llega a la app con la sincronización normal.
-const PERFIL_BASE = 'https://ricardolopezreyero.github.io/pingpong/perfil.html?l=';
+const PERFIL_BASE = 'https://pingpong.capitaltorreon.com/perfil.html?l=';
 const PERFIL_LINK_KEY = 'pptorneo_perfilLink';
 function _escDir(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function jugadoresDirectorio() {
@@ -9566,7 +9638,8 @@ async function pdfCorreo(d) {
 }
 
 // ===================== GOOGLE LOGIN + CLOUD SYNC =====================
-const WORKER_URL = 'https://pingpong-worker.noisy-shape-4fc9.workers.dev';
+// En la casa nueva la nube está en el mismo dominio; en la vieja (o en pruebas), en workers.dev
+const WORKER_URL = /(^|\.)capitaltorreon\.com$/.test(location.hostname) ? location.origin : 'https://pingpong-worker.noisy-shape-4fc9.workers.dev';
 const USER_CACHE_KEY = 'pptorneo_user_v1';
 let _currentUser = null;
 let _currentCredential = null;
@@ -10126,7 +10199,8 @@ setInterval(cicloConexion, 30000);
 document.addEventListener('DOMContentLoaded', () => { renderRedDot(); setTimeout(cicloConexion, 1500); });
 // La librería de Google entra DESPUÉS de que la página cargó: con internet a
 // medias (WiFi que no responde) antes dejaba la página «cargando» para siempre.
-if (document.readyState === 'complete') _cargarGoogle(); else window.addEventListener('load', () => setTimeout(_cargarGoogle, 0));
+const _gEnSuMomento = () => { if (window._mudandose) setTimeout(_gEnSuMomento, 800); else _cargarGoogle(); };
+if (document.readyState === 'complete') _gEnSuMomento(); else window.addEventListener('load', () => setTimeout(_gEnSuMomento, 0));
 
 function continueWithoutLogin() {
   // App ya abierta (la pantalla salió para reconectar): solo cerrarla, sin
@@ -10184,7 +10258,9 @@ const _rlr = 'Ricardo López Reyero';
 Object.defineProperty(window,'_owner',{get:()=>_rlr,enumerable:false});
 
 // On load: use cached user to skip login screen, let One Tap refresh credential silently
-(function() {
+// (si se está mudando de dominio, espera a que termine la mudanza)
+(function _arranque() {
+  if (window._mudandose) { window._alTerminarMudanza = _arranque; return; }
   try {
     const cached = localStorage.getItem(USER_CACHE_KEY);
     if (cached) {

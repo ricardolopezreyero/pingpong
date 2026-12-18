@@ -3,6 +3,11 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script>
+// Mudanza: la ficha vive ahora en pingpong.capitaltorreon.com (se prende con la de la app)
+(function () { var ACTIVA = false;
+  if (ACTIVA && location.hostname === 'ricardolopezreyero.github.io') location.replace('https://pingpong.capitaltorreon.com' + (location.pathname.replace(/^\/pingpong/, '') || '/perfil.html') + location.search + location.hash); })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="author" content="&#82;&#105;&#99;&#97;&#114;&#100;&#111;&#32;&#76;&#243;&#112;&#101;&#122;&#32;&#82;&#101;&#121;&#101;&#114;&#111;">
 <title>Tu ficha de jugador · Ping Pong XTMO</title>
@@ -11,7 +16,7 @@
 <meta property="og:site_name" content="Ping Pong XTMO">
 <meta property="og:title" content="🏓 Llena tu ficha de jugador · Ping Pong XTMO">
 <meta property="og:description" content="Un minuto: tu foto, tu nombre, tu cumpleaños y a qué te dedicas, para el directorio del grupo.">
-<meta property="og:image" content="https://ricardolopezreyero.github.io/pingpong/og/perfil.png">
+<meta property="og:image" content="https://pingpong.capitaltorreon.com/og/perfil.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -199,7 +204,7 @@ textarea{resize:none;height:110px;line-height:1.35;font-size:20px}
 </div></div>
 
 <script>
-const API = 'https://pingpong-worker.noisy-shape-4fc9.workers.dev/api/perfil/';
+const API = (/(^|\.)capitaltorreon\.com$/.test(location.hostname) ? location.origin : 'https://pingpong-worker.noisy-shape-4fc9.workers.dev') + '/api/perfil/';
 const TOKEN = new URLSearchParams(location.search).get('l') || '';
 const PASOS = ['jugador', 'nombre', 'foto', 'correo', 'correos', 'celular', 'web', 'cumple', 'dedica', 'revisar', 'listo'];
 const PREGUNTAS = PASOS.length - 1; // "listo" no es pregunta

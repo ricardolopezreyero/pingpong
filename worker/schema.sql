@@ -44,3 +44,13 @@ CREATE TABLE IF NOT EXISTS correos_torneo (
   tocado_at  INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (google_sub, clave)
 );
+
+-- Mudanza de dominio (github.io → pingpong.capitaltorreon.com): lo que guarda
+-- cada compu, en partes, por un día y de un solo uso
+CREATE TABLE IF NOT EXISTS mudanzas (
+  codigo     TEXT NOT NULL,
+  parte      INTEGER NOT NULL,
+  datos      TEXT NOT NULL,
+  creado_at  INTEGER NOT NULL,
+  PRIMARY KEY (codigo, parte)
+);
