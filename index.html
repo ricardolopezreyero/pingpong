@@ -33,30 +33,82 @@
   }
   function conTiempo(ms) { return window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined; }
 
+  function aviso(html) { // barra arriba, sin tapar la app
+    var b = document.getElementById('mudanzaAviso');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'mudanzaAviso';
+      b.setAttribute('style', 'position:fixed;top:0;left:0;right:0;z-index:2147483646;background:#111;color:#fff;font:600 14px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center');
+      document.documentElement.appendChild(b);
+    }
+    b.innerHTML = html;
+  }
+
   if (h === 'ricardolopezreyero.github.io') {
-    if (!ACTIVA || sessionStorage.getItem('pptorneo_mudanzaEspera')) return;
+    if (!ACTIVA) return;
     var ruta = location.pathname.replace(/^\/pingpong/, '') || '/';
     if (/perfil\.html$/.test(ruta)) { location.replace(NUEVO + ruta + location.search + location.hash); return; }
-    window._mudandose = true;
-    cubrir('Nos mudamos a <b>pingpong.capitaltorreon.com</b><br>Llevando la liga y todos tus datos…');
-    var datos = {};
-    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('pptorneo') === 0) datos[k] = localStorage.getItem(k); }
-    var destino = NUEVO + ruta + location.search;
-    if (!Object.keys(datos).length) { location.replace(destino); return; } // compu sin datos: nada que llevar
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ datos: datos }), signal: conTiempo(30000) })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('nube ' + r.status)); })
-      .then(function (x) {
-        if (!x || !/^[a-f0-9]{32}$/.test(x.codigo || '')) throw new Error('sin código');
-        try { localStorage.setItem('pptorneo_mudado', String(Date.now())); } catch (e) {}
-        location.replace(destino + '#mudanza=' + x.codigo);
-      })
-      .catch(function (e) {
-        console.warn('Mudanza pendiente (sin internet o falló):', e);
-        sessionStorage.setItem('pptorneo_mudanzaEspera', '1'); // esta pestaña sigue aquí; al volver la red se reintenta
-        window.addEventListener('online', function () { sessionStorage.removeItem('pptorneo_mudanzaEspera'); location.reload(); });
-        seguirAqui();
-      });
+    var destino = NUEVO + ruta + location.search, mudando = false;
+    var pendiente = function () { try { return !!localStorage.getItem('pptorneo_syncPendiente'); } catch (e) { return false; } };
+    var conCuenta = function () { try { return !!localStorage.getItem('pptorneo_user_v1'); } catch (e) { return false; } };
+    // Empaca todo lo de esta compu, lo sube y se va a la casa nueva. Falla (sin internet) → se queda aquí jugando.
+    window._mudarseYa = function () {
+      if (mudando) return; mudando = true;
+      var datos = {};
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('pptorneo') === 0) datos[k] = localStorage.getItem(k); }
+      if (!Object.keys(datos).length) { location.replace(destino); return; } // compu sin datos: nada que llevar
+      aviso('🏓 Llevando la liga y tus datos a <b>pingpong.capitaltorreon.com</b>…');
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ datos: datos }), signal: conTiempo(20000) })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('nube ' + r.status)); })
+        .then(function (x) {
+          if (!x || !/^[a-f0-9]{32}$/.test(x.codigo || '')) throw new Error('sin código');
+          try { localStorage.setItem('pptorneo_mudado', String(Date.now())); } catch (e) {}
+          location.replace(destino + '#mudanza=' + x.codigo);
+        })
+        .catch(function (e) {
+          mudando = false;
+          console.warn('Mudanza pendiente (sin internet o falló):', e);
+          if (cubierta) { seguirAqui(); cubierta = null; }
+          aviso('📶 Sin internet: sigue jugando aquí, todo queda guardado en esta compu. <button id="mudBtn" style="font:inherit;padding:4px 12px;border-radius:8px;border:0;cursor:pointer">Reintentar la mudanza</button>');
+          document.getElementById('mudBtn').onclick = window._mudarseYa;
+        });
+    };
+    var primeroSubir = pendiente() && conCuenta() && navigator.onLine !== false;
+    if (!primeroSubir) {
+      if (navigator.onLine === false) { // sin internet: la app arranca aquí y se muda al volver la red
+        window.addEventListener('online', function () { esperarSubida(false); });
+        return;
+      }
+      window._mudandose = true;
+      cubrir('Nos mudamos a <b>pingpong.capitaltorreon.com</b><br>Llevando la liga y todos tus datos…');
+      window._mudarseYa();
+      return;
+    }
+    // Hay una partida SIN SUBIR: la app arranca aquí, la sube con su sesión de siempre
+    // y solo cuando la nube la tiene, se muda. Si no se puede subir, la partida viaja
+    // guardada en la mudanza (y la casa nueva la sube al entrar con Login).
+    esperarSubida(true);
     return;
+  }
+  // alAbrir: recién abierta la página se muda sola; a media partida (volvió el internet) solo ofrece el botón
+  function esperarSubida(alAbrir) {
+    var t0 = Date.now(), boton = ' <button id="mudBtn" style="font:inherit;padding:4px 12px;border-radius:8px;border:0;cursor:pointer">Ir a la casa nueva</button>';
+    aviso('⏳ Subiendo tu última partida a la nube antes de mudarnos…');
+    var vigila = setInterval(function () {
+      var pend = false; try { pend = !!localStorage.getItem('pptorneo_syncPendiente'); } catch (e) {}
+      if (!pend) {
+        clearInterval(vigila);
+        if (alAbrir && Date.now() - t0 < 60000) {
+          aviso('✅ Partida guardada en la nube. Nos mudamos a <b>pingpong.capitaltorreon.com</b>…');
+          setTimeout(window._mudarseYa, 1500);
+        } else {
+          aviso('✅ Todo está en la nube. La app ya vive en <b>pingpong.capitaltorreon.com</b>' + boton);
+          document.getElementById('mudBtn').onclick = window._mudarseYa;
+        }
+      } else if (Date.now() - t0 > 45000 && !document.getElementById('mudBtn')) {
+        aviso('⚠ La partida no se ha podido subir, pero está guardada en esta compu y viaja con la mudanza.' + boton);
+        document.getElementById('mudBtn').onclick = function () { clearInterval(vigila); window._mudarseYa(); };
+      }
+    }, 1500);
   }
 
   var m = location.hash.match(/mudanza=([a-f0-9]{32})/);
@@ -68,16 +120,20 @@
     .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('nube ' + r.status)); })
     .then(function (x) {
       var d = (x && x.datos) || {};
-      if (!localStorage.getItem('pptorneo_mudanzaRecibida')) {
+      var yaTiene = !!(localStorage.getItem('pptorneo_liga') || localStorage.getItem('pptorneo_ligas_v2'));
+      if (!yaTiene) { // casa nueva vacía: se copia todo tal cual
         Object.keys(d).forEach(function (k) { if (k.indexOf('pptorneo') === 0 && k !== 'pptorneo_mudado') localStorage.setItem(k, d[k]); });
-        localStorage.setItem('pptorneo_mudanzaRecibida', String(Date.now()));
+      } else { // ya tenía datos: NO se pisa ni se tira nada; la app los fusiona al arrancar
+        localStorage.setItem('pptorneo_mudanzaPorFusionar', JSON.stringify(d));
+        if (!localStorage.getItem('pptorneo_user_v1') && d.pptorneo_user_v1) localStorage.setItem('pptorneo_user_v1', d.pptorneo_user_v1);
       }
+      localStorage.setItem('pptorneo_mudanzaRecibida', String(Date.now()));
       location.replace(limpia); // arranca ya con sus datos
     })
     .catch(function (e) {
       console.warn('No se pudo desempacar la mudanza:', e);
       history.replaceState(null, '', limpia);
-      seguirAqui(); // con sesión de Google, la nube trae todo de todos modos
+      seguirAqui(); // con sesión, la nube trae todo de todos modos
     });
 })();
 </script>
@@ -10316,10 +10372,25 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 const _rlr = 'Ricardo López Reyero';
 Object.defineProperty(window,'_owner',{get:()=>_rlr,enumerable:false});
 
+// Una segunda mudanza a una compu que ya tenía datos: se fusiona como si viniera de la
+// nube (gana lo más reciente de cada liga, el récord con más partidos) y queda por subir.
+function _fusionarMudanza() {
+  let d; try { d = JSON.parse(localStorage.getItem('pptorneo_mudanzaPorFusionar') || 'null'); } catch { d = null; }
+  if (!d) return;
+  try {
+    loadLigas(); loadLiga();
+    if (d.pptorneo_liga) mergeLigaData(JSON.parse(d.pptorneo_liga));
+    if (d.pptorneo_ligas_v2) mergeLigas(JSON.parse(d.pptorneo_ligas_v2));
+    saveLigas(); saveLiga(); // saveLiga la marca por subir
+    localStorage.removeItem('pptorneo_mudanzaPorFusionar');
+  } catch (e) { console.warn('No se pudo fusionar la mudanza (se reintenta al abrir)', e); }
+}
+
 // On load: use cached user to skip login screen, let One Tap refresh credential silently
 // (si se está mudando de dominio, espera a que termine la mudanza)
 (function _arranque() {
   if (window._mudandose) { window._alTerminarMudanza = _arranque; return; }
+  _fusionarMudanza();
   try {
     const cached = localStorage.getItem(USER_CACHE_KEY);
     if (cached) {
