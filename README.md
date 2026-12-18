@@ -3,7 +3,7 @@
 **El organizador de torneos de ping pong para tu grupo.**  
 Sin instalación. Sin cuentas. Abre en el navegador y juega.
 
-🔗 **[Abrir la app →](https://ricardolopezreyero.github.io/pingpong)**
+🔗 **[Abrir la app →](https://pingpong.capitaltorreon.com)**
 
 ---
 
@@ -82,7 +82,7 @@ Todo se guarda en el navegador (localStorage). Opcional: inicia sesión con Goog
 
 ## Empezar
 
-1. Entra a **[ricardolopezreyero.github.io/pingpong](https://ricardolopezreyero.github.io/pingpong)**
+1. Entra a **[pingpong.capitaltorreon.com](https://pingpong.capitaltorreon.com)**
 2. Agrega los jugadores
 3. Presiona **Iniciar Torneo Individual**
 

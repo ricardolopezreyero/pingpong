@@ -1,4 +1,5 @@
 import { TIPOS, datosValidos, enviarUno, cumplesProximos } from './correos.js';
+import { verificarPase } from './verificar.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -12,7 +13,18 @@ function json(data, status = 200) {
   return Response.json(data, { status, headers: CORS });
 }
 
+// Pase del Login de CapitalTorreon (ES256, firmado por login.capitaltorreon.com para este dominio).
+// La misma cuenta de Google da el mismo sub que el login de Google de antes.
+function esPaseCT(t) {
+  try { return JSON.parse(atob(String(t).split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))).alg === 'ES256'; } catch { return false; }
+}
 async function verifyGoogleToken(token) {
+  if (esPaseCT(token)) {
+    try {
+      const q = await verificarPase(String(token), 'pingpong.capitaltorreon.com');
+      return q && q.sub ? { sub: q.sub, email: q.email || '', name: q.name || '', picture: q.picture || '' } : null;
+    } catch { return { caida: true }; }
+  }
   try {
     const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(String(token || ''))}`);
     if (res.status >= 500 || res.status === 429) return { caida: true }; // Google no responde: NO es "token inválido"

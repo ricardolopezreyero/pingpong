@@ -11,8 +11,14 @@
 // la casa vieja sigue funcionando completa y se muda en cuanto vuelva la red.
 (function () {
   var NUEVO = 'https://pingpong.capitaltorreon.com', API = NUEVO + '/api/mudanza';
-  var ACTIVA = false; // se prende cuando el login de Google ya funciona en la casa nueva
+  var ACTIVA = true; // prendida: el login de CapitalTorreon ya funciona en la casa nueva
   var h = location.hostname, cubierta = null;
+  // Regreso del Login de CapitalTorreon (#sesion=PASE): se guarda y se limpia la dirección
+  if (/(^|\.)capitaltorreon\.com$/.test(h)) {
+    var ms = location.hash.match(/sesion=([\w-]+\.[\w-]+\.[\w-]+)/);
+    if (ms) { try { localStorage.setItem('ct_sesion', ms[1]); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); }
+    else if (/salio=1/.test(location.hash)) { try { localStorage.removeItem('ct_sesion'); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); }
+  }
   function cubrir(txt) {
     cubierta = document.createElement('div');
     cubierta.id = 'mudanzaCubierta';
@@ -257,6 +263,10 @@ label{display:block;font-weight:600;margin-bottom:4px;font-size:13px}
 #loginScreen .login-box p{font-size:13px;color:#666;margin-bottom:20px}
 #loginScreen .login-guest{margin-top:16px;font-size:12px;color:#999;cursor:pointer;background:none;border:none;text-decoration:underline}
 #loginScreen .login-guest:hover{color:#000}
+#loginScreen .login-ct{display:none;width:280px;height:44px;margin:0 auto;border:2px solid #111;border-radius:10px;background:#fff;color:#111;font:700 16px/1 inherit;cursor:pointer}
+#loginScreen .login-ct:hover{background:#111;color:#fff}
+html.login-casa #loginScreen .login-ct{display:block}
+html.login-casa #loginScreen #g_id_onload,html.login-casa #loginScreen .g_id_signin{display:none}
 #loginSync{position:fixed;inset:0;background:rgba(255,255,255,.85);z-index:998;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:16px;font-weight:600}
 .user-pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:20px;border:1px solid #eee;font-size:12px;background:#f9f9f9;cursor:pointer}
 .user-pill img{width:24px;height:24px;border-radius:50%}
@@ -570,6 +580,7 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
       data-shape="rectangular"
       data-width="280">
     </div>
+    <button class="login-ct" id="btnLoginCT" onclick="entrarCT()">Login</button>
     <button class="login-guest" onclick="continueWithoutLogin()">Continuar sin cuenta (solo local)</button>
   </div>
 </div>
@@ -10019,6 +10030,48 @@ let _credVencida = false;
 let _ultimoIntentoCred = 0;
 const _inicioApp = Date.now();
 
+// ── Login de CapitalTorreon (en pingpong.capitaltorreon.com) ──
+// El pase firmado trae lo mismo que el de Google (sub, correo, nombre, foto, vencimiento) y la
+// misma cuenta de Google da el mismo «sub»: cada quien ve sus mismas ligas. Dura 30 días y se
+// renueva en silencio con la sesión de la casa. En github.io (o en pruebas) sigue el de Google.
+const LOGIN_CT = /(^|\.)capitaltorreon\.com$/.test(location.hostname);
+const CT_EMISOR = 'https://login.capitaltorreon.com';
+if (LOGIN_CT) document.documentElement.classList.add('login-casa');
+function _paseCT(margen = 60) {
+  try {
+    const p = localStorage.getItem('ct_sesion') || '';
+    const c = JSON.parse(atob(p.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return c.aud === location.hostname && c.exp > Date.now() / 1000 + margen ? p : '';
+  } catch { return ''; }
+}
+function entrarCT() { location.href = CT_EMISOR + '/?volver=' + encodeURIComponent(location.href.split('#')[0]); }
+let _ctMarco = null;
+function _renovarCT(manual, alArrancar) {
+  if (_ctMarco) return;
+  const f = document.createElement('iframe');
+  f.src = CT_EMISOR + '/renovar?para=' + encodeURIComponent(location.host);
+  f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+  f.style.cssText = 'position:absolute;width:0;height:0;border:0;opacity:0;pointer-events:none';
+  const fin = () => { window.removeEventListener('message', oir); f.remove(); _ctMarco = null; clearTimeout(t); };
+  const oir = e => {
+    if (e.origin !== CT_EMISOR || !e.data || !e.data.ct) return;
+    fin();
+    if (e.data.ct === 'pase' && typeof e.data.pase === 'string') {
+      try { localStorage.setItem('ct_sesion', e.data.pase); } catch {}
+      if (_paseCT()) handleGoogleLogin({ credential: e.data.pase });
+    } else if (manual) entrarCT();
+    else if (alArrancar && _currentUser && !localStorage.getItem('pptorneo_ctLogin')) {
+      // Primera vez en la casa nueva: una sola vez lleva a Login para que la nube siga al día
+      try { localStorage.setItem('pptorneo_ctLogin', String(Date.now())); } catch {}
+      entrarCT();
+    }
+  };
+  const t = setTimeout(() => { fin(); if (manual) entrarCT(); }, 12000);
+  window.addEventListener('message', oir);
+  _ctMarco = f;
+  document.body.appendChild(f);
+}
+
 function marcarPendiente() {
   _cambiosVersion++;
   if (!_currentUser) return; // sin cuenta: todo es local, no hay nada que subir
@@ -10079,6 +10132,12 @@ function renovarCredencial(manual = false) {
   if (!_currentUser || _netEstado === 'offline' && !manual) return;
   if (!manual && Date.now() - _ultimoIntentoCred < 45000) return;
   _ultimoIntentoCred = Date.now();
+  if (LOGIN_CT) {
+    const p = _paseCT();
+    if (p && p !== _currentCredential) { handleGoogleLogin({ credential: p }); return; }
+    _renovarCT(manual);
+    return;
+  }
   if (!(window.google && google.accounts && google.accounts.id)) {
     if (window._gsiFallo) { window._gsiFallo = false; _cargarGoogle(); } // se abrió sin internet
     return; // si sigue cargando, su auto-prompt renueva la sesión solo
@@ -10199,7 +10258,7 @@ setInterval(cicloConexion, 30000);
 document.addEventListener('DOMContentLoaded', () => { renderRedDot(); setTimeout(cicloConexion, 1500); });
 // La librería de Google entra DESPUÉS de que la página cargó: con internet a
 // medias (WiFi que no responde) antes dejaba la página «cargando» para siempre.
-const _gEnSuMomento = () => { if (window._mudandose) setTimeout(_gEnSuMomento, 800); else _cargarGoogle(); };
+const _gEnSuMomento = () => { if (LOGIN_CT) return; if (window._mudandose) setTimeout(_gEnSuMomento, 800); else _cargarGoogle(); };
 if (document.readyState === 'complete') _gEnSuMomento(); else window.addEventListener('load', () => setTimeout(_gEnSuMomento, 0));
 
 function continueWithoutLogin() {
@@ -10237,7 +10296,7 @@ function logoutUser() {
   if (!confirm('¿Cerrar sesión? Tus datos locales se conservan.')) return;
   _currentUser = null;
   _currentCredential = null;
-  try { localStorage.removeItem(USER_CACHE_KEY); } catch {}
+  try { localStorage.removeItem(USER_CACHE_KEY); localStorage.removeItem('ct_sesion'); } catch {}
   // Revoke Google session so One Tap doesn't auto-sign back in
   if (window.google && google.accounts && google.accounts.id) {
     google.accounts.id.disableAutoSelect();
@@ -10270,9 +10329,16 @@ Object.defineProperty(window,'_owner',{get:()=>_rlr,enumerable:false});
       _appInitialized = true;
       init();
       // One Tap will fire handleGoogleLogin silently in the background → refreshes credential
+      // (en la casa nueva: el pase guardado, o se renueva en silencio con la sesión de la casa)
+      if (LOGIN_CT) {
+        const p = _paseCT();
+        if (p) { handleGoogleLogin({ credential: p }); if (!_paseCT(7 * 86400)) setTimeout(() => _renovarCT(false), 3000); }
+        else setTimeout(() => _renovarCT(false, true), 600);
+      }
       return;
     }
   } catch {}
+  if (LOGIN_CT && _paseCT()) { handleGoogleLogin({ credential: _paseCT() }); return; } // recién volvió de Login
   // No cache → show login screen as normal
   showLoginScreen();
 })();
