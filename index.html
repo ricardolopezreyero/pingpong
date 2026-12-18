@@ -10499,8 +10499,9 @@ function renderCuenta() {
       <div class="cp-quien"><b>${_escDir(yo || _arreglaAcentos(_currentUser.name || ''))}</b><small>${_escDir(_currentUser.email || '')}</small></div>
       <button class="cp-x" onclick="cerrarCuenta()" aria-label="Cerrar">✕</button></div>
     <div class="cp-sec"><h3>¿Qué jugador eres?</h3>
-      <select onchange="elegirYo(this.value)"><option value="">— Elige tu nombre —</option>${lista.map(n => `<option${n === yo ? ' selected' : ''} value="${_escDir(n)}">${_escDir(n)}</option>`).join('')}</select>
-      ${yo ? '' : lista.length ? '<p class="cp-nota">Elige tu nombre para ver tus números y editar tus datos.</p>' : '<p class="cp-nota">Esta cuenta todavía no tiene jugadores. Entra con la cuenta de Google donde está la liga del club.</p>'}</div>
+      <select onchange="elegirYo(this.value)"><option value="">— Elige tu nombre —</option>${lista.map(n => `<option${n === yo ? ' selected' : ''} value="${_escDir(n)}">${_escDir(n)}</option>`).join('')}<option value="__nuevo"${_cpNuevo ? ' selected' : ''}>➕ No estoy en la lista: agregarme</option></select>
+      ${_cpNuevo ? `<form class="cp-nuevo" onsubmit="event.preventDefault();agregarmeCuenta()"><label class="cp-campo"><span>¿Cómo te dicen en el club?</span><input id="cpNuevoNom" value="${_escDir(_limpiarNombre(_arreglaAcentos(_currentUser.name || '').split(' ').slice(0, 2).join(' ')))}" maxlength="24"></label><button class="cp-btn" type="submit">Agregarme como jugador</button><p class="cp-nota">Así sale tu nombre en los torneos. Tu correo queda en tu ficha.</p></form>`
+        : yo ? '' : '<p class="cp-nota">Elige tu nombre para ver tus números y editar tus datos. Si no estás, el último de la lista te agrega.</p>'}</div>
     ${yo ? `<div class="cp-sec"><h3>Tus datos</h3>
       <form onsubmit="event.preventDefault();guardarCuenta()">
         <div class="cp-dos"><label class="cp-campo"><span>Nombre</span><input id="cpNom" value="${_escDir(nom)}" autocomplete="given-name"></label>
@@ -10522,9 +10523,31 @@ function renderCuenta() {
     <div class="cp-sec" style="border-bottom:0;margin-top:auto"><button class="cp-btn claro" onclick="cerrarCuenta();logoutUser()">Cerrar sesión</button>
       <p class="cp-nota">Tus datos se quedan guardados en esta compu y en la nube.</p></div>`;
 }
+let _cpNuevo = false;
 function elegirYo(n) {
+  _cpNuevo = n === '__nuevo';
+  if (_cpNuevo) { renderCuenta(); const i = document.getElementById('cpNuevoNom'); if (i) { i.focus(); i.select(); } return; }
   try { if (n) localStorage.setItem(_yoKey(), n); else localStorage.removeItem(_yoKey()); } catch {}
   renderCuenta(); renderUserPill();
+}
+// No estaba en la lista: se da de alta en la base de jugadores con su nombre del club y su correo
+function agregarmeCuenta() {
+  let nombre = _limpiarNombre((document.getElementById('cpNuevoNom') || {}).value || '');
+  if (!nombre) { alert('Escribe cómo te dicen en el club.'); return; }
+  const clave = _normTxt(nombre), ya = Object.keys(ligaData.jugadores || {}).find(n => !n.includes('/') && _normTxt(n) === clave);
+  if (ya) nombre = ya;
+  else {
+    ensurePlayer(nombre);
+    const j = ligaData.jugadores[nombre], nc = _arreglaAcentos(_currentUser.name || '');
+    j.perfil = Object.assign({}, j.perfil || {}, { nombreCompleto: nc, correo: String(_currentUser.email || '').toLowerCase() });
+    j.perfilTs = Date.now();
+    saveLiga();
+    programarSyncNube();
+  }
+  _cpNuevo = false;
+  try { localStorage.setItem(_yoKey(), nombre); } catch {}
+  renderCuenta(); renderUserPill();
+  aviso(ya ? `✅ Ya estabas: eres ${nombre}` : `✅ Quedaste como jugador: ${nombre}`);
 }
 function guardarCuenta() {
   const yo = _jugadorDeCuenta(); if (!yo) return;
