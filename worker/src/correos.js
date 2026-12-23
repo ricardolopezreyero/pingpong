@@ -188,7 +188,7 @@ function numerosNoche(d, yo) {
   const anio = esc(String(d.fecha).slice(0, 4)), T = lista((d.temp || {})[yo]), que = d.tipo === 'dobles' ? 'dobles' : 'singles';
   const temporada = num(T[0]) ? `En ${anio} llevas <strong>${num(T[0]) === 1 ? '1 partido ganado' : `${num(T[0])} partidos ganados`}</strong> en ${que}${num(T[2]) >= 3600 ? ` y <strong>${tiempo(num(T[2]))}</strong> en la mesa` : ''}.` : '';
   const todos = misPartidos(d, yo), mios = todos.filter(p => !p.wo);
-  if (!mios.length) return todos.length ? '' : datosCierre(`Te esperamos, ${esc(yo)}`, [], '¡Haces falta en la mesa! 🏓', [d.tipo === 'dobles' ? '' : 'Solo por venir sumas <strong>50 puntos</strong> en La Carrera.']);
+  if (!mios.length) return todos.length ? '' : datosCierre(`Te esperamos, ${esc(yo)}`, [], '¡Haces falta en la mesa! 🏓', [d.tipo === 'dobles' ? '' : 'Solo por venir sumas <strong>50 puntos</strong> en el Ranking.']);
   const orden = d.tipo === 'eliminatoria' ? lista(d.lugares) : lista(d.tabla).map(f => f.n);
   const lugar = n => orden.findIndex(x => etiqueta(x) === etiqueta(n)), miLugar = orden.findIndex(n => quienes(n).includes(yo));
   const x = mios.map(p => {
@@ -244,7 +244,7 @@ const tuCarrera = (ctx, d, yo) => conCierre(ctx, yo, numerosCarrera(d, yo));
 function mensajePersonal(ctx, d, yo) {
   if (d.tipo === 'ranking') {
     const l = lista(d.filas), i = l.findIndex(f => f.n === yo);
-    if (i < 0) return personal(ctx, yo, 'Así va La Carrera', ['Todavía no tienes puntos esta temporada. Con venir ya sumas 50.']);
+    if (i < 0) return personal(ctx, yo, 'Así va el Ranking', ['Todavía no tienes puntos esta temporada. Con venir ya sumas 50.']);
     const f = l[i], dia = `El ${fechaLarga(d.fecha, false)}`;
     return personal(ctx, yo, `Vas en ${ord(i + 1)} lugar`, [
       `<strong style="color:#FACC15;font-size:20px">${num(f.total)} puntos</strong> en la temporada.`,
@@ -311,12 +311,12 @@ function bloqueCumples(ctx, yo) {
   return titulo('🎂 Cumpleaños que vienen') + bloque(`<div style="border:2px solid #FACC15;border-radius:14px;padding:6px 14px 12px">${grupo(`ANTES DEL ${esc(c.fMartes.toUpperCase())}`, esta)}${grupo('LA SIGUIENTE SEMANA', sigue)}${vacio}${tuyo}</div>`);
 }
 
-const NOMBRE = { singles: 'SINGLES', dobles: 'DOBLES', eliminatoria: 'ELIMINATORIA DIRECTA', ranking: 'LA CARRERA' };
+const NOMBRE = { singles: 'SINGLES', dobles: 'DOBLES', eliminatoria: 'ELIMINATORIA DIRECTA', ranking: 'RANKING' };
 export function asunto(d, yo) {
   const cuando = fechaLarga(d.fecha, false);
   if (d.tipo === 'ranking') {
     const i = lista(d.filas).findIndex(f => f.n === yo);
-    return i < 0 ? `🏁 La Carrera XTMO · así va la tabla al ${cuando}` : `🏁 La Carrera XTMO · vas en ${ord(i + 1)} lugar con ${num(d.filas[i].total)} puntos`;
+    return i < 0 ? `🏆 Ranking XTMO · así va la tabla al ${cuando}` : `🏆 Ranking XTMO · vas en ${ord(i + 1)} lugar con ${num(d.filas[i].total)} puntos`;
   }
   const g = lista(d.podio)[0];
   return `${d.tipo === 'eliminatoria' ? '⚔️ Eliminatoria' : d.tipo === 'dobles' ? '🤝 Dobles' : '🏓 Singles'} del ${cuando}${g ? ` · ${quienes(g).length > 1 ? 'ganaron' : 'ganó'} ${juntos(quienes(g))}` : ''}`;
@@ -452,6 +452,6 @@ export async function enviarUno(llave, { para, nombre, llaveNombre, d, pdf, ctx,
   return false;
 }
 function nombrePdf(d) {
-  const t = { singles: 'Singles', dobles: 'Dobles', eliminatoria: 'Eliminatoria', ranking: 'La Carrera' }[d.tipo];
+  const t = { singles: 'Singles', dobles: 'Dobles', eliminatoria: 'Eliminatoria', ranking: 'Ranking' }[d.tipo];
   return `Ping Pong XTMO ${t} ${d.fecha}.pdf`;
 }

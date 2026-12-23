@@ -821,7 +821,7 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
   <div class="modal-box" style="max-width:1500px;width:97%;height:92vh;max-height:92vh;display:flex;flex-direction:column;padding:0;overflow:hidden">
     <div style="padding:16px 22px 12px;border-bottom:1px solid #eee;flex-shrink:0">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <span class="rk-modo"><button id="rkModoCarrera" onclick="setRkModo('carrera')">🏁 La Carrera</button><button id="rkModoIndice" onclick="setRkModo('indice')">⭐ Índice integral</button></span>
+        <span class="rk-modo"><button id="rkModoCarrera" onclick="setRkModo('carrera')">🏆 Ranking</button><button id="rkModoIndice" onclick="setRkModo('indice')">⭐ Índice integral</button></span>
         <span id="rkResumen" style="font-size:12px;color:#777"></span>
         <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <span id="crVistas" style="display:inline-flex;gap:4px"><button class="rk-per" id="crVistaC" onclick="setCrVista('completa')">Completa</button><button class="rk-per" id="crVistaS" onclick="setCrVista('simple')">Simple</button></span>
@@ -1040,7 +1040,7 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
         <li>El ELO sirve para sembrar grupos y es la base del ranking; <strong>el campeón de la sesión lo define la tabla</strong>, no el ELO.</li>
       </ul>
 
-      <h3 style="margin:0 0 8px;font-size:15px">🏁 8 · La Carrera (ranking por puntos)</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">🏆 8 · El Ranking (por puntos)</h3>
       <ul style="margin:0 0 16px;padding-left:20px;color:#333">
         <li><strong>Venir vale 50 puntos</strong>, y esos no se le quitan a nadie.</li>
         <li>Por lugar en singles: <strong>100 · 90 · 80 · 50 · 40 · 30 · 20 · 10 · 5 · 5</strong>.</li>
@@ -1050,7 +1050,7 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
       <h3 style="margin:0 0 8px;font-size:15px">🏆 9 · Índice integral</h3>
       <ul style="margin:0 0 10px;padding-left:20px;color:#333">
         <li>El mejor jugador no es solo el que más gana: el <strong>Índice (0 a 100)</strong> junta <strong>nivel de juego, asistencia, constancia, avance y rivales vencidos</strong>.</li>
-        <li>Arriba, en la barra, el botón <strong>🏆 Ranking</strong> abre las dos tablas: <strong>La Carrera</strong> y el <strong>Índice integral</strong>.</li>
+        <li>Arriba, en la barra, el botón <strong>🏆 Ranking</strong> abre las dos tablas: <strong>el Ranking</strong> (por puntos) y el <strong>Índice integral</strong>.</li>
         <li>Se puede descargar como imagen para el grupo.</li>
       </ul>
       <div style="background:#f5f5f5;border-radius:8px;padding:10px 14px;margin-bottom:6px;font-size:13px">
@@ -1076,7 +1076,7 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
     </div>
     <div style="overflow-y:auto;padding:18px 24px;flex:1;font-size:14px;line-height:1.55">
 
-      <h3 style="margin:0 0 8px;font-size:15px">🏁 La Carrera: los puntos de la temporada</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">🏆 El Ranking: los puntos de la temporada</h3>
       <ul style="margin:0 0 10px;padding-left:20px;color:#333">
         <li><strong>Asistencia: 50 puntos</strong> por noche. No se le quitan a nadie.</li>
         <li><strong>Por lugar en singles:</strong> 1.º 100 · 2.º 90 · 3.º 80 · 4.º 50 · 5.º 40 · 6.º 30 · 7.º 20 · 8.º 10 · 9.º 5 · 10.º 5. Del 11 en adelante, solo la asistencia.</li>
@@ -1283,7 +1283,7 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
         <div style="display:flex;gap:6px;margin-bottom:10px">
           <button class="btn btn-sm btn-primary" id="finVistaTabla" onclick="setFinVista('tabla')">📊 Tabla en vivo</button>
           <button class="btn btn-sm" id="finVistaCuadro" onclick="setFinVista('cuadro')">🔲 Cuadro</button>
-          <button class="btn btn-sm" id="finVistaCarrera" onclick="setFinVista('carrera')" title="Quién subió y quién bajó con esta noche">🏁 La Carrera</button>
+          <button class="btn btn-sm" id="finVistaCarrera" onclick="setFinVista('carrera')" title="Quién subió y quién bajó con esta noche">🏆 Ranking</button>
         </div>
         <div id="finIndivTabla" style="max-height:66vh;overflow:auto"></div>
       </div>
@@ -1972,7 +1972,7 @@ function renderCarreraModal() {
   cont.innerHTML = `<div class="rk-wrap"><table class="rk-table cr-tabla">
     <thead>
       <tr><th class="rk-fija rk-pos"></th><th class="rk-fija rk-jug"></th>
-        <th colspan="${_crMes ? 1 : 2}" style="background:#1c1c1c;border-left:3px solid #555;font-size:10px;color:#FACC15">🏁 LA CARRERA</th>
+        <th colspan="${_crMes ? 1 : 2}" style="background:#1c1c1c;border-left:3px solid #555;font-size:10px;color:#FACC15">🏆 RANKING</th>
         <th colspan="5" style="background:#1c1c1c;border-left:3px solid #555;font-size:10px;color:#9CA3AF">🧮 DE DÓNDE SALEN</th>
         <th colspan="${noches.length}" style="background:#1c1c1c;border-left:3px solid #555;font-size:10px;color:#9CA3AF">📅 NOCHE POR NOCHE (la más reciente primero)</th></tr>
       <tr><th class="rk-fija rk-pos">#</th><th class="rk-fija rk-jug" style="text-align:left">Jugador</th>
@@ -2008,7 +2008,7 @@ async function descargarCarrera() {
   const T = (t, x, y, font, color, al = 'left', max) => { ctx.font = font + ' system-ui, sans-serif'; ctx.fillStyle = color; ctx.textAlign = al; max ? ctx.fillText(t, x, y, max) : ctx.fillText(t, x, y); };
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#0A0A0A'; ctx.fillRect(0, 0, W, HEAD); ctx.fillStyle = '#FACC15'; ctx.fillRect(0, HEAD - 5, W, 5);
-  T('🏁 LA CARRERA XTMO', PAD, 84, '900 56px', '#fff');
+  T('🏆 RANKING XTMO', PAD, 84, '900 56px', '#fff');
   T(_crMes ? `Puntos de ${_nombreMes(_crMes)}` : `Temporada ${c.temporada} · al corte del ${_fechaCorta(ult.fecha)}`, PAD, 136, '26px', '#bbb');
   let y = HEAD + 24;
   if (defs.length) { T('🛡 La próxima noche defienden:  ' + defs.map(d => `${d.nombre} ${d.pts}`).join('  ·  '), PAD, y + 24, 'bold 23px', '#92400E', 'left', W - PAD * 2); y += 50; }
@@ -2068,7 +2068,7 @@ function renderRankingPanel(containerId) {
   const c = carrera(), ult = c.noches[c.noches.length - 1];
   el.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;gap:6px;flex-wrap:wrap">
-      <h3 style="margin:0;font-size:15px">🏁 La Carrera ${c.temporada}</h3>
+      <h3 style="margin:0;font-size:15px">🏆 Ranking ${c.temporada}</h3>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn btn-sm btn-primary" onclick="abrirRanking()" title="Noche por noche, y el índice integral con todas las estadísticas">🔍 Ver completo</button>
         <button class="btn btn-sm" onclick="openRankingInfoModal()" title="Cómo se ganan y se pierden los puntos">ℹ️ ¿Cómo se forma?</button>
@@ -6067,7 +6067,7 @@ function renderPrepElim() {
     <div class="pe-cols">
       <div>
         <div class="pe-sub">Quién es el mejor sembrado</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${tab('carrera', '🏁 La Carrera', 'Ranking por puntos de la temporada')}${tab('elo', '⭐ Nivel de juego', 'ELO: quién juega mejor, sin contar la asistencia')}${tab('sorteo', '🎲 Sorteo', 'Al azar; pícale otra vez para volver a sortear')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${tab('carrera', '🏆 Ranking', 'Ranking por puntos de la temporada')}${tab('elo', '⭐ Nivel de juego', 'ELO: quién juega mejor, sin contar la asistencia')}${tab('sorteo', '🎲 Sorteo', 'Al azar; pícale otra vez para volver a sortear')}</div>
         <div class="pe-lista">${l.map((x, i) => `<div class="pe-fila"><span class="pe-num">${i + 1}</span>${avatarEl(x, null)}<span class="pe-nom">${x}</span><span class="pe-dato">${_elimPrep.orden === 'elo' ? 'ELO ' + getElo(x) : carr[x] ? carr[x].total + ' pts' : 'sin puntos'}</span>
           <button onclick="moverSiembra(${i},-1)" ${i ? '' : 'disabled'} title="Subir">▲</button><button onclick="moverSiembra(${i},1)" ${i < n - 1 ? '' : 'disabled'} title="Bajar">▼</button></div>`).join('')}</div>
       </div>
@@ -6186,7 +6186,7 @@ function renderElim() {
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
         ${_puedeGenerarParejas() ? `<button onclick="mostrarPreParejas()" style="padding:9px 18px;border:2px solid #fff;border-radius:6px;background:#fff;color:#000;cursor:pointer;font-size:14px;font-weight:700">🎉 GENERAR PAREJAS</button>` : ''}
         <button onclick="descargarElim()" style="padding:9px 18px;border:2px solid #fff;border-radius:6px;background:transparent;color:#fff;cursor:pointer;font-size:14px;font-weight:700">📥 Descargar cuadro</button>
-        <button onclick="abrirRanking()" style="padding:9px 18px;border:2px solid #fff;border-radius:6px;background:transparent;color:#fff;cursor:pointer;font-size:14px;font-weight:700">🏁 Ver La Carrera</button>
+        <button onclick="abrirRanking()" style="padding:9px 18px;border:2px solid #fff;border-radius:6px;background:transparent;color:#fff;cursor:pointer;font-size:14px;font-weight:700">🏆 Ver el Ranking</button>
         ${_btnTerminarSinDobles()}${widgetGanadorHtml(true)}</div></div>`;
   }
   const chip = m => `<button class="el-chip ${m.estado}" onclick="abrirPartidoElim('${m.id}')">${m.mesa && m.estado !== 'por_jugar' ? `<b>Mesa ${m.mesa}</b>` : '<b>▶</b>'} ${m.jugador1} ${m.estado === 'por_jugar' ? 'vs' : `${m.juegoActual.pts1}–${m.juegoActual.pts2}`} ${m.jugador2}</button>`;
@@ -9446,7 +9446,7 @@ function pintarCorreos() {
   if (!c || !_appInitialized) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'correosPill'; document.body.appendChild(el); }
   const s = Math.max(0, Math.ceil((c.sale - Date.now()) / 1000));
-  const que = c.fase === 'dobles' ? 'los resultados de dobles' : 'los resultados y La Carrera';
+  const que = c.fase === 'dobles' ? 'los resultados de dobles' : 'los resultados y el Ranking';
   const txt = c.mandando ? `Mandando ${que}…` : !_tokenVigente() || _netEstado === 'offline' ? `${que[0].toUpperCase() + que.slice(1)} salen por correo en cuanto haya internet y sesión`
     : c.falla ? `No salieron todos los correos. Se reintenta en ${_mmss(s) === '—' ? '0:00' : _mmss(s)}` : `${que[0].toUpperCase() + que.slice(1)} salen por correo en ${s ? _mmss(s) : '0:00'}`;
   const html = `<span>📧 ${txt}</span>${c.mandando ? '' : `<button onclick="mandarCorreoYa('${c.clave}')">Mandar ya</button><button class="no" onclick="noMandarCorreo('${c.clave}')">No mandar</button>`}`;
@@ -9650,7 +9650,7 @@ async function pdfCorreo(d) {
   const todos = [].concat(...(d.filas || d.tabla || []).map(f => f.n)), im = await _fotosPdf(todos);
   const P = _PDF(), AM = '#FACC15', NE = '#111111', GR = '#777777';
   const txt = n => [].concat(n).join(' / ');
-  const NOM = { singles: 'SINGLES', dobles: 'DOBLES', eliminatoria: 'ELIMINATORIA DIRECTA', ranking: 'LA CARRERA' };
+  const NOM = { singles: 'SINGLES', dobles: 'DOBLES', eliminatoria: 'ELIMINATORIA DIRECTA', ranking: 'RANKING' };
   const sub = d.tipo === 'eliminatoria' ? (d.handicap ? 'CON HANDICAP' : 'SIN HANDICAP') : d.modalidad.toUpperCase();
   const cabeza = () => {
     P.rect(0, 0, P.W, 84, NE); P.rect(0, 84, P.W, 30, AM);
