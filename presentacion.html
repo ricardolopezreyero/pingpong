@@ -91,16 +91,26 @@ body.apagada #negro{display:block}
 /* Vista del presentador */
 body.presentador{background:#111;overflow:auto}
 #vistaP{display:none}
-body.presentador #vistaP{display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:auto 1fr;gap:16px;padding:16px;height:100vh;color:#fff}
+body.presentador #vistaP{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:14px 18px;padding:14px 18px 16px;height:100vh;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
 body.presentador #escena,body.presentador #barra,body.presentador #notas{display:none}
-#vistaP .cab{grid-column:1/3;display:flex;align-items:center;gap:14px;font-size:15px}
-#vistaP .cab b{font-size:26px;font-variant-numeric:tabular-nums}
-#vistaP .cab button{background:#fff;color:#000;border:0;border-radius:9px;padding:9px 14px;font-weight:800;cursor:pointer;font-size:14px}
+#vistaP .cab{grid-column:1/3;display:flex;align-items:center;gap:12px;font-size:14px;border-bottom:1px solid #2a2a2a;padding-bottom:12px}
+#vistaP .cab .dato{display:flex;flex-direction:column;line-height:1.1;padding-right:18px;border-right:1px solid #2a2a2a}
+#vistaP .cab .dato small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#888;margin-bottom:3px}
+#vistaP .cab .dato b{font-size:26px;font-variant-numeric:tabular-nums;font-weight:800}
+#vistaP .cab button{background:#2a2a2a;color:#fff;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:14px}
+#vistaP .cab button:hover{background:#3a3a3a}
+#vistaP .cab button.blanco{background:#fff;color:#000}
+#vistaP .cab button.salir{background:#c0261b}
+#vistaP .cab button.salir:hover{background:#d93a2e}
 #vistaP iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#fff;display:block}
-#vistaP .izq{display:flex;flex-direction:column;gap:10px;min-height:0}
-#vistaP .der{display:flex;flex-direction:column;gap:10px;min-height:0}
-#vistaP .lbl{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#999}
-#pNotas{font-size:22px;line-height:1.5;overflow:auto;flex:1;background:#1c1c1c;border-radius:10px;padding:16px 18px}
+#vistaP .izq{display:flex;flex-direction:column;gap:10px;min-height:0;justify-content:center}
+#vistaP .izq iframe{max-height:calc(100vh - 170px);width:auto;max-width:100%;align-self:center}
+#vistaP .der{display:flex;flex-direction:column;gap:8px;min-height:0}
+#vistaP .lbl{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#888;display:flex;align-items:center;gap:6px}
+#vistaP .lbl button{background:#2a2a2a;color:#fff;border:0;border-radius:6px;padding:3px 9px;font-weight:800;cursor:pointer;font-size:12px}
+#pAvance{height:5px;background:#2a2a2a;border-radius:3px;overflow:hidden}
+#pAvance i{display:block;height:100%;background:#7ee2a0;width:0;transition:width .3s}
+#pNotas{font-size:var(--pn,22px);line-height:1.5;overflow:auto;flex:1;background:#1c1c1c;border-radius:10px;padding:16px 18px;user-select:text;-webkit-user-select:text}
 @media (orientation:portrait){
   .lam{justify-content:flex-start;padding-top:calc(var(--u)*4);overflow-y:auto}
   .podio{height:calc(var(--u)*11)}
@@ -368,15 +378,25 @@ body.presentador #escena,body.presentador #barra,body.presentador #notas{display
 <div id="ayuda" onclick="ayuda()"><div>
   <b style="font-size:19px">Cómo presentar</b>
   <p>1. Toca <b>⛶ Pantalla completa</b> (o la tecla <kbd>F</kbd>).<br>2. Avanza con el clicker, <kbd>→</kbd>, <kbd>Espacio</kbd> o <kbd>Av Pág</kbd>.<br>3. Regresa con <kbd>←</kbd> o <kbd>Re Pág</kbd>.</p>
-  <p><kbd>N</kbd> notas del presentador · <kbd>P</kbd> vista del presentador en otra ventana · <kbd>B</kbd> pantalla negra · <kbd>Inicio</kbd>/<kbd>Fin</kbd> primera y última · <kbd>Esc</kbd> salir de pantalla completa.</p>
+  <p><kbd>N</kbd> notas del presentador · <kbd>P</kbd> vista del presentador en otra ventana (sales con <kbd>Esc</kbd> o ✕ Salir) · <kbd>B</kbd> pantalla negra · <kbd>Inicio</kbd>/<kbd>Fin</kbd> primera y última · <kbd>Esc</kbd> salir de pantalla completa.</p>
   <p class="gris" style="margin:0">En el celular: desliza o toca a la derecha para avanzar.</p>
 </div></div>
 
 <div id="vistaP">
-  <div class="cab"><b id="pCont"></b><span id="pReloj" style="font-variant-numeric:tabular-nums;font-size:22px;opacity:.8">0:00</span>
-    <span style="flex:1"></span><button onclick="ir(i-1)">◀ Anterior</button><button onclick="ir(i+1)">Siguiente ▶</button><button onclick="relojCero()">Reloj a 0</button></div>
-  <div class="izq"><span class="lbl">Ahora</span><iframe id="pAhora" title="Lámina actual"></iframe></div>
-  <div class="der"><span class="lbl">Sigue</span><iframe id="pSigue" title="Siguiente lámina"></iframe><span class="lbl">Notas</span><div id="pNotas"></div></div>
+  <div class="cab">
+    <div class="dato"><small>Lámina</small><b id="pCont"></b></div>
+    <div class="dato"><small>Tiempo</small><b id="pReloj">0:00</b></div>
+    <div class="dato" style="border-right:0"><small>Hora</small><b id="pHora"></b></div>
+    <span style="flex:1"></span>
+    <button onclick="relojCero()" title="Reinicia el tiempo">Tiempo a 0</button>
+    <button onclick="ir(i-1)" title="Anterior (←)">◀ Anterior</button>
+    <button class="blanco" onclick="ir(i+1)" title="Siguiente (→)">Siguiente ▶</button>
+    <button class="salir" onclick="salirPresentador()" title="Salir de la vista del presentador (Esc)">✕ Salir</button>
+  </div>
+  <div class="izq"><span class="lbl">Ahora en pantalla</span><iframe id="pAhora" title="Lámina actual"></iframe><div id="pAvance"><i></i></div></div>
+  <div class="der"><span class="lbl">Sigue</span><iframe id="pSigue" title="Siguiente lámina"></iframe>
+    <span class="lbl" style="margin-top:6px">Notas del presentador <span style="flex:1"></span><button onclick="letraNotas(-2)" title="Letra más chica">A−</button><button onclick="letraNotas(2)" title="Letra más grande">A+</button></span>
+    <div id="pNotas"></div></div>
 </div>
 
 <script>
@@ -398,6 +418,8 @@ function pinta() {
   if (PRES) {
     document.getElementById('pCont').textContent = `${i + 1} / ${L.length}`;
     document.getElementById('pNotas').textContent = L[i].dataset.notas || '';
+    document.querySelector('#pAvance i').style.width = ((i + 1) / L.length * 100) + '%';
+    document.querySelector('#pSigue').style.opacity = i === L.length - 1 ? '.35' : '1';
     const base = location.pathname + '?solo=1#';
     const a = document.getElementById('pAhora'), s = document.getElementById('pSigue');
     if (!a.src) { a.src = base + (i + 1); s.src = base + Math.min(L.length, i + 2); }
@@ -439,10 +461,10 @@ document.addEventListener('keydown', e => {
   else if (k === 'End') ir(L.length - 1);
   else if (k === 'f' || k === 'F' || k === 'F5') { e.preventDefault(); completa(); }
   else if (k === 'n' || k === 'N') notas();
-  else if (k === 'p' || k === 'P') presentador();
+  else if ((k === 'p' || k === 'P') && !PRES) presentador();
   else if (k === 'b' || k === 'B' || k === '.') document.body.classList.toggle('apagada');
   else if (k === '?') ayuda();
-  else if (k === 'Escape') { document.getElementById('ayuda').classList.remove('ver'); document.body.classList.remove('apagada'); }
+  else if (k === 'Escape') { if (PRES && !document.getElementById('ayuda').classList.contains('ver') && !document.body.classList.contains('apagada')) { salirPresentador(); return; } document.getElementById('ayuda').classList.remove('ver'); document.body.classList.remove('apagada'); }
 });
 
 // Toque y deslizar (celular) · clic en la lámina
@@ -466,6 +488,16 @@ document.addEventListener('mousemove', despierta); despierta();
 // Reloj del presentador
 let t0 = Date.now();
 function relojCero() { t0 = Date.now(); }
+// Salir: si se abrió en otra ventana, se cierra; si quedó en esta pestaña, regresa a la presentación en la misma lámina
+function salirPresentador() {
+  if (window.opener && !window.opener.closed) { window.close(); return; }
+  location.replace(location.pathname + '#' + (i + 1));
+}
+let _pn = (() => { try { return +localStorage.getItem('pp_notas_letra') || 22; } catch { return 22; } })();
+function letraNotas(d) { _pn = Math.max(14, Math.min(40, _pn + d)); document.documentElement.style.setProperty('--pn', _pn + 'px'); try { localStorage.setItem('pp_notas_letra', _pn); } catch {} }
+if (PRES) letraNotas(0);
+function hora() { const h = document.getElementById('pHora'); if (h) h.textContent = new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }); }
+if (PRES) { hora(); setInterval(hora, 15000); }
 if (PRES) setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); document.getElementById('pReloj').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
 
 i = desdeHash(); pinta();
