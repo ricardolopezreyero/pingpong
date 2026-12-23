@@ -7,6 +7,16 @@
 <meta name="copyright" content="Ricardo López Reyero">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistema de puntaje · Ping Pong XTMO</title>
+<meta name="description" content="El documento oficial del sistema de puntaje: cómo se suman, se restan y se quitan puntos en la liga.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ping Pong XTMO">
+<meta property="og:url" content="https://pingpong.capitaltorreon.com/sistema-de-puntaje/documento">
+<meta property="og:title" content="📄 Sistema de puntaje · documento oficial · Ping Pong XTMO">
+<meta property="og:description" content="Cómo se suman, se restan y se quitan puntos en la liga. Para leerlo o descargarlo en PDF.">
+<meta property="og:image" content="https://pingpong.capitaltorreon.com/og/sistema-de-puntaje-documento.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏓</text></svg>">
 <style>
 @page{size:Letter;margin:10mm 13mm 11mm}
@@ -20,12 +30,12 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,
 h1{font-size:22px;margin:14px 0 2px;letter-spacing:-.5px}
 .sub{color:#555;margin:0 0 16px;font-size:13px}
 h2{font-size:15px;margin:18px 0 7px;padding:6px 10px;background:#000;color:#fff;border-radius:6px;break-after:avoid}
-h3{font-size:13.5px;margin:14px 0 6px;break-after:avoid}
+h3{font-size:13.5px;margin:11px 0 5px;break-after:avoid}
 p{margin:6px 0}
 ul{margin:6px 0;padding-left:20px}
 li{margin:3px 0}
 table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12px;break-inside:avoid}
-th,td{border:1px solid #ccc;padding:5px 8px;text-align:left;vertical-align:top}
+th,td{border:1px solid #ccc;padding:4px 8px;text-align:left;vertical-align:top}
 th{background:#f2f2f2}
 td.n,th.n{text-align:center;white-space:nowrap}
 .mas{color:#0a7a2f;font-weight:700}
@@ -38,18 +48,19 @@ td.n,th.n{text-align:center;white-space:nowrap}
 .ej{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:#f6f6f6;border-radius:6px;padding:8px 10px;margin:6px 0;white-space:pre-wrap;break-inside:avoid}
 .pie{margin-top:28px;border-top:1px solid #ccc;padding-top:10px;font-size:10.5px;color:#777;display:flex;justify-content:space-between;gap:10px}
 .salto{break-before:page}
-.boton{position:fixed;right:18px;bottom:18px;background:#000;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
-@media print{.boton{display:none}.hoja{padding:0;max-width:none}}
+.botones{position:fixed;right:18px;bottom:18px;display:flex;gap:8px}
+.boton{background:#000;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
+@media print{.botones{display:none}.hoja{padding:0;max-width:none}}
 @media (max-width:600px){.tres{grid-template-columns:1fr}.logo{font-size:24px}}
 </style>
 </head>
 <body>
-<a class="boton" href="sistema-de-puntaje.pdf" download="Sistema de puntaje - Ping Pong XTMO.pdf">📄 Descargar PDF</a>
+<div class="botones"><a class="boton" href="/sistema-de-puntaje" style="background:#fff;color:#000;border:2px solid #000">🎬 Ver presentación</a><a class="boton" href="/sistema-de-puntaje.pdf" download="Sistema de puntaje - Ping Pong XTMO.pdf">📄 Descargar PDF</a></div>
 <div class="hoja">
 
 <div class="marca">
   <div class="logo">🏓 PING PONG XTMO<small>LIGA DE LOS MARTES</small></div>
-  <div class="version">Sistema de puntaje<br>Versión del 23 de diciembre de 2026</div>
+  <div class="version">Sistema de puntaje<br>Versión oficial · 23 de diciembre de 2026</div>
 </div>
 
 <h1>Sistema de puntaje</h1>
@@ -95,7 +106,8 @@ td.n,th.n{text-align:center;white-space:nowrap}
 </ul>
 
 <h2 class="salto">3 · La Carrera: los puntos de la temporada</h2>
-<p>La temporada es el <b>año</b>. En enero todos arrancan en cero. La noche entra a La Carrera en cuanto se cierran los singles.</p>
+<p>La temporada es el <b>año</b> y cada liga lleva la suya. El 1 de enero todos arrancan en cero; la del año anterior <b>se guarda</b> y se consulta en el Ranking, igual que el corte de cada mes. La noche entra a La Carrera en cuanto se cierran los singles.</p>
+<div class="caja"><b>Solo singles.</b> Los puntos de La Carrera salen solo de los individuales. Las parejas no suman ni restan en La Carrera.</div>
 
 <h3>Cómo se suman</h3>
 <table>
@@ -191,7 +203,7 @@ Uno de 1000 le gana 11–7 a uno de 1200:      ganador ≈ +23,  perdedor ≈ �
 </table>
 <p>Reiniciar el ranking completo solo lo puede hacer el administrador, con contraseña.</p>
 
-<div class="pie"><span>🏓 PING PONG XTMO · pingpong.capitaltorreon.com</span><span>También en la app: 🏆 Ranking → 📄 Sistema de puntaje</span></div>
+<div class="pie"><span>🏓 PING PONG XTMO · pingpong.capitaltorreon.com</span><span>Presentación: pingpong.capitaltorreon.com/sistema-de-puntaje</span></div>
 </div>
 </body>
 </html>

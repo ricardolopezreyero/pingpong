@@ -230,6 +230,10 @@ async function manejar(request, env, ejec) {
       if (url.pathname === '/pingpong' || url.pathname.startsWith('/pingpong/')) return Response.redirect(url.origin + (url.pathname.slice(9) || '/') + url.search, 301);
       const a = new URL(request.url);
       if (a.pathname === '/') a.pathname = '/index.html';
+      // Ligas bonitas: la presentación y el documento del sistema de puntaje
+      const BONITAS = { '/sistema-de-puntaje': '/presentacion.html', '/sistema-de-puntaje/documento': '/puntaje.html', '/sistema-de-puntaje/pdf': '/sistema-de-puntaje.pdf' };
+      const bonita = BONITAS[a.pathname.replace(/\/+$/, '')];
+      if (bonita) a.pathname = bonita;
       const r = await env.ASSETS.fetch(new Request(a, request));
       if (!/\.(html|js)$/.test(a.pathname)) return r;
       const h = new Response(r.body, r); // la app y el service worker siempre al día

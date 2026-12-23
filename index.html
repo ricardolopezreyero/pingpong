@@ -634,6 +634,10 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
 .hc-destello{position:fixed;inset:0;background:#fff;pointer-events:none;animation:hcFlash .5s ease forwards}
 @keyframes hcFlash{from{opacity:.7}to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#hcShow *,.el-celda{animation:none!important}}
+.sp-grupo{display:inline-flex;align-items:center;border:2px solid #000;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700;background:#fff}
+.sp-grupo .sp-tit{padding:5px 8px;background:#000;color:#fff;white-space:nowrap}
+.sp-grupo a{padding:5px 9px;color:#000;text-decoration:none;white-space:nowrap;border-left:1px solid #ddd}
+.sp-grupo a:hover{background:#f2f2f2}
 </style>
 </head>
 <body>
@@ -822,7 +826,7 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
         <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <span id="crVistas" style="display:inline-flex;gap:4px"><button class="rk-per" id="crVistaC" onclick="setCrVista('completa')">Completa</button><button class="rk-per" id="crVistaS" onclick="setCrVista('simple')">Simple</button></span>
           <button class="btn btn-sm" onclick="openRankingInfoModal()">ℹ️ ¿Cómo se forma?</button>
-          <a class="btn btn-sm" href="sistema-de-puntaje.pdf" download="Sistema de puntaje - Ping Pong XTMO.pdf" title="Cómo se suman, se restan y se quitan puntos: para tenerlo a la mano" style="text-decoration:none">📄 Sistema de puntaje</a>
+          <span class="sp-grupo" title="Sistema de puntaje: cómo se suman, se restan y se quitan puntos"><span class="sp-tit">Sistema de puntaje</span><a href="sistema-de-puntaje/documento" target="_blank" rel="noopener">👁 Ver</a><a href="sistema-de-puntaje.pdf" download="Sistema de puntaje - Ping Pong XTMO.pdf">📄 PDF</a><a href="sistema-de-puntaje" target="_blank" rel="noopener">🎬 Presentación</a></span>
           <button class="btn btn-sm btn-primary" onclick="_rkModo==='carrera'?descargarCarrera():descargarRanking()" title="Imagen del ranking para el grupo de WhatsApp">📥 Descargar imagen</button>
           <button onclick="resetearEloConClave()" title="Reiniciar el ranking (pide contraseña)"
             style="background:none;border:none;cursor:pointer;font-size:20px;color:#ddd;transition:color .2s;line-height:1;padding:0 4px"
@@ -1056,7 +1060,7 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
     </div>
     <div style="padding:12px 24px 16px;border-top:1px solid #eee;flex-shrink:0;display:flex;gap:8px">
       <button class="btn" onclick="closeModal('modalReglas')">Cerrar</button>
-      <a class="btn btn-sm" href="sistema-de-puntaje.pdf" download="Sistema de puntaje - Ping Pong XTMO.pdf" style="margin-left:auto;text-decoration:none">📄 Sistema de puntaje (PDF)</a>
+      <span class="sp-grupo" style="margin-left:auto"><span class="sp-tit">Sistema de puntaje</span><a href="sistema-de-puntaje/documento" target="_blank" rel="noopener">👁 Ver</a><a href="sistema-de-puntaje.pdf" download="Sistema de puntaje - Ping Pong XTMO.pdf">📄 PDF</a><a href="sistema-de-puntaje" target="_blank" rel="noopener">🎬 Presentación</a></span>
       <button class="btn btn-sm" onclick="closeModal('modalReglas');openRankingInfoModal()">🏆 Ver cómo se forma el ranking →</button>
     </div>
   </div>
