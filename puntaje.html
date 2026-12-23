@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<!-- &#82;&#76;&#82; -->
+<meta name="author" content="Ricardo López Reyero">
+<meta name="copyright" content="Ricardo López Reyero">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema de puntaje · Ping Pong XTMO</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏓</text></svg>">
+<style>
+@page{size:Letter;margin:10mm 13mm 11mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#111;font-size:11.2px;line-height:1.38;background:#fff}
+.hoja{max-width:820px;margin:0 auto;padding:28px 24px 40px}
+.marca{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #000;padding-bottom:12px}
+.logo{font-size:30px;font-weight:900;letter-spacing:-1.5px;line-height:1}
+.logo small{display:block;font-size:11px;font-weight:600;letter-spacing:2px;color:#666;margin-top:6px}
+.version{font-size:11px;color:#666;text-align:right;line-height:1.4}
+h1{font-size:22px;margin:14px 0 2px;letter-spacing:-.5px}
+.sub{color:#555;margin:0 0 16px;font-size:13px}
+h2{font-size:15px;margin:18px 0 7px;padding:6px 10px;background:#000;color:#fff;border-radius:6px;break-after:avoid}
+h3{font-size:13.5px;margin:14px 0 6px;break-after:avoid}
+p{margin:6px 0}
+ul{margin:6px 0;padding-left:20px}
+li{margin:3px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12px;break-inside:avoid}
+th,td{border:1px solid #ccc;padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#f2f2f2}
+td.n,th.n{text-align:center;white-space:nowrap}
+.mas{color:#0a7a2f;font-weight:700}
+.menos{color:#c0261b;font-weight:700}
+.caja{border:1.5px solid #000;border-radius:8px;padding:10px 14px;margin:10px 0;break-inside:avoid}
+.caja.gris{border-color:#ccc;background:#fafafa}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0;break-inside:avoid}
+.tres>div{border:1.5px solid #000;border-radius:8px;padding:10px 12px}
+.tres b{display:block;font-size:13px;margin-bottom:4px}
+.ej{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:#f6f6f6;border-radius:6px;padding:8px 10px;margin:6px 0;white-space:pre-wrap;break-inside:avoid}
+.pie{margin-top:28px;border-top:1px solid #ccc;padding-top:10px;font-size:10.5px;color:#777;display:flex;justify-content:space-between;gap:10px}
+.salto{break-before:page}
+.boton{position:fixed;right:18px;bottom:18px;background:#000;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
+@media print{.boton{display:none}.hoja{padding:0;max-width:none}}
+@media (max-width:600px){.tres{grid-template-columns:1fr}.logo{font-size:24px}}
+</style>
+</head>
+<body>
+<a class="boton" href="sistema-de-puntaje.pdf" download="Sistema de puntaje - Ping Pong XTMO.pdf">📄 Descargar PDF</a>
+<div class="hoja">
+
+<div class="marca">
+  <div class="logo">🏓 PING PONG XTMO<small>LIGA DE LOS MARTES</small></div>
+  <div class="version">Sistema de puntaje<br>Versión del 23 de diciembre de 2026</div>
+</div>
+
+<h1>Sistema de puntaje</h1>
+<p class="sub">Cómo se suman, cómo se restan y cuándo se quitan puntos. Es exactamente lo que calcula la app con los marcadores guardados.</p>
+
+<div class="tres">
+  <div><b>1 · La tabla de la noche</b>Quién gana el torneo del martes. Solo cuentan las victorias.</div>
+  <div><b>2 · La Carrera</b>Los puntos de la temporada (el año). Asistencia + lugar de cada noche, con lugares que se defienden.</div>
+  <div><b>3 · ELO e Índice</b>El nivel de juego de cada quien y el ranking del jugador más completo.</div>
+</div>
+
+<div class="caja gris"><b>Regla de oro:</b> todo se recalcula solo desde los marcadores guardados. Si un marcador se corrige con ✏ Editar, la tabla, el campeón, La Carrera, el ELO y el Índice se corrigen solos. Nadie mueve puntos a mano.</div>
+
+<h2>1 · El partido</h2>
+<ul>
+  <li>Juegos a <b>11 puntos</b> con <b>ventaja mínima de 2</b>: en 10–10 se sigue hasta sacar 2 de diferencia (12–10, 13–11…).</li>
+  <li>Formato por sesión: <b>1 juego</b>, <b>mejor de 3</b> o <b>mejor de 5</b>.</li>
+  <li>Saque: cambia cada <b>2 puntos</b>; desde 10–10, cada punto. En partidos de más de un juego se cambia de lado al terminar cada juego.</li>
+  <li>Un juego ya ganado no acepta más puntos.</li>
+</ul>
+
+<h2>2 · La tabla de la noche (quién gana el martes)</h2>
+<table>
+  <tr><th>Concepto</th><th>Qué significa</th></tr>
+  <tr><td><b>Pts</b></td><td><span class="mas">+1</span> por cada partido ganado. La derrota da <b>0</b>. Aquí nunca se resta.</td></tr>
+  <tr><td><b>Dif</b></td><td>Puntos que anotaste <b>solo en los partidos que perdiste</b>. Perder 11–5 y 13–11 da 5 + 11 = <b>16</b>. Mientras más cerradas tus derrotas, más alto.</td></tr>
+  <tr><td><b>PJ / PG / PP</b></td><td>Partidos jugados, ganados y perdidos.</td></tr>
+</table>
+<p><b>Orden y desempates:</b> 1) más Pts → 2) más Dif → 3) el partido directo entre los empatados → 4) más puntos a favor en total.</p>
+<p><b>Rondas extra:</b> si se juega otra vuelta el mismo día, las rondas se suman y cuentan como una sola tabla.</p>
+
+<h3>Walkover (W.O.)</h3>
+<ul>
+  <li>Si alguien no llega, se lesiona o se va, el partido se marca W.O.: el ganador suma <span class="mas">+1</span>; el que pierde no anota nada para Dif.</li>
+  <li>Si un jugador <b>se retira del torneo</b>, todos sus partidos pendientes quedan W.O. a favor del rival, y no recibe lugar en la tabla de esa noche.</li>
+  <li>Un W.O. puesto por error se puede deshacer.</li>
+</ul>
+
+<h3>Otros formatos de la noche</h3>
+<ul>
+  <li><b>2 grupos:</b> todos contra todos dentro del grupo; pasan los 2 primeros de cada grupo cruzados (1.º A vs 2.º B y 1.º B vs 2.º A). Final define 1.º y 2.º; los que pierden semis juegan por el 3.º.</li>
+  <li><b>Eliminatorias:</b> el que pierde queda fuera. El cuadro se siembra con el ranking. La final da 1.º y 2.º, el partido por el 3.º da 3.º y 4.º. Del 5.º en adelante cuenta en qué ronda cayó cada quien y, en la misma ronda, quién perdió más cerrado.</li>
+</ul>
+
+<h2 class="salto">3 · La Carrera: los puntos de la temporada</h2>
+<p>La temporada es el <b>año</b>. En enero todos arrancan en cero. La noche entra a La Carrera en cuanto se cierran los singles.</p>
+
+<h3>Cómo se suman</h3>
+<table>
+  <tr><th>Concepto</th><th class="n">Puntos</th></tr>
+  <tr><td>Asistencia (venir y jugar al menos un partido)</td><td class="n mas">+50</td></tr>
+  <tr><td>1.er lugar de la noche en singles</td><td class="n mas">+100</td></tr>
+  <tr><td>2.º lugar</td><td class="n mas">+90</td></tr>
+  <tr><td>3.er lugar</td><td class="n mas">+80</td></tr>
+  <tr><td>4.º · 5.º · 6.º · 7.º · 8.º</td><td class="n mas">+50 · +40 · +30 · +20 · +10</td></tr>
+  <tr><td>9.º y 10.º</td><td class="n mas">+5</td></tr>
+  <tr><td>Del 11.º en adelante</td><td class="n">solo la asistencia</td></tr>
+</table>
+<p>Los <b>50 de asistencia nunca se le quitan a nadie</b>. El lugar sale de la tabla de la noche; si hubo grupos o eliminatorias, mandan ellos.</p>
+
+<h3>Cómo se restan: los 3 primeros defienden su lugar</h3>
+<p>Quien queda 1.º, 2.º o 3.º <b>defiende ese lugar la siguiente noche</b>. Al terminar esa noche pasa una de tres cosas:</p>
+<table>
+  <tr><th>Qué pasó la noche siguiente</th><th>Resultado</th></tr>
+  <tr><td><b>Quedó igual o mejor</b></td><td>Lo defendió: suma completo (50 + su lugar nuevo).</td></tr>
+  <tr><td><b>Vino, pero quedó más abajo</b> (o se retiró sin lugar)</td><td><span class="menos">−50</span> y esa noche no suma por lugar. Con sus +50 de asistencia sale <b>a mano (0)</b>. Ya no defiende nada: la siguiente noche juega libre.</td></tr>
+  <tr><td><b>No vino</b></td><td><span class="menos">Se le quitan los puntos que ganó por ese lugar</span>: −100, −90 o −80.</td></tr>
+</table>
+
+<h3>Cuándo NO se quita nada</h3>
+<ul>
+  <li>Si la noche <b>no se terminó</b> (los singles no se cerraron), solo cuenta la asistencia y nadie pierde lo que defendía; lo sigue defendiendo la siguiente noche completa.</li>
+  <li>El total de nadie baja de <b>0</b>.</li>
+  <li>Del 4.º lugar para abajo no se defiende nada: lo ganado se queda.</li>
+</ul>
+
+<h3>Ejemplos</h3>
+<div class="ej">Martes 1: gana la noche           50 + 100 = 150         (defiende el 1.º)
+Martes 2: queda 1.º otra vez      150 + 50 + 100 = 300   (lo defendió; defiende el 1.º)
+Martes 3: queda 4.º               300 + 50 − 50 = 300    (a mano; ya no defiende)
+Martes 4: queda 2.º               300 + 50 + 90 = 440    (defiende el 2.º)
+Martes 5: no viene                440 − 90 = 350</div>
+<div class="ej">Queda 3.º (50 + 80 = 130) y la siguiente noche queda 2.º: mejoró, lo defendió → 130 + 50 + 90 = 270, y ahora defiende el 2.º.</div>
+
+<h3>Jugador nuevo y empates</h3>
+<ul>
+  <li>Quien llega a media temporada <b>arranca con los puntos del último lugar</b> de la tabla, para no empezar en desventaja.</li>
+  <li>Empate en total: gana quien vino más noches, luego más 1.os lugares, luego más 2.os.</li>
+</ul>
+
+<h2 class="salto">4 · ELO: el nivel de juego</h2>
+<p>Todos empiezan en <b>1000</b>. El ELO se acumula entre martes y entre ligas. En cada partido, lo que gana uno lo pierde el otro.</p>
+<table>
+  <tr><th>Situación</th><th>Cuánto se mueve</th></tr>
+  <tr><td>Individual</td><td>Hasta <b>32</b> puntos por partido.</td></tr>
+  <tr><td>Dobles</td><td>Hasta <b>16</b> por jugador, comparando el promedio de tu pareja contra el de la rival.</td></tr>
+  <tr><td>W.O.</td><td>La <b>mitad</b>.</td></tr>
+  <tr><td>Con handicap</td><td>La <b>mitad</b>, y el partido se toma como 50–50 (ya venía emparejado).</td></tr>
+  <tr><td>Margen</td><td>Ganar 11–2 vale un poco más que 11–9: entre 0.8 y 1.3 veces.</td></tr>
+</table>
+<ul>
+  <li><span class="mas">Suma más</span> ganarle a alguien con más ELO que tú; suma poco ganarle a alguien con mucho menos.</li>
+  <li><span class="menos">Resta más</span> perder contra alguien con menos ELO; resta poco perder contra alguien con mucho más.</li>
+</ul>
+<div class="ej">Dos jugadores de 1000, gana uno 11–7:  ganador ≈ +15,  perdedor ≈ −15
+Uno de 1000 le gana 11–7 a uno de 1200:      ganador ≈ +23,  perdedor ≈ −23</div>
+<p>El ELO sirve para sembrar grupos y eliminatorias y es la base del Índice. El campeón de la noche lo define la <b>tabla</b>, no el ELO.</p>
+
+<h3>Handicap (cuando se prende)</h3>
+<ul>
+  <li>La app revisa los partidos de los últimos 3 meses y calcula con cuántos puntos debe empezar el que llega abajo para que el juego quede lo más cerca de 50–50. <b>Máximo 5</b> (se puede ajustar a mano antes de empezar).</li>
+  <li>La ventaja aplica en cada juego del partido.</li>
+  <li>Para estadísticas y ranking cuentan solo los <b>puntos que de verdad anotó</b>, sin los regalados.</li>
+</ul>
+
+<h2>5 · Índice integral: el jugador más completo</h2>
+<div class="caja"><b>Índice (0 a 100)</b> = Nivel de juego 40 % + Asistencia 20 % + Constancia 15 % + Avance 15 % + Rivales vencidos 10 %</div>
+<table>
+  <tr><th>Parte</th><th>Cómo se califica (0 a 100)</th></tr>
+  <tr><td><b>Nivel</b> 40 %</td><td>ELO 1250 o más = 100 · 1000 = 50 · 750 o menos = 0. Con menos de 20 partidos cuenta a medias.</td></tr>
+  <tr><td><b>Asistencia</b> 20 %</td><td>A cuántos de los <b>últimos 12 martes</b> viniste. 12 de 12 = 100; 6 de 12 = 50. Estar en la lista y no jugar es falta.</td></tr>
+  <tr><td><b>Constancia</b> 15 %</td><td>De los martes que viniste, en cuántos ganaste la mitad o más de tus partidos.</td></tr>
+  <tr><td><b>Avance</b> 15 %</td><td>ELO ganado o perdido en los <b>últimos 6 martes</b>. +150 = 100 · igual = 50 · −150 = 0.</td></tr>
+  <tr><td><b>Rivales vencidos</b> 10 %</td><td>A cuántos rivales distintos les has ganado al menos una vez en individuales, de todos los que has enfrentado.</td></tr>
+</table>
+<ul>
+  <li>Como asistencia, constancia y avance miran solo los martes recientes, <span class="menos">quien deja de venir va bajando</span> y quien regresa va subiendo.</li>
+  <li>Con menos de <b>3 martes</b> o <b>15 partidos</b> el jugador sale como <b>provisional</b>, abajo de la tabla.</li>
+  <li><b>Ranking por mes:</b> la misma cuenta solo con los partidos de ese mes; todos arrancan en ELO 1000 y para entrar se necesitan 2 martes y 8 partidos.</li>
+</ul>
+
+<h2>6 · Resumen: suma, resta y se quita</h2>
+<table>
+  <tr><th></th><th>Tabla de la noche</th><th>La Carrera</th><th>ELO</th></tr>
+  <tr><td class="mas">Suma</td><td>+1 por victoria (también por W.O.)</td><td>+50 por venir · +100 a +5 por lugar</td><td>Al ganar; más si el rival es mejor</td></tr>
+  <tr><td class="menos">Resta</td><td>Nunca</td><td>−50 si defendías y quedaste más abajo</td><td>Al perder; más si el rival es peor</td></tr>
+  <tr><td class="menos">Se quita</td><td>—</td><td>Los puntos del lugar que defendías si no vienes</td><td>—</td></tr>
+  <tr><td>Nunca baja</td><td>—</td><td>De 0, ni los 50 de asistencia</td><td>—</td></tr>
+</table>
+<p>Reiniciar el ranking completo solo lo puede hacer el administrador, con contraseña.</p>
+
+<div class="pie"><span>🏓 PING PONG XTMO · pingpong.capitaltorreon.com</span><span>También en la app: 🏆 Ranking → 📄 Sistema de puntaje</span></div>
+</div>
+</body>
+</html>

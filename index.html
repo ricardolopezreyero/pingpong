@@ -822,6 +822,7 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
         <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <span id="crVistas" style="display:inline-flex;gap:4px"><button class="rk-per" id="crVistaC" onclick="setCrVista('completa')">Completa</button><button class="rk-per" id="crVistaS" onclick="setCrVista('simple')">Simple</button></span>
           <button class="btn btn-sm" onclick="openRankingInfoModal()">ℹ️ ¿Cómo se forma?</button>
+          <a class="btn btn-sm" href="sistema-de-puntaje.pdf" download="Sistema de puntaje - Ping Pong XTMO.pdf" title="Cómo se suman, se restan y se quitan puntos: para tenerlo a la mano" style="text-decoration:none">📄 Sistema de puntaje</a>
           <button class="btn btn-sm btn-primary" onclick="_rkModo==='carrera'?descargarCarrera():descargarRanking()" title="Imagen del ranking para el grupo de WhatsApp">📥 Descargar imagen</button>
           <button onclick="resetearEloConClave()" title="Reiniciar el ranking (pide contraseña)"
             style="background:none;border:none;cursor:pointer;font-size:20px;color:#ddd;transition:color .2s;line-height:1;padding:0 4px"
@@ -1055,7 +1056,8 @@ body.arrastrando [data-sw]{outline:2px dashed #38BDF8;outline-offset:-2px}
     </div>
     <div style="padding:12px 24px 16px;border-top:1px solid #eee;flex-shrink:0;display:flex;gap:8px">
       <button class="btn" onclick="closeModal('modalReglas')">Cerrar</button>
-      <button class="btn btn-sm" onclick="closeModal('modalReglas');openRankingInfoModal()" style="margin-left:auto">🏆 Ver cómo se forma el ranking →</button>
+      <a class="btn btn-sm" href="sistema-de-puntaje.pdf" download="Sistema de puntaje - Ping Pong XTMO.pdf" style="margin-left:auto;text-decoration:none">📄 Sistema de puntaje (PDF)</a>
+      <button class="btn btn-sm" onclick="closeModal('modalReglas');openRankingInfoModal()">🏆 Ver cómo se forma el ranking →</button>
     </div>
   </div>
 </div>
